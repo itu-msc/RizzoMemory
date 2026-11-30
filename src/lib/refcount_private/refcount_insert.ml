@@ -66,7 +66,7 @@ let rec insert_rc (_f : fn_body) (var_ownerships : beta_env) func_ownerships : f
       c_app [head; tail] [Owned; Owned] (FnLet (z, RCtor (Signal { head; tail }), compiled_f)) var_ownerships
   | FnLet (z, RReset x, f) ->
       let compiled_f = insert_rc f var_ownerships func_ownerships in
-      FnLet (z, RReset x, compiled_f)
+      c_app [Var x] [Owned] (FnLet (z, RReset x, compiled_f)) var_ownerships
   | FnLet (z, (RReuse (_, Signal { head; tail }) as reuse), f) ->
       let compiled_f = insert_rc f var_ownerships func_ownerships in
       c_app [head; tail] [Owned; Owned] (FnLet (z, reuse, compiled_f)) var_ownerships
