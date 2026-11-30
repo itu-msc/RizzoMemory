@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rizzo counter</title>
+  </head>
+  <body>
+    <main>
+      <h1>Rizzo counter</h1>
+      <p id="status" role="status">Loading the Rizzo model…</p>
+
+      <div class="controls">
+        <button id="add-one" type="button" disabled>Add 1</button>
+        <button id="add-batch" type="button" disabled>Add 1 then 2</button>
+        <button id="toggle-react" type="button" disabled>Mount React</button>
+        <button id="toggle-dom" type="button" disabled>Mount DOM</button>
+        <button id="toggle-model" type="button" disabled>Start model</button>
+      </div>
+
+      <div class="views">
+        <div id="react-host"></div>
+        <div id="dom-host"></div>
+      </div>
+
+      <section aria-labelledby="diagnostics-title">
+        <h2 id="diagnostics-title">Diagnostics</h2>
+        <dl class="readings">
+          <div>
+            <dt>Live signals</dt>
+            <dd data-testid="live-signals">0</dd>
+          </div>
+          <div>
+            <dt>Subscribers</dt>
+            <dd data-testid="subscribers">0</dd>
+          </div>
+          <div>
+            <dt>Publications</dt>
+            <dd data-testid="publications">0</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

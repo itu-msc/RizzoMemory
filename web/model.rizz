@@ -1,0 +1,10 @@
+fun web_model input =
+    let deltas = init_signal input 0 in
+    let total = scan (fun acc delta -> acc + delta) 0 deltas in
+    let doubled = map (fun value -> value * 2) total in
+    map2 (fun value twice -> (value, twice)) total doubled
+
+// Keep the factory reachable from entry so the compiler emits its C symbol.
+@effectful fun retain_for_host _ = 0
+
+fun entry _ = retain_for_host web_model

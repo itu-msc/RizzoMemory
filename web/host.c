@@ -1,0 +1,83 @@
+#ifdef __wasm32__
+#include "allocation.h"
+
+static void *web_runtime_malloc(size_t size);
+
+#undef rz_malloc
+#define rz_malloc(size) web_runtime_malloc(size)
+#endif
+
+/* Include the generated code in the same translation unit as the runtime state. */
+#define main rizz_generated_main
+#include "model.c"
+#undef main
+
+#ifdef __wasm32__
+#undef rz_malloc
+
+// On wasm32 the closure header is 12 bytes and its boxed arguments start at
+// offset 16. Round allocation sizes up to cover the alignment padding.
+static void *web_runtime_malloc(size_t size)
+{
+    size_t alignment = _Alignof(rz_box_t);
+    return malloc((size + alignment - 1) & ~(alignment - 1));
+}
+#endif
+
+static bool runtime_initialized;
+static rz_channel_t input_channel;
+/* This is the host's owned reference to the output signal. */
+static rz_signal_t *model;
+
+void web_start(void)
+{
+    if (!runtime_initialized) {
+        (void)rizz_generated_main();
+        input_channel = rz_channel_alloc();
+        runtime_initialized = true;
+    }
+
+    if (model == NULL) {
+        rz_box_t root = rz_call(rizz_web_model, 1, (rz_box_t[]){rz_make_channel(input_channel)});
+        model = (rz_signal_t *)rz_unbox_ptr(root);
+    }
+}
+
+void web_step(int32_t delta)
+{
+    if (model != NULL) {
+        rz_step(input_channel, rz_make_int(delta));
+    }
+}
+
+static int64_t web_read_field(int16_t index)
+{
+    if (model == NULL) {
+        return 0;
+    }
+
+    return rz_unbox_int(rz_object_get_field(rz_unbox_ptr(model->head), index));
+}
+
+int64_t web_total(void)
+{
+    return web_read_field(0);
+}
+
+int64_t web_doubled(void)
+{
+    return web_read_field(1);
+}
+
+size_t web_heap_size(void)
+{
+    return rz_heap_size;
+}
+
+void web_dispose(void)
+{
+    if (model != NULL) {
+        rz_refcount_dec((rz_object_t *)model);
+        model = NULL;
+    }
+}
