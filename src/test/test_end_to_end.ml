@@ -605,6 +605,27 @@ let test_list_pattern_match_outputs_head () =
     | Unix.WSIGNALED signal -> Alcotest.failf "Process was terminated by signal %d" signal
     | Unix.WSTOPPED signal -> Alcotest.failf "Process was stopped by signal %d" signal)
 
+let test_global_closure_application () =
+  let program =
+    {|
+      fun compose f g = fun x -> f (g x)
+      let mul_by_4_div : Int -> Int -> Int = compose div (mul 4)
+      let initialized = mul_by_4_div 4 5
+      fun entry _ =
+        let applied : Int = mul_by_4_div 8 4 in
+        let output = string_of_int initialized + ":" + string_of_int applied in
+        let _out = console_out_signal (output :: never) in
+        start_event_loop ()
+    |}
+  in
+  let outputs, process_status = run_console_program ~program ~input:"trigger" () in
+  Alcotest.(check bool) "global closure results appear" true (List.mem "3:8" outputs);
+  Alcotest.(check int) "process exit code" 0
+    (match process_status with
+    | Unix.WEXITED code -> code
+    | Unix.WSIGNALED signal -> Alcotest.failf "Process was terminated by signal %d" signal
+    | Unix.WSTOPPED signal -> Alcotest.failf "Process was stopped by signal %d" signal)
+
 let end_to_end_tests = [
   "Inputing on the consile outputs the same thing", `Quick, test_simple_console_identity;
   "stop over prepended console input does not crash", `Quick, test_stop_signal_over_prepended_console_input_does_not_crash;
@@ -624,4 +645,5 @@ let end_to_end_tests = [
   "list pattern match outputs head", `Quick, test_list_pattern_match_outputs_head;
   "Console signal input string is freed", `Quick, test_console_signal_input_string_is_freed;
   "Clock signal outputs ticks", `Quick, test_clock_signal_outputs_ticks;
+  "global closure application", `Quick, test_global_closure_application;
 ]
