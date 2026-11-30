@@ -626,6 +626,53 @@ let test_global_closure_application () =
     | Unix.WSIGNALED signal -> Alcotest.failf "Process was terminated by signal %d" signal
     | Unix.WSTOPPED signal -> Alcotest.failf "Process was stopped by signal %d" signal)
 
+let test_reset_preserves_global_tuple () =
+  let program =
+    {|
+      let xs = (1, 2)
+      fun render (a, b) = "(" + string_of_int a + ", " + string_of_int b + ")"
+      fun entry _ =
+        match xs with
+        | (a, b) ->
+            let swapped = (b, a) in
+            let output = render xs + ":" + render swapped in
+            let _out = console_out_signal (output :: never) in
+            start_event_loop ()
+    |}
+  in
+  let outputs, process_status = run_console_program ~program ~input:"trigger" () in
+  Alcotest.(check (list string)) "original and swapped tuples" ["(1, 2):(2, 1)"] outputs;
+  Alcotest.(check int) "process exit code" 0
+    (match process_status with
+    | Unix.WEXITED code -> code
+    | Unix.WSIGNALED signal -> Alcotest.failf "Process was terminated by signal %d" signal
+    | Unix.WSTOPPED signal -> Alcotest.failf "Process was stopped by signal %d" signal)
+
+let test_reset_preserves_projected_tuple () =
+  let program =
+    {|
+      let outer = (((1, 2), (3, 4)), 0)
+      fun render (a, b) = "(" + string_of_int a + ", " + string_of_int b + ")"
+      fun render_nested (a, b) = render a + " " + render b
+      fun entry _ =
+        let swapped =
+          match fst outer with
+          | (a, b) -> (b, a)
+        in
+        let output = render_nested (fst outer) + ":" + render_nested swapped in
+        let _out = console_out_signal (output :: never) in
+        start_event_loop ()
+    |}
+  in
+  let outputs, process_status = run_console_program ~program ~input:"trigger" () in
+  Alcotest.(check (list string)) "original and swapped nested tuples"
+    ["(1, 2) (3, 4):(3, 4) (1, 2)"] outputs;
+  Alcotest.(check int) "process exit code" 0
+    (match process_status with
+    | Unix.WEXITED code -> code
+    | Unix.WSIGNALED signal -> Alcotest.failf "Process was terminated by signal %d" signal
+    | Unix.WSTOPPED signal -> Alcotest.failf "Process was stopped by signal %d" signal)
+
 let end_to_end_tests = [
   "Inputing on the consile outputs the same thing", `Quick, test_simple_console_identity;
   "stop over prepended console input does not crash", `Quick, test_stop_signal_over_prepended_console_input_does_not_crash;
@@ -646,4 +693,6 @@ let end_to_end_tests = [
   "Console signal input string is freed", `Quick, test_console_signal_input_string_is_freed;
   "Clock signal outputs ticks", `Quick, test_clock_signal_outputs_ticks;
   "global closure application", `Quick, test_global_closure_application;
+  "reset preserves global tuple", `Quick, test_reset_preserves_global_tuple;
+  "reset preserves projected tuple", `Quick, test_reset_preserves_projected_tuple;
 ]
