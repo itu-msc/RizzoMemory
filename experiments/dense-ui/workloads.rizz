@@ -1,0 +1,52 @@
+// Build from the highest index so prepending preserves list order.
+fun build_leaves make remaining leaves : (Int -> Signal Int) -> Int -> List (Signal Int) -> List (Signal Int) =
+    if remaining <= 0 then leaves
+    else
+        let index = remaining - 1 in
+        let leaf = make index in
+        build_leaves make index (leaf :: leaves)
+
+fun fanout_head index event : Int -> Sync (Int, Int) -> Int =
+    match event with
+    | Left (_) -> 0 - 1
+    | Right (_) -> 0 - 2
+    | Both (left, right) -> index + left + right
+
+fun setup_fanout width input =
+    if width <= 0 then []
+    else
+        // Allocate both roots before any dependent leaf.
+        let left = init_signal input 0 in
+        let right = init_signal input 0 in
+        let make = fun index -> merge_events (fanout_head index) index left right in
+        build_leaves make width []
+
+fun follow_source index left right swap_wait value pending =
+    let replace = fun flag ->
+        let channel = if flag == 0 then left else right in
+        let replacement = init_signal channel (0 - 1) in
+        follow_source index left right swap_wait
+            (head replacement) (sync (tail replacement) swap_wait)
+    in
+    let next = fun event ->
+        match event with
+        // The runtime updates a live source in place, so its tail subscription stays valid.
+        | Left (updated) -> follow_source index left right swap_wait (head updated) pending
+        | Right (flag) -> replace flag
+        | Both (_, flag) -> replace flag
+    in
+    ((index : Int) + value) :: (next |> pending)
+
+fun setup_churn width left right swap =
+    let swap_wait = wait swap in
+    let make = fun index ->
+        let source = init_signal left 0 in
+        follow_source index left right swap_wait (head source) (sync (tail source) swap_wait)
+    in
+    build_leaves make width []
+
+// Keep the C entry points when the compiler removes unused top-level functions.
+@effectful fun keep_workloads _fanout _churn = 0
+let _workload_exports = keep_workloads setup_fanout setup_churn
+
+fun entry _ = 0
