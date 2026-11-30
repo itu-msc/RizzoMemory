@@ -59,7 +59,7 @@ let rec expr_to_rexpr ctor_tag_map globals locals (e : _ expr) : Rc.rexpr =
       (match M.find_opt f globals with
        | Some Some arity when arity = List.length xs -> RCall (f, List.map get_name xs)
        | Some Some _ -> RPartialApp (f, List.map get_name xs)
-       | Some None -> failwith @@ Printf.sprintf "expr_to_rexpr failed: trying to apply a non-function global '%s'" f
+       | Some None -> failwith @@ Printf.sprintf "expr_to_rexpr failed: global value application of '%s' was not lowered" f
        | None -> failwith @@ Printf.sprintf "expr_to_rexpr failed: unable to find '%s' in globals" f)
   | EBinary (SigCons, n1, n2, _) -> RCtor (Signal { head = get_name n1; tail = get_name n2 })
   | ETuple (n1, n2, _) -> RCtor (Ctor { tag = tagof "tuple"; fields = [get_name n1; get_name n2] })
@@ -94,8 +94,9 @@ and constant_needs_split (globals : int option M.t) f args =
 and app_to_fn_body ctor_tag_map globals locals = 
   let expr_to_rexpr_partial = expr_to_rexpr ctor_tag_map globals in
   let expr_to_fn_body_partial = expr_to_fn_body ctor_tag_map globals in 
+  let is_variable_callee f = LocalsEnv.mem f locals || M.find_opt f globals = Some None in
   function
-  | EApp (EVar (f, _), args, _) when LocalsEnv.mem f locals ->
+  | EApp (EVar (f, _), args, _) when is_variable_callee f ->
       let final_name = Utilities.new_var () in
       convert_var_apps f args final_name (FnRet (Var final_name))
   | EApp (EVar (f, _), args, _) when constant_needs_split globals f args ->
@@ -111,7 +112,9 @@ and app_to_fn_body ctor_tag_map globals locals =
       let apps_variable = Utilities.new_var () in
       let var_apps_body = convert_var_apps proj_var rest apps_variable (FnRet (Var apps_variable)) in
       FnLet (proj_var, Rc.RProj (proj_idx, x), var_apps_body)
-  | ELet ((x, _), EApp (EVar (f, _), args, _), body, _) when LocalsEnv.mem f locals ->
+  | ELet (name, EAnno (rhs, _, _), body, ann) ->
+      app_to_fn_body ctor_tag_map globals locals (ELet (name, rhs, body, ann))
+  | ELet ((x, _), EApp (EVar (f, _), args, _), body, _) when is_variable_callee f ->
       let body = expr_to_fn_body_partial (LocalsEnv.add x locals) body in
       convert_var_apps f args x body
   | ELet ((x, _), EApp (EVar (f, _), args, _), body, _) when constant_needs_split globals f args ->
