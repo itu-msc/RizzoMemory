@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rizzo nested widgets</title>
+  </head>
+  <body>
+    <main>
+      <h1>Rizzo nested widgets</h1>
+      <p id="status" role="status">Loading the Rizzo model…</p>
+      <div id="widgets" class="views"></div>
+    </main>
+
+    <template id="widget-template">
+      <section>
+        <h2></h2>
+        <p data-summary></p>
+        <button type="button"></button>
+      </section>
+    </template>
+
+    <template id="row-template">
+      <li>
+        <label><span></span><input type="text" /></label>
+        <button type="button"></button>
+      </li>
+    </template>
+
+    <script type="module" src="/src/nested.js"></script>
+  </body>
+</html>

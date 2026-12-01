@@ -1,0 +1,151 @@
+type TodoRow = TodoRow (Int, Int, String)
+type TodoBlock = TodoBlock (Int, List TodoRow)
+
+// Delta kinds match the browser ABI: none, upsert, delete, filter changed.
+type TodoDelta = TodoDelta (Int, Int, Int, String)
+type TodoState = TodoState (Int, Int, Int, Int, TodoDelta, List TodoBlock)
+type TodoEvent = TodoEvent (Int, Int, Int, String)
+
+type TodoUpdate 'a =
+| NoUpdate
+| Unchanged
+| Updated (List 'a, Int, Int, TodoDelta)
+
+fun todo_visible filter complete =
+    if filter == 0 then 1
+    else if filter == complete + 1 then 1
+    else 0
+
+fun todo_in_range value low high = if value < low then false else value <= high
+
+// Keep construction outside pattern matches. Generated C releases fields
+// twice when a branch discards a reset object.
+fun todo_no_update _ = NoUpdate
+fun todo_unchanged _ = Unchanged
+
+fun todo_rebuild_prefix item rest remaining_delta total_delta delta : 'a -> List 'a -> Int -> Int -> TodoDelta -> TodoUpdate 'a =
+    Updated (item :: rest, remaining_delta, total_delta, delta)
+
+fun todo_update_row rest op old_title new_title id complete : List TodoRow -> Int -> String -> String -> Int -> Int -> TodoUpdate TodoRow =
+    if op == 2 then
+        if old_title == new_title then todo_unchanged 0
+        else
+            let updated = TodoRow (id, complete, new_title) in
+            Updated (updated :: rest, 0, 0, TodoDelta (1, id, complete, new_title))
+    else if op == 3 then
+        let toggled = 1 - complete in
+        let updated = TodoRow (id, toggled, old_title) in
+        Updated (updated :: rest, complete - toggled, 0, TodoDelta (1, id, toggled, old_title))
+    else
+        Updated (rest, complete - 1, 0 - 1, TodoDelta (2, id, 0, ""))
+
+// Rebuild the prefix up to the updated row and keep the original suffix.
+fun todo_update_rows rows op key title : List TodoRow -> Int -> Int -> String -> TodoUpdate TodoRow =
+    match rows with
+    | [] -> todo_no_update 0
+    | row :: rest ->
+        match row with
+        | TodoRow (id, complete, old_title) ->
+            if id == key then todo_update_row rest op old_title title id complete
+            else
+                let result = todo_update_rows rest op key title in
+                match result with
+                | NoUpdate -> result
+                | Unchanged -> result
+                | Updated (updated, remaining_delta, total_delta, delta) ->
+                    todo_rebuild_prefix row updated remaining_delta total_delta delta
+
+fun todo_replace_block rest count rows remaining_delta total_delta delta : List TodoBlock -> Int -> List TodoRow -> Int -> Int -> TodoDelta -> TodoUpdate TodoBlock =
+    let updated_count = count + total_delta in
+    if updated_count == 0 then Updated (rest, remaining_delta, total_delta, delta)
+    else todo_rebuild_prefix (TodoBlock (updated_count, rows)) rest remaining_delta total_delta delta
+
+fun todo_update_blocks blocks op key title : List TodoBlock -> Int -> Int -> String -> TodoUpdate TodoBlock =
+    match blocks with
+    | [] -> todo_no_update 0
+    | block :: rest ->
+        match block with
+        | TodoBlock (count, rows) ->
+            let row_result = todo_update_rows rows op key title in
+            match row_result with
+            | Updated (updated, remaining_delta, total_delta, delta) ->
+                todo_replace_block rest count updated remaining_delta total_delta delta
+            | Unchanged -> todo_unchanged 0
+            | NoUpdate ->
+                let result = todo_update_blocks rest op key title in
+                match result with
+                | NoUpdate -> result
+                | Unchanged -> result
+                | Updated (updated, remaining_delta, total_delta, delta) ->
+                    todo_rebuild_prefix block updated remaining_delta total_delta delta
+
+fun todo_prepend_block row count rows older : TodoRow -> Int -> List TodoRow -> List TodoBlock -> List TodoBlock =
+    TodoBlock (count + 1, row :: rows) :: older
+
+fun todo_new_block row older = todo_prepend_block row 0 [] older
+
+// Blocks limit recursion depth for updates and disposal. Each list is newest first.
+fun todo_prepend_row row blocks : TodoRow -> List TodoBlock -> List TodoBlock =
+    match blocks with
+    | [] -> todo_new_block row blocks
+    | block :: older ->
+        match block with
+        | TodoBlock (count, rows) ->
+            if count < 64 then todo_prepend_block row count rows older
+            else todo_new_block row blocks
+
+fun todo_prepend blocks next_id filter remaining total id complete title =
+    let row = TodoRow (id, complete, title) in
+    TodoState (next_id, filter, remaining + 1 - complete, total + 1,
+               TodoDelta (1, id, complete, title), todo_prepend_row row blocks)
+
+fun todo_unchanged_state next_id filter remaining total blocks =
+    TodoState (next_id, filter, remaining, total, TodoDelta (0, 0, 0, ""), blocks)
+
+fun todo_apply_fields next_id filter remaining total blocks op key complete title =
+    if op == 1 then
+        if next_id < 2147483647 then
+            todo_prepend blocks (next_id + 1) filter remaining total next_id 0 title
+        else todo_unchanged_state next_id filter remaining total blocks
+    else if todo_in_range op 2 4 then (
+        match todo_update_blocks blocks op key title with
+        | NoUpdate -> todo_unchanged_state next_id filter remaining total blocks
+        | Unchanged -> todo_unchanged_state next_id filter remaining total blocks
+        | Updated (updated, remaining_delta, total_delta, delta) ->
+            TodoState (next_id, filter, remaining + remaining_delta, total + total_delta, delta, updated)
+    ) else if op == 5 then
+        if (if key == filter then false else todo_in_range key 0 2) then
+            TodoState (next_id, key, remaining, total, TodoDelta (3, 0, 0, ""), blocks)
+        else todo_unchanged_state next_id filter remaining total blocks
+    else if op == 6 then
+        let raised = if key > next_id then key else next_id in
+        todo_unchanged_state raised filter remaining total blocks
+    else if op == 7 then
+        // The persisted rows have distinct IDs and arrive oldest first.
+        if (if todo_in_range key 1 2147483646 then todo_in_range complete 0 1 else false) then
+            let raised = if key >= next_id then key + 1 else next_id in
+            todo_prepend blocks raised filter remaining total key complete title
+        else todo_unchanged_state next_id filter remaining total blocks
+    else todo_unchanged_state next_id filter remaining total blocks
+
+fun todo_apply_event state op key complete title =
+    match state with
+    | TodoState (next_id, filter, remaining, total, _, blocks) ->
+        todo_apply_fields next_id filter remaining total blocks op key complete title
+
+fun todo_apply state event =
+    match event with
+    | TodoEvent (op, key, complete, title) ->
+        todo_apply_event state op key complete title
+
+fun todo_event op key complete title = TodoEvent (op, key, complete, title)
+
+fun todo_model input =
+    let events = init_signal input (TodoEvent (0, 0, 0, "")) in
+    let initial = todo_unchanged_state 1 0 0 0 [] in
+    scan todo_apply initial events
+
+// Keep the host entry points reachable in generated C.
+@effectful fun retain_for_host _ = 0
+
+fun entry _ = retain_for_host (todo_model, todo_event, todo_visible)

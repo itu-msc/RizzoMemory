@@ -1,0 +1,39 @@
+type ParentEvent =
+| ToggleChildren
+| ChildCompletions (Int, Int, Int)
+
+type Summary = Summary (Int, Int, Int)
+
+fun nested_visibility_toggle _ = ToggleChildren
+
+fun nested_completions first second third = ChildCompletions (first, second, third)
+
+fun apply_parent_event state event =
+    match state with
+    | Summary (visible, total, _) ->
+        match event with
+        | ToggleChildren ->
+            if visible == 1 then Summary (0, 0, 0) else Summary (1, 3, 3)
+        | ChildCompletions (first, second, third) ->
+            Summary (visible, total, total - first - second - third)
+
+fun nested_parent_model input =
+    let events = init_signal input (ChildCompletions (0, 0, 0)) in
+    scan apply_parent_event (Summary (1, 3, 3)) events
+
+// A row event is either a completion toggle or a new numeric value.
+fun apply_row_event state event =
+    match state with
+    | (value, complete) ->
+        match event with
+        | None -> (value, 1 - complete)
+        | Some (new_value) -> (new_value, complete)
+
+fun nested_row_model input key =
+    let events = init_signal input (Some (key)) in
+    scan apply_row_event (key, 0) events
+
+// Keep the factories reachable from entry so the compiler emits their C symbols.
+@effectful fun retain_for_host _ = 0
+
+fun entry _ = retain_for_host (nested_parent_model, nested_row_model, nested_visibility_toggle, nested_completions)

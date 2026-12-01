@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rizzo spreadsheet</title>
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <h1>Rizzo spreadsheet</h1>
+        <p>Compare how Rizzo Wasm and JavaScript recalculate the same workbook.</p>
+      </header>
+
+      <fieldset id="settings" class="toolbar settings" aria-label="Workbook settings" disabled>
+        <label for="engine">Engine</label>
+        <select id="engine" aria-describedby="settings-note">
+          <option value="wasm">Wasm</option>
+          <option value="js">JS</option>
+        </select>
+        <label for="rows">Workbook size</label>
+        <select id="rows" aria-describedby="settings-note">
+          <option value="128">128 rows</option>
+          <option value="1280" selected>1,280 rows</option>
+        </select>
+        <p id="settings-note" class="hint">Changing the engine or size resets the workbook.</p>
+      </fieldset>
+
+      <fieldset id="workbook" aria-label="Workbook" disabled>
+        <div class="toolbar workbook-toolbar">
+          <div class="toolbar input-group">
+            <label for="global-input">Global input</label>
+            <input id="global-input" type="number" min="-10000" max="10000" step="1" required
+              value="0" aria-describedby="input-note" />
+          </div>
+          <div class="toolbar trace-group">
+            <label for="scenario">Scenario</label>
+            <select id="scenario">
+              <option value="sparse">Sparse</option>
+              <option value="dense">Dense</option>
+              <option value="switch">Switch</option>
+              <option value="churn">Churn</option>
+              <option value="diamond">Diamond</option>
+            </select>
+            <button type="button" id="replay" aria-describedby="replay-note">Replay trace</button>
+            <p id="replay-note" class="hint">Replay starts with a fresh workbook.</p>
+          </div>
+        </div>
+
+        <p id="input-note" class="hint input-note">Edit A, B or the global input using whole numbers from -10,000 to 10,000. Press Enter to commit.</p>
+        <div class="grid-scroll" role="region" aria-label="Spreadsheet grid" tabindex="0">
+          <table aria-label="Spreadsheet cells and row controls">
+            <thead>
+              <tr>
+                <th scope="col">Row</th>
+                <th scope="col" class="editable">A</th>
+                <th scope="col" class="editable">B</th>
+                <th scope="col"><abbr title="2 × A + 1">L</abbr></th>
+                <th scope="col"><abbr title="3 × A − 2">R</abbr></th>
+                <th scope="col"><abbr title="L + R">J</abbr></th>
+                <th scope="col"><abbr title="7 × A + 3 or 11 × B − 4, depending on Source">S</abbr></th>
+                <th scope="col"><abbr title="Global input plus the zero-based row index">D</abbr></th>
+                <th scope="col"><abbr title="2 × S + 1 when attached">C</abbr></th>
+                <th scope="col" class="source-column">Source</th>
+                <th scope="col" class="child-column">Attach child</th>
+              </tr>
+            </thead>
+            <tbody id="sheet-rows"></tbody>
+          </table>
+        </div>
+
+        <nav class="pagination" aria-label="Workbook pages">
+          <p id="page-range" aria-live="polite"></p>
+          <div class="toolbar">
+            <button type="button" id="previous">Previous rows</button>
+            <button type="button" id="next">Next rows</button>
+          </div>
+        </nav>
+      </fieldset>
+      <p class="status" id="status" role="status">Loading workbook…</p>
+    </main>
+    <script type="module" src="/src/spreadsheet/app.js"></script>
+  </body>
+</html>

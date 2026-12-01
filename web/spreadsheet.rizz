@@ -1,0 +1,32 @@
+fun sheet_input_a channel row = init_signal channel (row % 31)
+fun sheet_input_b channel row = init_signal channel (0 - row % 17)
+fun sheet_global channel = init_signal channel 0
+
+fun sheet_left_value a = a * 2 + 1
+fun sheet_right_value a = a * 3 - 2
+fun sheet_diamond_value left right : Int -> Int -> Int = left + right
+fun sheet_selected_value selector value =
+    if selector == 0 then value * 7 + 3 else value * 11 - 4
+fun sheet_dependent_value row global : Int -> Int -> Int = global + row
+fun sheet_child_value selected = selected * 2 + 1
+
+fun sheet_left a = map sheet_left_value a
+fun sheet_right a = map sheet_right_value a
+fun sheet_diamond left right = map2 sheet_diamond_value left right
+fun sheet_dependent row global = map (sheet_dependent_value row) global
+fun sheet_child selected = map sheet_child_value selected
+
+// Retain both input roots. Only the active input's tail participates in sync.
+fun sheet_selected switch_channel a b selector =
+    let active = if selector == 0 then a else b in
+    let continue = fun update ->
+        match update with
+        | Left (_) -> sheet_selected switch_channel a b selector
+        | Right (next) -> sheet_selected switch_channel a b next
+        | Both (_, next) -> sheet_selected switch_channel a b next
+    in
+    sheet_selected_value selector (head active) :: (continue |> sync (tail active) (wait switch_channel))
+
+@effectful fun retain_for_host _ = 0
+
+fun entry _ = retain_for_host (sheet_input_a, sheet_input_b, sheet_global, sheet_left, sheet_right, sheet_diamond, sheet_selected, sheet_dependent, sheet_child)

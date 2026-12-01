@@ -1,0 +1,115 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #172f2b;
+  background: #f3f6f3;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 3rem);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.controls,
+.readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #52786f;
+  border-radius: 0.375rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:enabled {
+  background: #e0eee8;
+}
+
+button:focus-visible {
+  outline: 2px solid #216457;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.views {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+}
+
+.views > :empty {
+  display: none;
+}
+
+section {
+  padding: 1rem;
+  border: 1px solid #cad9d2;
+  border-radius: 0.625rem;
+  background: #fff;
+}
+
+.readings {
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+
+.keyed-list {
+  margin: 1rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.keyed-list > li + li {
+  margin-block-start: 0.5rem;
+}
+
+.keyed-list label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.keyed-list input {
+  box-sizing: border-box;
+  max-width: 100%;
+  font: inherit;
+}
+
+dt {
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

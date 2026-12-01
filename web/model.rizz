@@ -1,0 +1,28 @@
+fun web_model input =
+    let deltas = init_signal input 0 in
+    let total = scan (fun acc delta -> acc + delta) 0 deltas in
+    let doubled = map (fun value -> value * 2) total in
+    map2 (fun value twice -> (value, twice)) total doubled
+
+fun apply_list_op state op : (List Int * Int) -> Int -> (List Int * Int) =
+    match state with
+    | (keys, next_id) ->
+        match op with
+        | 1 -> (next_id :: keys, next_id + 1)
+        | 2 -> (list_reverse keys, next_id)
+        | 3 -> (
+            match keys with
+            | [] -> state
+            | _ :: rest -> (rest, next_id)
+        )
+        | _ -> state
+
+fun web_list_model input =
+    let ops = init_signal input 0 in
+    let state = scan apply_list_op ([1, 2, 3], 4) ops in
+    map fst state
+
+// Keep both factories reachable from entry so the compiler emits their C symbols.
+@effectful fun retain_for_host _ = 0
+
+fun entry _ = retain_for_host (web_model, web_list_model)
