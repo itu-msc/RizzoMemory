@@ -1,0 +1,80 @@
+# Signal scheduler experiments
+
+The C runtime normally visits every live signal for each input event. These experiments index immediate triggers to reduce that work when few signals tick. Ready blocks also remove the heap-wide order relabel that the earlier indexed modes can need when insertions repeatedly use the same gap.
+
+| `RZ_HEAP_SCHEDULER` | Mode | Event processing |
+| --- | --- | --- |
+| 0 | Scan, the default | Walk the linked heap and test each signal's current tail. |
+| 1 | Candidate | Index immediate triggers and pop candidates in heap order. Rebuild an owner's subscriptions after it advances. |
+| 2 | Auto | Use candidate mode until another enqueue would exceed the pending limit. The limit is one eighth of the starting heap size, rounded down, with a minimum of 64. Then scan the rest of the event. |
+| 3 | Delta | Patch only changed trigger roles after advancement. Use the same binary queue and order labels as candidate mode. |
+| 4 | Ready blocks | Use the delta index with ready masks in blocks of up to 32 adjacent signals. An AVL tree tracks the first ready block in heap order. |
+
+## Same-event order and fallback
+
+The linked list defines the scan order and insertion cursor. An advancing closure can read another signal's `head` without a `Later` edge to it. When both can tick in the same event, their order determines which head the closure sees. Candidates therefore follow the linked-list order, which can differ from creation order. [Signal heap notes](../notes/docs/signal-heap-graph.md) · [Patrick Bahr's pinned Rizzo semantics](https://github.com/pa-ba/rizzo-metatheory/blob/fcc4ea1478bbe9bbc88324eba4bf6450721bfae4/Rizzo/Semantics.lean)
+
+The index starts with waits for the input channel. Each completed advance can mark more owners in the remaining suffix. A tail tests the source's tick for this event, and a watch also requires a `Some` head. The wake predicate combines the branches of a select. Advancement still tests each branch separately to choose left, right, or both. The runtime advances the old tail, copies back the new head and tail, and publishes from that new state. Fresh allocations go before the cursor and start unticked. The replacement tail and surviving allocations become eligible on later events. A ready mark follows its owner through block changes and is cleared before a deleted signal's address can be reused. [Heap traversal](../src/runtime/heap.h) · [Trigger index](../src/runtime/heap_index.h) · [Ready blocks](../src/runtime/heap_blocks.h)
+
+On adaptive fallback or queue growth failure, the runtime discards pending candidates and scans from the current cursor if seeding failed, or from the current owner's successor once its advance completes. If clock collection, index allocation, or ready-block allocation fails, the runtime also disables the index until heap initialization. A partial candidate set can omit an eligible owner. Restarting at the heap head could advance an owner twice.
+
+Ready blocks bound slot movement by the block capacity and use logarithmic tree maintenance for splits, merges, and changes to the first ready block. Dense events still process every signal that advances. Wait-bucket collisions can force a walk over unrelated edges. Wait-table growth, epoch rollover, and index teardown can also touch state outside the ready set.
+
+## Run the experiments
+
+Run from the repository root with the compiler dependencies installed. Native benchmarks also require Python 3.10 or later and a C11 compiler. Set `CC` to choose the compiler for the native experiment drivers. [Compiler setup](../README.md#development)
+
+```sh
+opam exec -- dune runtest
+opam exec -- bash src/test/run_scheduler_tests.sh --sanitize
+bash experiments/ready-blocks/test-blocks.sh
+
+results=$(mktemp -d)
+python3 experiments/ready-blocks/bench.py --output "$results/native.json"
+python3 experiments/ready-blocks/bench.py --quick --sanitize
+```
+
+The native benchmark compares modes 0, 3, and 4 by default. Repeat `--case NAME` to select workloads. Use `--quick` for fewer events or `--counted-only` to skip timing.
+
+For a native program, set the mode at C compile time. For example, recompile the C emitted by `rizzoc` on Linux or macOS:
+
+```sh
+opam exec -- dune exec rizzoc -- -o output examples/quit.rizz
+cc -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 output.c -o output-ready -lm
+```
+
+For the Wasm comparison, use the [browser toolchain](../web/README.md#run-locally). The launcher builds production and counted workbooks for modes 0, 3, and 4 from this checkout. It writes JSON to the given path, relative to the caller's directory or absolute. Pass `--verify-only` after the output path to run trace and counter checks without timing.
+
+```sh
+results=$(mktemp -d)
+bash experiments/ready-blocks/run-workbooks.sh "$results/workbooks.json"
+```
+
+## Representative measurements
+
+These are measurements from the recorded experiment runs. Native figures are median / nearest-rank p95 in microseconds per event, pooled across 24 serial rotations. Timing builds ran without counters. Separate counted builds checked callback order, values, update flags, and survivor counts.
+
+| Native workload | Scan | Delta | Ready blocks |
+| --- | ---: | ---: | ---: |
+| Eight active, 100,000 dormant | 480.358 / 561.414 | 0.581 / 0.670 | 0.920 / 0.991 |
+| Dense, 8,192 active | 468.899 / 532.205 | 928.303 / 994.038 | 767.596 / 826.156 |
+| Same-gap insertion, removal, and probes | 510.038 / 594.744 | 7.165 / 314.703 | 3.189 / 10.840 |
+
+In the fixed sparse case, scan made 25,602,048 signal visits and each indexed mode popped 2,048 candidates. In the same-gap replay, delta relabeled 52 times, for 5,242,120 signal visits during relabels. Ready blocks recorded zero relabel and scan visits. Dense fan-out favored scan.
+
+The Wasm figures are median / nearest-rank p95 in milliseconds for the sum of core times in one prepared replay, across 21 warm samples per case. Core measures the Wasm host's ordered input processing in Node. The separately measured bridge, publication, and cold setup are outside these figures.
+
+| Wasm workbook, 1,280 rows | Scan | Delta | Ready blocks |
+| --- | ---: | ---: | ---: |
+| Sparse | 3.825 / 3.851 | 0.078 / 0.083 | 0.087 / 0.091 |
+| Dense | 3.465 / 7.148 | 3.527 / 8.221 | 3.726 / 9.973 |
+| Switch | 5.962 / 6.046 | 0.067 / 0.078 | 0.082 / 0.092 |
+| Mixed | 11.459 / 11.592 | 9.433 / 9.698 | 10.288 / 10.713 |
+
+The workbook modes agreed on per-event digests. The counted run also checked updated-cell masks. For the sparse replay, scan visited 537,660 signals and each indexed mode popped 280 candidates. Ready blocks used 95,600 reserved index bytes after a 1,280-row fan-out, compared with 40,960 for delta. Those counters cover runtime index allocations. Wasm linear memory capacity is a separate measurement. The sparse gains and same-gap results come with steady-workload costs and a wide spread in dense replay times. Scan remains the default.
+
+## Verification scope
+
+The native differential runs matched scan traces in modes 0 through 4 and checked nested-step rejection. ASan and UBSan covered three seeds of 20,000 events per mode. The ready-block probe covered same-event insertion of a ready owner between two pending owners, slot changes with pending marks, address reuse, and recovery after a failed split. Each of the five Wasm builds passed 1,804 checked batches across 36 workbook lifetimes in production and counted runs. The per-event digests matched across the five modes.
+
+Lean 4.30.0 checked immediate trigger, edge replacement, and publication laws against the pinned semantics. In the abstract model, an exact candidate set in scan order preserves the scan's advance trace and final state, including fallback on the remaining suffix. Lean also checked that the cached block minimum picks the first marked owner in flattened order and that moving block boundaries preserves this choice when marks follow their owners. These results assume correct descriptors, advancement, order, and mark membership. The C differential and sanitizer runs exercise the implementation. A refinement proof connecting C cursor movement, mask and tree updates, reference lifetimes, and fallback to the abstraction remains open.

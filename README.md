@@ -6,12 +6,18 @@ MSc thesis project implementing **Rizzo**, a programming language based on the w
 - A C runtime library that provides memory management primitives, safety checks and the Rizzo advance and update semantics.
 - A VS Code extension that integrates the Rizzo compiler and language server for an enhanced development experience with diagnostics, hover information, and code navigation (Rough implementation; not the focus of the MSc thesis).
 
+## Research experiments
+
+The default runtime scans the signal heap on each event. The opt-in schedulers test whether indexing immediate triggers can reduce work when few signals tick, while preserving the heap order that same-event reads depend on. [Scheduler modes, verification, and measurements](experiments/README.md)
+
+The browser demos run compiled Rizzo in WebAssembly. They include direct DOM and React views and a synthetic spreadsheet that replays the same edits with JavaScript and Rizzo engines. [Browser setup and demos](web/README.md)
+
 ## Prerequisites
 
-- **OCaml** (4.14+) and **opam** — for building the compiler
-- **Dune** — OCaml build system (usually installed via opam)
-- **GCC** or **Clang** — for compiling generated C code
-- **Node.js** and **npm** — for the VS Code extension (optional)
+- OCaml 5.3 or later and opam for building the compiler.
+- Dune 3.20 or later, usually installed via opam.
+- GCC or Clang for compiling generated C code.
+- Node.js and npm for the optional VS Code extension and browser demos.
 
 ## Installation
 
@@ -74,10 +80,16 @@ If you want to inspect the installer first, download `install.ps1` and run it lo
 
 ## Development
 
-- Build: `opam exec -- dune build`
-- Run compiler on one or more source files: `opam exec -- dune exec rizzoc ./examples/first.rizz`
+From the repository root, use an active opam switch:
 
-By default the compiler is quiet and only emits `output.c`. To inspect the intermediate ASTs while compiling, pass `--print-ast` to `rizzoc`.
+```sh
+opam install . --deps-only --with-test
+opam exec -- dune build
+opam exec -- dune exec rizzoc -- -o output examples/quit.rizz
+./output
+```
+
+Enter `quit` to stop the example. The compiler emits `output.c` and links the executable. Pass `--print-ast` to inspect the compiler's reference-counted AST.
 
 ## How to Compile and Run Rizzo Programs
 
@@ -191,10 +203,10 @@ Run the test suite with:
 ```bash
 npm run test
 # or
-opam exec -- dune test
+opam exec -- dune runtest
 ```
 
-Tests cover parsing, type checking, transformations, and the language service.
+Tests cover parsing, type checking, transformations, the language service, and native execution. See the [experiment test commands](experiments/README.md#run-the-experiments) for scheduler comparisons.
 
 ## Documentation
 
