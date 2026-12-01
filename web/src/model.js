@@ -4,9 +4,15 @@ export function createModel(wasm, onSubscriberCountChange) {
   let snapshot;
 
   function readSnapshot(publications) {
-    const listKeys = Array.from({ length: wasm._web_list_size() }, (_, index) =>
-      String(wasm._web_list_key(index)),
-    );
+    const count = wasm._web_list_snapshot();
+    if (count < 0) throw new RangeError("Could not allocate the Rizzo list snapshot.");
+
+    let listKeys = [];
+    if (count > 0) {
+      const address = wasm._web_list_snapshot_data() >>> 0;
+      const keys = new BigInt64Array(wasm.HEAPU8.buffer, address, count);
+      listKeys = Array.from(keys, String);
+    }
     return Object.freeze({
       total: wasm._web_total(),
       doubled: wasm._web_doubled(),

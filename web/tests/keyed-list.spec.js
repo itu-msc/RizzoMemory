@@ -46,10 +46,12 @@ async function expectSameRows(list, savedRows, keys) {
   expect(retained, "keys with the original row and input").toEqual(keys.map(String));
 }
 
-async function clickWithoutMovingFocus(page, name) {
+async function clickWithoutMovingFocus(page, name, count = 1) {
   const action = button(page, name);
   await expect(action).toBeEnabled();
-  await action.evaluate((element) => element.click());
+  await action.evaluate((element, count) => {
+    for (let index = 0; index < count; index++) element.click();
+  }, count);
 }
 
 async function exerciseKeyedRows(page, view) {
@@ -209,6 +211,66 @@ test("disposes the keyed model and restarts the list and key sequence", async ({
   await expectKeys(keyedList(react), [4, 1, 2, 3]);
   await expectKeys(keyedList(dom), [4, 1, 2, 3]);
   await expect(publications).toHaveText("1");
+});
+
+test("preserves keyed edits through list growth, reorder, and model restart", async ({ page }) => {
+  const views = [page.getByTestId("react-view"), page.getByTestId("dom-view")];
+  const lists = views.map(keyedList);
+  const subscribers = page.getByTestId("subscribers");
+  const liveSignals = page.getByTestId("live-signals");
+  const initialKeys = [1, 2, 3];
+  const insertsPerBatch = 64;
+  const rowCount = initialKeys.length + 2 * insertsPerBatch;
+  const keys = [
+    ...Array.from({ length: 2 * insertsPerBatch }, (_, index) => rowCount - index),
+    ...initialKeys,
+  ];
+  const editedKey = "64";
+  const inputs = views.map((view) => view.getByRole("textbox", {
+    name: `Item ${editedKey}`, exact: true,
+  }));
+  const edits = ["React edit", "DOM edit"];
+
+  await page.goto("/");
+  await expect(subscribers).toHaveText("2");
+  await clickWithoutMovingFocus(page, "Insert item", insertsPerBatch);
+  for (const [index, input] of inputs.entries()) await input.fill(edits[index]);
+  await clickWithoutMovingFocus(page, "Insert item", insertsPerBatch);
+  await Promise.all(lists.map((list) => expectKeys(list, keys)));
+  await expect(inputs[1]).toBeFocused();
+
+  const savedRows = await Promise.all(lists.map(captureRows));
+  const oldLists = await Promise.all(lists.map((list) => list.elementHandle()));
+  for (const [focusedIndex, order] of [[1, keys.slice().reverse()], [0, keys]]) {
+    const focusedInput = inputs[focusedIndex];
+    await focusedInput.focus();
+    await clickWithoutMovingFocus(page, "Reverse list");
+    await Promise.all(lists.map((list) => expectKeys(list, order)));
+    await Promise.all(lists.map((list, index) => expectSameRows(list, savedRows[index], order)));
+    await expect(focusedInput).toBeFocused();
+    await Promise.all(inputs.map((input, index) => expect(input).toHaveValue(edits[index])));
+  }
+
+  await button(page, "Dispose model").click();
+  await Promise.all(views.map((view) => expect(view).toHaveCount(0)));
+  await expect(subscribers).toHaveText("0");
+  await expect(liveSignals).toHaveText("0");
+  for (const [index, oldList] of oldLists.entries()) {
+    expect(await oldList.evaluate((list, { rows, key }) => {
+      const { row, input } = rows.get(key);
+      return [list.isConnected, row.isConnected, input.isConnected];
+    }, { rows: savedRows[index], key: editedKey })).toEqual([false, false, false]);
+  }
+
+  await button(page, "Start model").click();
+  await Promise.all(lists.map((list) => expectKeys(list, initialKeys)));
+  await expect(subscribers).toHaveText("2");
+  await expect(liveSignals).toHaveText(/^[1-9]\d*$/);
+  await button(page, "Insert item").click();
+  await Promise.all(lists.map((list) => expectKeys(list, [4, ...initialKeys])));
+  for (const oldList of oldLists) {
+    expect(await oldList.evaluate((list) => list.isConnected)).toBe(false);
+  }
 });
 
 test("updates keyed rows at the DOM-only URL without requesting React", async ({ page }) => {

@@ -48,17 +48,19 @@ npm --prefix web test
 
 ## Verification
 
-The production preview passed 11 Chromium tests from the browser lane. The five existing tests cover the Wasm response, counter batching, the DOM-only route, remounting, and disposal. [Counter tests](tests/counter.spec.js)
+The production preview tests cover the Wasm response, counter batching, the DOM-only route, remounting, and disposal. [Counter tests](tests/counter.spec.js)
 
-The six keyed-list tests cover `/` and `/?renderer=dom`. Both renderers keep the same row and input nodes and preserve typed text and focus when the focused row moves. Deleting the focused row clears focus. The focus tests invoke the page buttons without moving pointer focus to the controls. Both views render the final batch order after one store publication. Mutation records show that transient key `4` never reaches either DOM. Unmounting detaches the list and drops its subscription. Remounting reads the current list, and model disposal returns both subscriber and live signal counts to zero. [Keyed-list tests](tests/keyed-list.spec.js)
+The keyed-list tests cover `/` and `/?renderer=dom`. Both renderers keep the same row and input nodes and preserve typed text and focus when the focused row moves. The growth test edits inputs between insert batches and reverses the 131-row list with each renderer focused in turn. Deleting the focused row clears focus. The focus tests invoke the page buttons without moving pointer focus to the controls. Both views render the final batch order after one store publication. Mutation records show that transient key `4` never reaches either DOM. Unmounting detaches the list and drops its subscription. Remounting reads the current list, and model disposal returns both subscriber and live signal counts to zero. [Keyed-list tests](tests/keyed-list.spec.js)
 
-The Node smoke test passed 20,480 signed counter updates and 190 list steps across 10 model lifetimes. It checks ordered keys, key allocation, empty lists, invalid indices, independent channels, and live signal counts. [Wasm smoke test](tests/wasm-smoke.mjs)
+The Node smoke test checks 20,480 signed counter updates and 190 list steps across 10 model lifetimes. It checks ordered keys, key allocation, empty and inactive snapshots, independent channels, and live signal counts. A separate lifecycle grows the snapshot to 1,027 keys, reverses and removes keys, and checks reuse and disposal. [Wasm smoke test](tests/wasm-smoke.mjs)
 
 ## What runs where
 
 The build calls the repository's `rizzoc` CLI, which emits C and performs its usual native link. Emscripten compiles the emitted C and the existing runtime headers together with the web host. The browser loads `.wasm` and starts both Rizzo signals. The counter channel accepts a signed integer delta. The list channel accepts integer edit codes `1` for insert, `2` for reverse, and `3` for remove first. Rizzo owns the list, the next key, and the edit rules. [Rizzo program](model.rizz)
 
-The C host walks the runtime's boxed list. `web_list_size()` returns a 32-bit count. `web_list_key(index)` returns a signed 64-bit key, with zero reserved for an invalid index or inactive model. JavaScript converts the Wasm `BigInt` keys to decimal strings and freezes the array in a cached snapshot shared by both subscribers. JavaScript maps button actions to edit codes, groups inputs into batches, and renders the snapshot. Row labels and uncontrolled input text live in the browser. Unmounting discards that input text. [Web host](host.c), [JavaScript store](src/model.js)
+The C host visits each node of the runtime's boxed list once and copies its key into a reusable buffer. `web_list_snapshot()` returns a signed 32-bit key count, zero for an empty or inactive list, or `-1` for a size overflow or allocation failure. After a positive count, `web_list_snapshot_data()` returns an aligned wasm32 byte address for that many signed 64-bit keys in model order. The address and contents are valid until the next snapshot call or model disposal. The pointer getter returns zero when there is no snapshot data. The host owns the buffer and frees it on disposal.
+
+JavaScript reads the current Wasm heap after the copy because the buffer allocation can grow the heap. It converts the keys to decimal strings and freezes the array in a cached snapshot shared by both subscribers. JavaScript maps button actions to edit codes, groups inputs into batches, and renders the snapshot. Row labels and uncontrolled input text live in the browser. Unmounting discards that input text. [Web host](host.c), [JavaScript store](src/model.js)
 
 Wasm AddressSanitizer exposed a closure allocation error on wasm32. The function header is 12 bytes and its boxed argument array starts at byte 16. The web host rounds runtime allocation sizes up to cover this padding. A general runtime fix would size closures from the argument array offset. [Closure allocation](../src/runtime/core.h#L317)
 
@@ -72,4 +74,4 @@ JavaScript invokes the host once per input, in order. Each call runs a Rizzo tic
 
 On disposal, the app unmounts both consumers and the C host drops both owned output signals. The Wasm module and its runtime initialization are reused for fresh signals. The live signal count measures linked signals. Wasm linear memory capacity and retention of other allocation types require separate measurements.
 
-The browser host uses the compiler's current generated C names and box layout. Reading the list by index walks it repeatedly, so materializing the snapshot takes quadratic time in the number of rows. Verification covers small lists, fixed edit controls, and Chromium focus behavior.
+The browser host uses the compiler's current generated C names and box layout. Snapshot export and JavaScript conversion take linear time in the number of rows. The web build reserves a 1 MiB Wasm stack for the generated recursive list reverse.

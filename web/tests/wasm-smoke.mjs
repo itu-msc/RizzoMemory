@@ -12,13 +12,17 @@ const wasm = await createModule({ wasmBinary: await readFile(binaryUrl) });
 assert.equal(wasm._web_heap_size(), 0);
 
 function assertKeys(expected) {
-  assert.equal(wasm._web_list_size(), expected.length);
-  for (const [index, key] of expected.entries()) {
-    assert.equal(wasm._web_list_key(index), key);
+  const count = wasm._web_list_snapshot();
+  assert.equal(count, expected.length);
+  const address = wasm._web_list_snapshot_data() >>> 0;
+  if (count === 0) {
+    assert.equal(address, 0);
+  } else {
+    assert.ok(address > 0);
+    assert.equal(address % BigInt64Array.BYTES_PER_ELEMENT, 0);
+    assert.deepEqual(Array.from(new BigInt64Array(wasm.HEAPU8.buffer, address, count)), expected);
   }
-  assert.equal(wasm._web_list_key(-1), 0n);
-  assert.equal(wasm._web_list_key(expected.length), 0n);
-  assert.equal(wasm._web_list_key(2147483647), 0n);
+  return address;
 }
 
 const initialKeys = [1n, 2n, 3n];
@@ -77,6 +81,7 @@ for (let run = 0; run < lifetimes; run++) {
   assert.equal(wasm._web_total(), total);
   assertKeys(listTransitions.at(-1)[1]);
   wasm._web_dispose();
+  assert.equal(wasm._web_list_snapshot_data(), 0);
   wasm._web_dispose();
   wasm._web_step(77);
   wasm._web_list_step(1);
@@ -84,6 +89,24 @@ for (let run = 0; run < lifetimes; run++) {
   assert.equal(wasm._web_heap_size(), 0);
 }
 
+wasm._web_start();
+assertKeys(initialKeys);
+const prepends = 1024;
+for (let index = 0; index < prepends; index++) {
+  wasm._web_list_step(1);
+}
+const grownKeys = Array.from({ length: prepends }, (_, index) => BigInt(prepends + 3 - index));
+grownKeys.push(...initialKeys);
+const grownAddress = assertKeys(grownKeys);
+wasm._web_list_step(2);
+assert.equal(assertKeys(grownKeys.reverse()), grownAddress);
+wasm._web_list_step(3);
+assert.equal(assertKeys(grownKeys.slice(1)), grownAddress);
+wasm._web_dispose();
+assert.equal(wasm._web_list_snapshot_data(), 0);
+assertKeys([]);
+assert.equal(wasm._web_heap_size(), 0);
+
 const signedUpdates = (lifetimes * updatesPerLifetime).toLocaleString("en-US");
 const listUpdates = lifetimes * listTransitions.length;
-console.log(`Wasm ABI passed ${signedUpdates} signed updates and ${listUpdates} list steps across ${lifetimes} model lifetimes.`);
+console.log(`Wasm ABI passed ${signedUpdates} signed updates and ${listUpdates} list steps across ${lifetimes} model lifetimes, plus snapshot growth to ${grownKeys.length} keys.`);
