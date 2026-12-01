@@ -9,6 +9,27 @@ npm --prefix web run bench:spreadsheet -- --output bench/results/spreadsheet-nod
 
 The DOM-free test uses the same transaction store as the app. It checks every cell after every batch against a full recomputation, checks the exact snapshot and count of subscriber calls, and compares per-tick diamond traces in the counted engines. It also checks branch rewiring, attachment count plateaus, teardown, input limits, and whole-batch rejection. The benchmark runs the correctness checks on its own seed before collecting samples.
 
+## Wasm scheduler comparison
+
+The ordered candidate experiment records its semantics, cost, and comparison with this baseline. [Experiment report](spreadsheet-scheduler.md)
+
+Use the same cached toolchain. Build each scheduler into its own directory so the default web artifacts stay available for the application and its tests.
+
+```sh
+sched_dir=$(mktemp -d /tmp/rizzo-sheet-schedulers.XXXXXX)
+for mode in 0 1 2; do
+  RZ_HEAP_SCHEDULER="$mode" SHEET_BUILD_DIR="$sched_dir/c" \
+    SHEET_GENERATED_DIR="$sched_dir/$mode" bash web/build-spreadsheet.sh || break
+done
+node web/bench/spreadsheet-node.mjs \
+  --scan-dir "$sched_dir/0" --candidate-dir "$sched_dir/1" --auto-dir "$sched_dir/2" \
+  --output "$sched_dir/report.json"
+```
+
+`--auto-dir` includes candidate mode with adaptive scan fallback. Use `--base-dir` to include an earlier build directory with `spreadsheet.mjs`, `spreadsheet.wasm`, `spreadsheet-counted.mjs`, and `spreadsheet-counted.wasm`.
+
+All builds run the same application transactions on the same host. Before timing, the runner verifies every cell and each projection publication against the oracle, both after each original batch and after each action replayed on its own. The report includes raw timings for production builds and scheduler visits, formula calls, index operations, scan fallbacks, and memory snapshots from a separate counted pass. Runtime index bytes measure live scheduler allocations. Wasm linear memory bytes measure module capacity, including unused pages.
+
 ## Workbook and transactions
 
 The workbook has 128 or 1,280 rows. Each row has two integer inputs A and B, two derived branches `L = 2A + 1` and `R = 3A - 2`, and the join `J = L + R`. Its selected output S switches between `7A + 3` and `11B - 4`. Its dense output D adds its zero-based row index to the shared global input. Attaching C creates a derived node with `C = 2S + 1`. Every row can attach or detach independently. Inputs range from -10,000 to 10,000. All calculations fit in signed 32-bit integers. The disconnected input has no dependents.
@@ -89,5 +110,4 @@ The separate Chromium CPU profile repeatedly ran the 1,280-row sparse trace and 
 
 ## Next experiments
 
-- Compare a separate runtime build that queues directly affected signals with this baseline. Recheck diamond ordering, branch rewiring, and child release before measuring sparse and dense traces.
 - Run the same generated C workbook natively to estimate how much of the remaining runtime cost depends on Wasm. Record Rizzo allocator calls and JS garbage collection metrics separately if measuring memory.

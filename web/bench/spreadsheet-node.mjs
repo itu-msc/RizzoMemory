@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { availableParallelism, cpus, release, totalmem } from "node:os";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { loadNodeWasm } from "../tests/spreadsheet-core.mjs";
@@ -12,8 +13,11 @@ import {
 
 const self = fileURLToPath(import.meta.url);
 const tests = fileURLToPath(new URL("../tests/spreadsheet-core.mjs", import.meta.url));
-const engines = ["js", "wasm"];
-const phases = ["core", "bridge", "total"];
+const schedulerModes = { scan: 0, candidate: 1, auto: 2 };
+const schedulerBuilds = ["base", ...Object.keys(schedulerModes)];
+const schedulerStats = [
+  "edgeLinks", "edgeUnlinks", "enqueues", "scanFallbacks", "relabels", "schedulerLiveEdges", "schedulerIndexBytes",
+];
 const visibleRows = 12;
 const preconditionReplays = 3;
 
@@ -42,14 +46,28 @@ function resetBatches(rows, trace) {
   return batches;
 }
 
-async function loadEngine(name, instrument = false) {
+async function loadEngine(name, instrument = false, wasmDirectory) {
   if (name === "js") {
     const { createJsEngine } = await import("../src/spreadsheet/js-engine.js");
     return rows => createJsEngine(rows, { instrument });
   }
   const { createWasmEngine } = await import("../src/spreadsheet/wasm-engine.js");
-  const module = await loadNodeWasm(instrument);
-  return rows => createWasmEngine(module, rows);
+  const module = await loadNodeWasm(instrument, wasmDirectory);
+  return rows => {
+    const engine = createWasmEngine(module, rows);
+    if (instrument && wasmDirectory !== undefined) {
+      const readStats = engine.stats;
+      engine.stats = () => {
+        const stats = { ...readStats(), wasmLinearMemoryBytes: module.HEAP32.buffer.byteLength };
+        if (module._sheet_scheduler_stats_data) {
+          const offset = module._sheet_scheduler_stats_data() >>> 2;
+          for (const [index, name] of schedulerStats.entries()) stats[name] = module.HEAP32[offset + index];
+        }
+        return stats;
+      };
+    }
+    return engine;
+  };
 }
 
 function setup(createEngine, rows) {
@@ -74,10 +92,10 @@ function measureReplay(app, trace) {
   return sample;
 }
 
-async function runColdSample(engine, rows, scenario) {
+async function runColdSample(engine, rows, scenario, wasmDirectory) {
   const batch = buildTrace(rows, scenario)[0];
   const started = performance.now();
-  const createEngine = await loadEngine(engine);
+  const createEngine = await loadEngine(engine, false, wasmDirectory);
   const loaded = performance.now();
   const { app } = setup(createEngine, rows);
   const setupDone = performance.now();
@@ -116,18 +134,22 @@ function summarize(samples) {
   }));
 }
 
-function order(index) {
-  return index % 2 === 0 ? engines : [...engines].reverse();
-}
-
-function measureCase(rows, scenario, caseIndex, create, warmSamples, coldSamples) {
+function measureCase(rows, scenario, caseIndex, create, directories, warmSamples, coldSamples) {
+  const engines = Object.keys(create);
   const trace = buildTrace(rows, scenario);
   const reset = resetBatches(rows, trace);
   const results = Object.fromEntries(engines.map(name => [name, { cold: [], warm: [] }]));
 
+  function order(index) {
+    const first = index % engines.length;
+    return [...engines.slice(first), ...engines.slice(0, first)];
+  }
+
   for (let sample = 0; sample < coldSamples; sample++) {
     for (const name of order(caseIndex + sample)) {
-      results[name].cold.push(JSON.parse(runNode(self, "--cold-case", name, String(rows), scenario)));
+      const args = [self, "--cold-case", name, String(rows), scenario];
+      if (directories[name] !== undefined) args.push(directories[name]);
+      results[name].cold.push(JSON.parse(runNode(...args)));
     }
   }
 
@@ -191,7 +213,9 @@ function collectCounters(createEngine, rows, trace) {
     app.dispose();
   }
   const delta = (start, end) => Object.fromEntries(
-    Object.keys(end).filter(key => !["liveNodes", "attachments", "liveEdges"].includes(key))
+    Object.keys(end).filter(key => ![
+      "liveNodes", "attachments", "liveEdges", "wasmLinearMemoryBytes", "schedulerLiveEdges", "schedulerIndexBytes",
+    ].includes(key))
       .map(key => [key, end[key] - start[key]]),
   );
   return {
@@ -216,20 +240,37 @@ async function main() {
     output: { type: "string" },
     "warm-samples": { type: "string" },
     "cold-samples": { type: "string" },
+    "scan-dir": { type: "string" },
+    "candidate-dir": { type: "string" },
+    "auto-dir": { type: "string" },
+    "base-dir": { type: "string" },
   } });
+  const scheduler = schedulerBuilds.some(name => values[`${name}-dir`] !== undefined);
+  if (scheduler && (!values["scan-dir"] || !values["candidate-dir"])) {
+    throw new Error("Comparing schedulers requires both --scan-dir and --candidate-dir");
+  }
+  const directories = Object.fromEntries(schedulerBuilds
+    .filter(name => values[`${name}-dir`] !== undefined)
+    .map(name => [name, resolve(values[`${name}-dir`])]));
+  const engines = scheduler ? Object.keys(directories) : ["js", "wasm"];
   const warmSamples = sampleCount(values["warm-samples"], 21, 21, "--warm-samples");
   const coldSamples = sampleCount(values["cold-samples"], 7, 1, "--cold-samples");
   const startedAt = new Date().toISOString();
-  const verification = runNode(tests, JSON.stringify({ traceSeed: REPLAY_SEED, traceBatches: REPLAY_BATCH_COUNTS }));
+  const verify = options => runNode(tests, JSON.stringify({
+    traceSeed: REPLAY_SEED, traceBatches: REPLAY_BATCH_COUNTS, ...options,
+  }));
+  const verification = scheduler ? engines.map(name => `${name}\n${verify({
+    wasmDirectory: directories[name], schedulerMode: schedulerModes[name],
+  })}`).join("\n") : verify();
   console.error(verification);
 
   const createProduction = {};
-  for (const name of engines) createProduction[name] = await loadEngine(name);
+  for (const name of engines) createProduction[name] = await loadEngine(name, false, directories[name]);
 
   const cases = [];
   for (const rows of SIZES) {
     for (const scenario of SCENARIOS) {
-      const result = measureCase(rows, scenario, cases.length, createProduction, warmSamples, coldSamples);
+      const result = measureCase(rows, scenario, cases.length, createProduction, directories, warmSamples, coldSamples);
       cases.push(result);
       console.error(`Measured ${rows} rows, ${scenario}`);
     }
@@ -237,16 +278,21 @@ async function main() {
 
   // Counter instrumentation runs only after every production timing sample has been recorded.
   const createCounted = {};
-  for (const name of engines) createCounted[name] = await loadEngine(name, true);
+  for (const name of engines) createCounted[name] = await loadEngine(name, true, directories[name]);
   for (const { rows, scenario, engines: results } of cases) {
     const trace = buildTrace(rows, scenario);
     for (const name of engines) results[name].counters = collectCounters(createCounted[name], rows, trace);
   }
 
   const artifactSha256 = {};
-  for (const filename of ["spreadsheet.mjs", "spreadsheet.wasm", "spreadsheet-counted.mjs", "spreadsheet-counted.wasm"]) {
-    const bytes = await readFile(new URL(`../src/generated/${filename}`, import.meta.url));
-    artifactSha256[filename] = createHash("sha256").update(bytes).digest("hex");
+  for (const name of scheduler ? engines : ["wasm"]) {
+    const directory = directories[name];
+    for (const filename of ["spreadsheet.mjs", "spreadsheet.wasm", "spreadsheet-counted.mjs", "spreadsheet-counted.wasm"]) {
+      const path = directory === undefined ? new URL(`../src/generated/${filename}`, import.meta.url)
+        : join(directory, filename);
+      const key = scheduler ? `${name}/${filename}` : filename;
+      artifactSha256[key] = createHash("sha256").update(await readFile(path)).digest("hex");
+    }
   }
   const metadata = {
     startedAt,
@@ -261,6 +307,10 @@ async function main() {
     physicalMemoryBytes: totalmem(),
     artifactSha256,
     verification,
+    ...(scheduler ? {
+      schedulerModes: Object.fromEntries(engines.filter(name => Object.hasOwn(schedulerModes, name))
+        .map(name => [name, schedulerModes[name]])),
+    } : {}),
     seed: REPLAY_SEED,
     visibleRows,
     visibleCells: visibleRows * WIDTH,
@@ -269,15 +319,17 @@ async function main() {
     preconditionReplays,
     batchesByScenario: REPLAY_BATCH_COUNTS,
     units: "milliseconds",
-    sampler: "Serial paired samples. The first engine alternates across samples and cases.",
+    sampler: "Serial paired samples. The first engine rotates across samples and cases.",
     aggregation: "Median averages the middle pair where applicable. p95 uses nearest rank; for seven cold samples it is the maximum.",
     cold: "One fresh Node subprocess per sample. Common harness imports, trace creation, OS process startup, and disposal are outside the timestamps. Load includes the engine adapter import and, for Wasm, file read and module instantiation. Setup includes graph creation, the initial projection, and one no-op subscriber. First measures the initial batch of the same trace; throughFirst sums load, setup, and firstTotal.",
     warm: "Each case creates a new workbook and primes it with three untimed replays of the same trace. Between replays, untimed edits restore all touched inputs, selectors, and attachment states to their initial values. Each sample sums per-batch durations for one replay over the same live workbook. Replay loop and aggregation overhead are outside per-batch durations.",
     core: "Incremental engine execution. The Wasm call includes ordered native host input operations; JS invokes its incremental graph directly.",
     bridge: "Total minus core. Includes Wasm input packing, app projection collection/comparison, one no-op subscriber callback for changed projections, and timing overhead outside core.",
     total: "Shared app transaction time through synchronous publication. The projection is fixed at the first 12 rows and no DOM is loaded.",
-    counters: "Production benchmarks finish before the separate instrumented pass. Each counted case captures first-batch and one warmed replay deltas. Rizzo scans count runtime signal list visits. JS scans count action target checks and distinct dependency queue visits within each action. Derived computations count formula executions, including initialization and attachment. Live nodes, attachments, and JS live edges are point-in-time values.",
-    allocations: "Unavailable as a comparable measurement across the engines.",
+    counters: "Production benchmarks finish before the separate instrumented pass. Each counted case captures first-batch and one warmed replay deltas. Rizzo visits count signal checks in the runtime scheduler. JS scans count action target checks and distinct dependency queue visits within each action. Derived computations count formula executions, including initialization and attachment. Live nodes, attachments, live edges and memory bytes are point-in-time values.",
+    allocations: scheduler
+      ? "Wasm linear memory is module capacity in bytes at each snapshot. It includes unused pages. Scheduler index bytes are live extra allocations reported by the runtime. Neither field measures allocation traffic."
+      : "Unavailable as a comparable measurement across the engines.",
   };
   const report = JSON.stringify({ metadata, cases }, null, 2) + "\n";
   if (values.output) await writeFile(values.output, report);
@@ -285,11 +337,12 @@ async function main() {
 }
 
 if (process.argv[2] === "--cold-case") {
-  const [, , , engine, rows, scenario] = process.argv;
-  if (!engines.includes(engine) || !SIZES.includes(Number(rows)) || !SCENARIOS.includes(scenario)) {
+  const [, , , engine, rows, scenario, wasmDirectory] = process.argv;
+  const knownEngine = wasmDirectory === undefined ? ["js", "wasm"].includes(engine) : schedulerBuilds.includes(engine);
+  if (!knownEngine || !SIZES.includes(Number(rows)) || !SCENARIOS.includes(scenario)) {
     throw new RangeError("Invalid cold case");
   }
-  console.log(JSON.stringify(await runColdSample(engine, Number(rows), scenario)));
+  console.log(JSON.stringify(await runColdSample(engine, Number(rows), scenario, wasmDirectory)));
 } else {
   await main();
 }

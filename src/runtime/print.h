@@ -84,7 +84,7 @@ static inline void rz_print_signal(rz_box_t box)
 	rz_print_box(signal->head);
 	printf(", tail: ");
 	rz_print_box(signal->tail);
-	printf(", updated: %"PRId64")", rz_unbox_int(signal->updated));
+	printf(", updated: %d)", rz_signal_updated(signal));
 }
 
 static inline void rz_print_later(rz_box_t later) {
@@ -149,7 +149,7 @@ static inline void rz_print_heap(void)
 {
 #ifdef __RZ_DEBUG_INFO
 	printf("(size: %zu) ", rz_heap_size);
-	for (rz_signal_t *sig = &rz_heap_head; sig != NULL; sig = (rz_signal_t *)rz_unbox_ptr(sig->next))
+	for (rz_signal_t *sig = &rz_heap_head; sig != NULL; sig = sig->next)
 	{
 		if (sig == &rz_heap_head || sig == &rz_heap_tail)
 		{
@@ -158,7 +158,7 @@ static inline void rz_print_heap(void)
 			else
 				printf("| ");
 		}
-		else if (rz_unbox_int(sig->updated))
+		else if (rz_signal_updated(sig))
 		{
 			printf("[%zu] ", rz_unbox_int(sig->debug_index));
 		}

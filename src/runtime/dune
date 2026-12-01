@@ -6,6 +6,7 @@
   (channel.h as rizzoc/runtime/channel.h)
   (core.h as rizzoc/runtime/core.h)
   (heap.h as rizzoc/runtime/heap.h)
+  (heap_index.h as rizzoc/runtime/heap_index.h)
   (later.h as rizzoc/runtime/later.h)
   (os.h as rizzoc/runtime/os.h)
   (tcp.h as rizzoc/runtime/tcp.h)

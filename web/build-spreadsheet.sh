@@ -3,8 +3,20 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-build_dir=web/.build
-generated_dir=web/src/generated
+build_dir=${SHEET_BUILD_DIR:-web/.build}
+generated_dir=${SHEET_GENERATED_DIR:-web/src/generated}
+exports=_sheet_start,_sheet_tx_data,_sheet_apply,_sheet_collect,_sheet_dispose,_sheet_stats_data
+scheduler_flags=()
+counted_exports=$exports,_sheet_watch,_sheet_trace_data,_sheet_trace_count
+if [[ -n ${RZ_HEAP_SCHEDULER:-} ]]; then
+    case $RZ_HEAP_SCHEDULER in
+        0|1|2) ;;
+        *) echo 'RZ_HEAP_SCHEDULER must be 0, 1, or 2' >&2; exit 1 ;;
+    esac
+    scheduler_flags=(-DRZ_HEAP_SCHEDULER="$RZ_HEAP_SCHEDULER" -DSHEET_SCHEDULER_BUILD)
+    exports+=,_sheet_scheduler_mode
+    counted_exports+=,_sheet_scheduler_mode,_sheet_scheduler_stats_data
+fi
 mkdir -p "$build_dir" "$generated_dir"
 
 if [[ -n ${RIZZOC:-} ]]; then
@@ -44,12 +56,10 @@ awk '
     }
 ' "$build_dir/spreadsheet.c" > "$build_dir/spreadsheet-counted.c"
 
-exports=_sheet_start,_sheet_tx_data,_sheet_apply,_sheet_collect,_sheet_dispose,_sheet_stats_data
-
 build_wasm() {
     local name=$1 export_list=$2
     shift 2
-    "${EMCC:-emcc}" -O2 --no-entry "$@" \
+    "${EMCC:-emcc}" -O2 --no-entry "${scheduler_flags[@]}" "$@" \
         -I src/runtime -I "$build_dir" web/spreadsheet-host.c \
         -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web \
         -sALLOW_MEMORY_GROWTH=1 -sABORTING_MALLOC=0 \
@@ -59,4 +69,4 @@ build_wasm() {
 }
 
 build_wasm spreadsheet "$exports"
-build_wasm spreadsheet-counted "$exports,_sheet_watch,_sheet_trace_data,_sheet_trace_count" -DSHEET_INSTRUMENT
+build_wasm spreadsheet-counted "$counted_exports" -DSHEET_INSTRUMENT

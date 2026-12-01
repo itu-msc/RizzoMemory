@@ -1,17 +1,16 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createWorkbook } from "../src/spreadsheet/store.js";
 import { createOracle, DETACHED, makeTrace, SCENARIOS, SIZES, WIDTH } from "../src/spreadsheet/workbook.js";
 
-export async function loadNodeWasm(instrument = false) {
+const defaultWasmDirectory = fileURLToPath(new URL("../src/generated/", import.meta.url));
+
+export async function loadNodeWasm(instrument = false, wasmDirectory = defaultWasmDirectory) {
   const entry = instrument ? "spreadsheet-counted" : "spreadsheet";
-  const binary = new URL(`../src/generated/${entry}.wasm`, import.meta.url);
-  const { default: createModule } = instrument
-    ? await import("../src/generated/spreadsheet-counted.mjs")
-    : await import("../src/generated/spreadsheet.mjs");
-  return createModule({ wasmBinary: await readFile(binary) });
+  const { default: createModule } = await import(pathToFileURL(join(wasmDirectory, `${entry}.mjs`)));
+  return createModule({ wasmBinary: await readFile(join(wasmDirectory, `${entry}.wasm`)) });
 }
 
 function assertReleased(engine, label) {
@@ -193,17 +192,23 @@ function checkBranchAndLifetime({ engine, apply }, instrument) {
   }
 }
 
-export async function runVerification({ traceSeed = 0x7725b31f, traceBatches = {} } = {}) {
+export async function runVerification({
+  traceSeed = 0x7725b31f, traceBatches = {}, wasmDirectory, schedulerMode,
+} = {}) {
   const { createJsEngine } = await import("../src/spreadsheet/js-engine.js");
   const { createWasmEngine } = await import("../src/spreadsheet/wasm-engine.js");
   const runs = [];
   for (const instrument of [false, true]) {
     // Keep each Wasm module across model lifetimes so teardown must restore its baseline.
-    const wasm = await loadNodeWasm(instrument);
-    for (const [name, createEngine] of [
-      ["js", rows => createJsEngine(rows, { instrument })],
+    const wasm = await loadNodeWasm(instrument, wasmDirectory);
+    if (schedulerMode !== undefined) {
+      assert.equal(wasm._sheet_scheduler_mode?.(), schedulerMode, `${wasmDirectory}: scheduler mode`);
+    }
+    const engines = [
       ["wasm", rows => createWasmEngine(wasm, rows)],
-    ]) {
+    ];
+    if (wasmDirectory === undefined) engines.unshift(["js", rows => createJsEngine(rows, { instrument })]);
+    for (const [name, createEngine] of engines) {
       let batches = 0;
       let lifetimes = 0;
       for (const rows of SIZES) {
@@ -215,9 +220,17 @@ export async function runVerification({ traceSeed = 0x7725b31f, traceBatches = {
         verify("diamond-boundary", workbook => checkDiamond(workbook, instrument));
         verify("lifetime", workbook => checkBranchAndLifetime(workbook, instrument));
         for (const scenario of SCENARIOS) {
+          const trace = makeTrace(rows, scenario, traceBatches[scenario] ?? 48, traceSeed);
           verify(scenario, ({ apply }) => {
-            for (const batch of makeTrace(rows, scenario, traceBatches[scenario] ?? 48, traceSeed)) apply(batch);
+            for (const batch of trace) apply(batch);
           }, scenario === "dense" && !(scenario in traceBatches) ? rows - 12 : 0);
+          if (wasmDirectory !== undefined) {
+            verify(`${scenario}/individual-inputs`, ({ apply }) => {
+              for (const batch of trace) {
+                for (const input of batch) apply([input]);
+              }
+            });
+          }
         }
       }
       runs.push({ engine: name, instrument, lifetimes, batches });

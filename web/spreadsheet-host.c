@@ -29,6 +29,9 @@ static uint64_t scanned_nodes;
 static uint64_t formulas[FORMULA_COUNT];
 
 #define RZ_HEAP_VISIT() (++scanned_nodes)
+#ifdef SHEET_SCHEDULER_BUILD
+#define RZ_HEAP_STATS 1
+#endif
 #endif
 
 #define main rizz_generated_main
@@ -38,6 +41,13 @@ static uint64_t formulas[FORMULA_COUNT];
 #include "spreadsheet.c"
 #endif
 #undef main
+
+#ifdef SHEET_SCHEDULER_BUILD
+int32_t sheet_scheduler_mode(void)
+{
+    return RZ_HEAP_SCHEDULER;
+}
+#endif
 
 #ifdef __wasm32__
 #undef rz_malloc
@@ -134,7 +144,7 @@ static void record_trace(int32_t code, int32_t row_index)
         for (size_t i = 0; i < sizeof(columns) / sizeof(columns[0]); ++i) {
             int column = columns[i];
             rz_signal_t *signal = as_signal(row->cells[column]);
-            if (signal != NULL && rz_unbox_int(signal->updated)) {
+            if (signal != NULL && rz_signal_updated(signal)) {
                 mask |= 1 << column;
             }
         }
@@ -362,6 +372,22 @@ static int32_t pack_counter(uint64_t count)
 {
     return count > INT32_MAX ? INT32_MAX : (int32_t)count;
 }
+
+#if defined(SHEET_INSTRUMENT) && defined(SHEET_SCHEDULER_BUILD)
+int32_t *sheet_scheduler_stats_data(void)
+{
+    // Field order matches schedulerStats in the Node benchmark.
+    static int32_t data[7];
+    data[0] = pack_counter(rz_heap_stats.edge_links);
+    data[1] = pack_counter(rz_heap_stats.edge_unlinks);
+    data[2] = pack_counter(rz_heap_stats.enqueues);
+    data[3] = pack_counter(rz_heap_stats.fallbacks);
+    data[4] = pack_counter(rz_heap_stats.relabels);
+    data[5] = pack_counter(rz_heap_stats.live_edges);
+    data[6] = pack_counter(rz_heap_stats.index_bytes);
+    return data;
+}
+#endif
 
 // Live nodes and attachments are current counts. The remaining fields accumulate
 // since start. Scan visits and actual formula calls are available in the counted build.
