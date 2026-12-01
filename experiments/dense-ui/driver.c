@@ -11,9 +11,66 @@
 static uint64_t alloc_calls;
 static uint64_t free_calls;
 
+#ifdef BENCH_PROFILE
+#include <execinfo.h>
+
+enum { PROFILE_FRAMES = 8, PROFILE_SITES = 256 };
+
+struct allocation_site {
+    void *frames[PROFILE_FRAMES];
+    uint64_t count;
+};
+
+static bool profile_active;
+static struct allocation_site profile_sites[PROFILE_SITES];
+static size_t profile_site_count;
+
+static void record_allocation(void)
+{
+    /* Skip record_allocation and counted_malloc. */
+    void *trace[PROFILE_FRAMES + 2] = {0};
+    if (backtrace(trace, PROFILE_FRAMES + 2) <= 2) {
+        fprintf(stderr, "Could not capture an allocation caller\n");
+        exit(EXIT_FAILURE);
+    }
+    void **frames = trace + 2;
+    for (size_t i = 0; i < profile_site_count; ++i) {
+        if (memcmp(profile_sites[i].frames, frames, sizeof(profile_sites[i].frames)) == 0) {
+            ++profile_sites[i].count;
+            return;
+        }
+    }
+    if (profile_site_count == PROFILE_SITES) {
+        fprintf(stderr, "Allocation profile exceeded %d distinct stacks\n", PROFILE_SITES);
+        exit(EXIT_FAILURE);
+    }
+    struct allocation_site *site = &profile_sites[profile_site_count++];
+    memcpy(site->frames, frames, sizeof(site->frames));
+    site->count = 1;
+}
+
+static void print_allocation_sites(void)
+{
+    for (size_t i = 0; i < profile_site_count; ++i) {
+        const struct allocation_site *site = &profile_sites[i];
+        fprintf(stderr, "%" PRIu64, site->count);
+        for (size_t j = 0; j < PROFILE_FRAMES && site->frames[j]; ++j) {
+            /* Map each return address to its call instruction. */
+            fprintf(stderr, "\t0x%" PRIxPTR, (uintptr_t)site->frames[j] - 1);
+        }
+        fputc('\n', stderr);
+    }
+}
+#endif
+
 static void *counted_malloc(size_t size)
 {
     ++alloc_calls;
+#ifdef BENCH_PROFILE
+    if (profile_active) {
+        record_allocation();
+    }
+#endif
     return malloc(size);
 }
 
@@ -90,7 +147,12 @@ static rz_box_t setup(struct workload *work)
     if (work->scenario == IDLE) {
         work->tick = rz_channel_alloc();
     }
-    return rz_call(rizz_setup_fanout, 2, (rz_box_t[]){
+#ifdef BENCH_FIXED_FANOUT
+    rz_fun *setup_fanout = rizz_setup_fanout_fixed;
+#else
+    rz_fun *setup_fanout = rizz_setup_fanout;
+#endif
+    return rz_call(setup_fanout, 2, (rz_box_t[]){
         rz_make_int((int64_t)work->width), rz_make_channel(input)
     });
 }
@@ -212,6 +274,9 @@ static struct counts run_checked(const struct workload *work, rz_signal_t *const
     /* Only rz_step calls in this interval can allocate through the runtime hooks. */
     uint64_t initial_allocs = alloc_calls;
     uint64_t initial_frees = free_calls;
+#ifdef BENCH_PROFILE
+    profile_active = true;
+#endif
     if (work->scenario == CHURN) {
         for (int64_t payload = 1; payload <= work->iterations; ++payload) {
             int active = payload & 1;
@@ -230,6 +295,9 @@ static struct counts run_checked(const struct workload *work, rz_signal_t *const
                            dense ? 2 * payload : 0, dense);
         }
     }
+#ifdef BENCH_PROFILE
+    profile_active = false;
+#endif
     counts.allocs = alloc_calls - initial_allocs;
     counts.frees = free_calls - initial_frees;
     return counts;
@@ -300,6 +368,9 @@ int main(int argc, char **argv)
     printf("%s,%s,%zu,%" PRId64 ",%" PRId64, argv[1], scenario, work.width, work.iterations, steps);
 #ifdef BENCH_COUNTS
     if (checked) {
+#ifdef BENCH_PROFILE
+        print_allocation_sites();
+#endif
         printf(",,%" PRIu64 ",%zu,%zu,%zu,%" PRIu64 ",%" PRIu64 "\n",
                counts.updates, counts.live_initial, counts.live_max, live_post_teardown,
                counts.allocs, counts.frees);

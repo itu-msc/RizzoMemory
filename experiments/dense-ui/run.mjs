@@ -18,20 +18,54 @@ function integer(value, name, min, max) {
     return number;
 }
 
-function run(command, args) {
+function run(command, args, onStderr = stderr => process.stderr.write(stderr)) {
     const result = spawnSync(command, args, { cwd: root, encoding: 'utf8' });
     if (result.error) throw result.error;
-    if (result.stderr) process.stderr.write(result.stderr);
     if (result.status !== 0) {
+        if (result.stderr) process.stderr.write(result.stderr);
         if (result.stdout) process.stderr.write(result.stdout);
         throw new Error(`${command} ${args.join(' ')} exited with ${result.signal ?? result.status}`);
     }
+    if (result.stderr) onStderr(result.stderr);
     return result.stdout.trim();
 }
 
-function measure(binary, mode, workload, repeat) {
+function printProfile(binary, workload, histogram, allocCalls) {
+    const sites = histogram === '' ? [] : histogram.trimEnd().split('\n').map(line => {
+        const [count, ...frames] = line.split('\t');
+        if (!/^[1-9]\d*$/.test(count) || frames.length === 0 ||
+            frames.some(frame => !/^0x[0-9a-f]+$/.test(frame))) {
+            throw new Error(`Unexpected allocation profile row: ${line}`);
+        }
+        return { count: BigInt(count), frames };
+    });
+    const total = sites.reduce((sum, { count }) => sum + count, 0n);
+    if (total !== BigInt(allocCalls)) {
+        throw new Error(`Allocation profile recorded ${total} of ${allocCalls} calls`);
+    }
+
     const { scenario, width, iterations } = workload;
-    const row = run(binary, [mode, scenario, String(width), String(iterations)]);
+    console.error(`profile ${scenario} width=${width} iterations=${iterations} alloc_calls=${total}`);
+    if (sites.length === 0) return;
+
+    const addresses = [...new Set(sites.flatMap(({ frames }) => frames))];
+    const symbols = run('addr2line', ['-f', '-s', '-e', binary, ...addresses]).split('\n');
+    if (symbols.length !== 2 * addresses.length) throw new Error('Unexpected addr2line output');
+    const framesByAddress = new Map(addresses.map((address, i) => [address,
+        `${symbols[2 * i]} (${symbols[2 * i + 1]})`]));
+
+    sites.sort((a, b) => Number(b.count - a.count));
+    for (const { count, frames } of sites) {
+        const stack = frames.map(address => framesByAddress.get(address));
+        console.error(`  ${count}\t${stack.join(' <- ')}`);
+    }
+}
+
+function measure(binary, mode, workload, repeat, profile = false) {
+    const { scenario, width, iterations } = workload;
+    let histogram = '';
+    const row = run(binary, [mode, scenario, String(width), String(iterations)],
+        profile ? stderr => { histogram = stderr; } : undefined);
     const fields = row.split(',');
     const steps = iterations * (scenario === 'churn' ? 3 : 1);
     const prefix = [mode, scenario, width, iterations, steps].join(',');
@@ -42,6 +76,7 @@ function measure(binary, mode, workload, repeat) {
     if (fields.length !== columns.length || fields.slice(0, 5).join(',') !== prefix || !validMetrics) {
         throw new Error(`Unexpected driver output: ${row}`);
     }
+    if (profile) printProfile(binary, workload, histogram, fields[columns.indexOf('alloc_calls')]);
     console.log(`${repeat},${row}`);
     return Number(elapsed) / steps;
 }
@@ -56,22 +91,27 @@ function summarize(workload) {
 function main() {
     const { values } = parseArgs({
         options: {
-            widths: { type: 'string', default: '32,256,1024' },
-            iterations: { type: 'string', default: '2000' },
+            widths: { type: 'string' },
+            iterations: { type: 'string' },
             repeats: { type: 'string', default: '7' },
             'c-opt': { type: 'string', default: '2' },
+            'fixed-fanout': { type: 'boolean' },
+            profile: { type: 'boolean' },
             help: { type: 'boolean' },
         },
     });
     if (values.help) {
-        console.log('Usage: node experiments/dense-ui/run.mjs [--widths 32,256,1024] [--iterations 2000] [--repeats 7] [--c-opt 2]');
+        console.log('Usage: node experiments/dense-ui/run.mjs [--widths 32,256,1024] [--iterations 2000] [--repeats 7] [--c-opt 2] [--fixed-fanout] [--profile]');
         console.log('Use --repeats 0 for correctness checks only. GCC optimization levels 0 and 2 are supported.');
+        console.log('Use --fixed-fanout to keep each fanout leaf\'s synchronizer across steps.');
+        console.log('Use --profile to print allocation stacks to stderr and skip timing. Its default widths are 1,32 and its default iteration count is 20.');
         return;
     }
 
-    const widths = values.widths.split(',').map(value => integer(value, 'width', 1, 4096));
+    const widthList = values.widths ?? (values.profile ? '1,32' : '32,256,1024');
+    const widths = widthList.split(',').map(value => integer(value, 'width', 1, 4096));
     if (new Set(widths).size !== widths.length) throw new Error('Widths must be distinct');
-    const iterations = integer(values.iterations, 'iterations', 1, 100000000);
+    const iterations = integer(values.iterations ?? (values.profile ? '20' : '2000'), 'iterations', 1, 100000000);
     const repeats = integer(values.repeats, 'repeats', 0, 100);
     if (!['0', '2'].includes(values['c-opt'])) throw new Error('The C optimization level must be 0 or 2');
 
@@ -92,11 +132,17 @@ function main() {
         const timed = join(temp, 'time');
         const gccArgs = ['-std=gnu11', `-O${values['c-opt']}`, '-I', 'src/runtime', '-I', temp,
             `${experiment}/driver.c`, '-lm'];
-        run('gcc', [...gccArgs, '-DBENCH_COUNTS', '-o', check]);
+        if (values['fixed-fanout']) gccArgs.push('-DBENCH_FIXED_FANOUT');
+        const profileArgs = values.profile ? [
+            '-DBENCH_PROFILE', '-g', '-fno-pie', '-no-pie',
+            // Preserve caller frames and keep distinct source sites from sharing one address.
+            '-fno-inline', '-fno-optimize-sibling-calls', '-fno-crossjumping', '-fno-tree-tail-merge', '-fno-ipa-icf',
+        ] : [];
+        run('gcc', [...gccArgs, '-DBENCH_COUNTS', ...profileArgs, '-o', check]);
         console.log(`repeat,${columns.join(',')}`);
-        for (const workload of workloads) measure(check, 'check', workload, 0);
+        for (const workload of workloads) measure(check, 'check', workload, 0, values.profile);
 
-        if (repeats === 0) return;
+        if (values.profile || repeats === 0) return;
         run('gcc', [...gccArgs, '-o', timed]);
         for (let repeat = 1; repeat <= repeats; repeat++) {
             // Rotate the order so one workload does not always run first.

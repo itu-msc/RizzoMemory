@@ -15,6 +15,10 @@ The runner uses `npm run exec` to compile the Rizzo source and smoke-runs the em
 
 The defaults are widths 32, 256 and 1024, 2,000 iterations per sample, seven timing samples, and GCC `-O2`. Use `--c-opt 0` to measure without C optimization, as in the default `rizzoc` invocation. Use `--repeats 0` for correctness checks alone. The empty control uses at least 100,000 steps to accumulate enough time to measure. Redirect standard output to save the CSV. Standard error shows the timing median and range.
 
+Use `--profile` to print allocation stacks from the checked steps to standard error. It defaults to widths 1 and 32 and 20 iterations. This uses glibc's `backtrace` and GNU `addr2line` in a separate build with inlining, sibling call optimization, and code merging disabled. The runner checks that the stack counts sum to the allocation column and skips timing. The CSV format is the same in both runs.
+
+Use `--fixed-fanout` to keep one synchronizer per leaf across steps in the dense and idle graphs. The default still uses `merge_events`. Both versions construct the two shared sources before the leaves and use the same event callback and checks. Empty and churn use the same workload with either flag.
+
 ## Workloads
 
 | Scenario | Inputs per iteration | Expected observations |
@@ -84,6 +88,89 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 "$bench_dir/check" che
 
 Reference counting kept the live signal heap fixed across two million subscription replacements at width 1,024. The old channel stopped affecting the leaves immediately, and the next active input reached all of them. The dense graph propagated a common input through both sources in the same step.
 
-The optimized idle scan took about 5% of the dense median at width 1,024. The dense graph made eight additional allocator calls per step for every added leaf across the measured widths. The next experiment should hold the graph and its output checks fixed, then measure whether keeping its dependency objects and continuations across ticks reduces that allocation traffic and step time. The idle control can quantify the payoff for changes to the full-heap scan when few leaves tick.
+The optimized idle scan took about 5% of the dense median at width 1,024. The dense graph made eight additional allocator calls per step for every added leaf across the measured widths.
 
 These are synthetic graphs with one native input at a time. The timings leave host rendering, realistic payloads, and individual slow steps unmeasured. Equal allocation and free counts cover the measured interval and sanitizer runs cover the workloads and sizes above.
+
+## Allocation sites and fixed fanout
+
+The allocation experiment starts at `56902134a077eea85a6ec314e7d0106ee85d405e`. The table gives measured calls per leaf per dense step. At width 32 over 20 steps, each call per leaf in the table corresponds to 640 allocations.
+
+| Allocation site | `merge_events` | Fixed fanout |
+| --- | ---: | ---: |
+| Two tail subscriptions and their synchronizer | 3 | 0 |
+| Continuation and delayed thunk closures | 2 | 2 |
+| Delay and later application objects | 2 | 2 |
+| Temporary signal from the continuation | 1 | 1 |
+| `Both` result from advancing the synchronizer | 0 | 1 |
+| Total per leaf | 8 | 6 |
+
+Both shared sources together allocate another ten objects per dense step. Each source allocates two closures, a delay, a later application, and a temporary signal in `mk_sig`. The initial leaf thunk and the recurring leaf thunk occupy separate allocation sites in the baseline profile.
+
+The default `merge_events` path reuses its uniquely owned synchronizer as the `Both` result. In fixed fanout, the continuation retains a reference to its synchronizer, so the runtime allocates a fresh `Both` result. The compiler reuses the result's storage when it converts the source signals to their integer heads in either case. The net reduction is two calls per leaf per step. At 32 leaves and 20 steps, the profiler recorded 5,320 and 4,040 calls respectively. [Merge implementation](../../src/stdlib/signal.rizz), [fixed fanout](workloads.rizz), [runtime advance](../../src/runtime/heap.h).
+
+Each retained tail owns a reference to a source that the runtime updates in place. Both sources enter the heap before the leaves, and the driver checks that every dense leaf sees both updates in the same step. A leaf with changing sources would need to rebuild its subscription on replacement, as the churn workload does. The allocation counts cover calls during `rz_step` and exclude graph setup, teardown, and allocator internals.
+
+### Matched runs
+
+The table gives dense timing in microseconds per step as median [min, max] across 14 samples per configuration. Each sample ran 2,000 steps under GCC `-O2`.
+
+| Leaves | `merge_events` | Fixed fanout | Median reduction |
+| ---: | ---: | ---: | ---: |
+| 32 | 4.31 [4.22, 4.93] | 3.35 [3.32, 3.74] | 22.3% |
+| 256 | 33.93 [33.53, 35.00] | 26.24 [25.89, 26.47] | 22.7% |
+| 1,024 | 135.31 [133.15, 143.45] | 103.92 [103.55, 104.39] | 23.2% |
+
+At 1,024 leaves, idle medians were 6.61 and 6.29 µs per step. Churn medians were 125.56 and 124.90 µs per step. Both controls had overlapping sample ranges. The dense timing difference includes changes in object layout and reference counting as well as allocator traffic.
+
+The default correctness CSV matched the starting commit byte for byte at widths 1, 32, and 4,096. Fixed fanout passed the same per-step checks at those widths. At width 1,024 over 2,000 dense steps, both versions reported 2,048,000 leaf updates, 1,026 live signals at each boundary, and zero after teardown. Calls and frees each totaled 16,404,000 for the baseline and 12,308,000 for fixed fanout.
+
+All 173 native Dune tests passed on the starting commit and on the experiment. AddressSanitizer, LeakSanitizer, and UndefinedBehaviorSanitizer passed for dense and churn at width 32 over 200 iterations in both configurations. Fanout exercises simultaneous source updates, and churn advances a shared synchronizer. The experiment leaves one-sided updates on unique synchronizers, setup time, and individual step latency unmeasured.
+
+### Commands
+
+Run from the repository root. The timing runs used the same Linux x86-64 KVM guest and toolchain described above. Each run was pinned to CPU 3. The four invocations ran serially in baseline, fixed, fixed, baseline order. Each invocation ran seven timing samples per workload.
+
+```bash
+source /tmp/rizzo-dense-ui-toolchain.wD5R3d/env.sh
+alloc_experiment=$(mktemp -d /tmp/rizzo-dense-alloc.XXXXXXXX)
+export TMPDIR="$alloc_experiment/tmp"
+export XDG_CACHE_HOME="$alloc_experiment/cache"
+export npm_config_cache="$alloc_experiment/npm-cache"
+export DUNE_CACHE_ROOT="$alloc_experiment/dune-cache"
+export DUNE_BUILD_DIR=_build_dense_alloc
+mkdir -p "$TMPDIR"
+
+npm test -- -j 2
+for mode in baseline fixed; do
+  flags=()
+  if [[ $mode == fixed ]]; then flags+=(--fixed-fanout); fi
+  node experiments/dense-ui/run.mjs "${flags[@]}" --widths 1,32,4096 --iterations 20 --repeats 0 \
+    > "$alloc_experiment/check-$mode.csv"
+  node experiments/dense-ui/run.mjs "${flags[@]}" --profile --widths 1,32 --iterations 20 \
+    > "$alloc_experiment/profile-$mode.csv" 2> "$alloc_experiment/profile-$mode.log"
+done
+
+for sample in baseline-1 fixed-1 fixed-2 baseline-2; do
+  flags=()
+  if [[ $sample == fixed-* ]]; then flags+=(--fixed-fanout); fi
+  taskset -c 3 node experiments/dense-ui/run.mjs "${flags[@]}" \
+    --widths 32,256,1024 --iterations 2000 --repeats 7 --c-opt 2 \
+    > "$alloc_experiment/$sample.csv" 2> "$alloc_experiment/$sample.log"
+done
+
+bench_dir=$(mktemp -d)
+npm run exec -- -o "$bench_dir/workloads.bin" experiments/dense-ui/workloads.rizz
+"$bench_dir/workloads.bin"
+for mode in baseline fixed; do
+  flags=()
+  if [[ $mode == fixed ]]; then flags+=(-DBENCH_FIXED_FANOUT); fi
+  gcc -std=gnu11 -O1 -g -DBENCH_COUNTS "${flags[@]}" -fsanitize=address,undefined \
+    -fno-omit-frame-pointer -fno-pie -no-pie -I src/runtime -I "$bench_dir" \
+    experiments/dense-ui/driver.c -lm -o "$bench_dir/check-$mode"
+  for scenario in dense churn; do
+    ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
+      "$bench_dir/check-$mode" check "$scenario" 32 200
+  done
+done
+```

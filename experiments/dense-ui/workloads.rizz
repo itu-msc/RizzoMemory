@@ -21,6 +21,29 @@ fun setup_fanout width input =
         let make = fun index -> merge_events (fanout_head index) index left right in
         build_leaves make width []
 
+// This synthetic control reuses the synchronizer because the native runtime updates live sources in place.
+fun follow_fanout_fixed f value pending =
+    let next = fun event ->
+        let changed = match event with
+            | Left (left) -> Left (head left)
+            | Right (right) -> Right (head right)
+            | Both (left, right) -> Both (head left, head right)
+        in
+        follow_fanout_fixed f (f changed) pending
+    in
+    value :: (next |> pending)
+
+fun setup_fanout_fixed width input =
+    if width <= 0 then []
+    else
+        let left = init_signal input 0 in
+        let right = init_signal input 0 in
+        let make = fun index ->
+            let pending = sync (tail left) (tail right) in
+            follow_fanout_fixed (fanout_head index) index pending
+        in
+        build_leaves make width []
+
 fun follow_source index left right swap_wait value pending =
     let replace = fun flag ->
         let channel = if flag == 0 then left else right in
@@ -46,7 +69,7 @@ fun setup_churn width left right swap =
     build_leaves make width []
 
 // Keep the C entry points when the compiler removes unused top-level functions.
-@effectful fun keep_workloads _fanout _churn = 0
-let _workload_exports = keep_workloads setup_fanout setup_churn
+@effectful fun keep_workloads _fanout _fanout_fixed _churn = 0
+let _workload_exports = keep_workloads setup_fanout setup_fanout_fixed setup_churn
 
 fun entry _ = 0
