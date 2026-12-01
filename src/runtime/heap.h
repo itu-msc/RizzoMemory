@@ -13,11 +13,14 @@
 #define RZ_HEAP_SCHEDULER 0
 #endif
 
-#if RZ_HEAP_SCHEDULER < 0 || RZ_HEAP_SCHEDULER > 3
-#error "RZ_HEAP_SCHEDULER must be 0, 1, 2, or 3"
+#if RZ_HEAP_SCHEDULER < 0 || RZ_HEAP_SCHEDULER > 4
+#error "RZ_HEAP_SCHEDULER must be 0, 1, 2, 3, or 4"
 #endif
 
 typedef struct rz_heap_edge rz_heap_edge_t;
+#if RZ_HEAP_SCHEDULER == 4
+typedef struct rz_heap_block rz_heap_block_t;
+#endif
 
 typedef struct rz_signal
 {
@@ -32,8 +35,13 @@ typedef struct rz_signal
             struct rz_signal *prev, *next;
             uint32_t updated_epoch;
 #if RZ_HEAP_SCHEDULER != 0
+#if RZ_HEAP_SCHEDULER == 4
+            uint8_t block_slot, queue_pos;
+            rz_heap_block_t *block;
+#else
             uint32_t queue_pos;
             uint64_t order;
+#endif
             rz_heap_edge_t *subscriptions, *dependents;
 #endif
         };
@@ -70,7 +78,7 @@ static rz_signal_t rz_heap_tail = {
     ._base = {.num_fields = 0, .tag = RZ_HEAP_SENTINEL_TAG, .obj_type = RZ_SIGNAL, .refcount = -1},
     .head = {.kind = RZ_BOX_INT, .as.i64 = 0},
     .tail = {.kind = RZ_BOX_PTR, .as.obj = &RZ_NEVER_OBJ},
-#if RZ_HEAP_SCHEDULER != 0
+#if RZ_HEAP_SCHEDULER != 0 && RZ_HEAP_SCHEDULER != 4
     .order = UINT64_MAX,
 #endif
 };
@@ -88,6 +96,11 @@ uint64_t rz_debug_signal_next_index = 0;
 static struct
 {
     uint64_t edge_links, edge_unlinks, enqueues, fallbacks, relabels;
+    uint64_t relabel_visits, epoch_reset_visits, index_clear_visits, queue_moves;
+    uint64_t wait_rehashes, wait_rehash_slots, wait_rehash_edges;
+    uint64_t block_visits, order_steps, tree_steps, block_splits, block_merges;
+    uint64_t block_redistributions, block_moves, block_activations;
+    uint64_t block_count, block_bytes, block_peak_bytes;
     uint64_t live_edges, index_bytes;
     uint64_t scan_visits, candidate_visits, wait_edge_visits, dependent_edge_visits, enqueue_attempts;
     uint64_t index_live_bytes, index_reserved_bytes;
@@ -135,16 +148,21 @@ static inline void rz_remove_signal_node(rz_signal_t *sig)
         return;
 
 #if RZ_HEAP_SCHEDULER != 0
-#if RZ_HEAP_SCHEDULER == 3
+#if RZ_HEAP_SCHEDULER == 4
+    rz_heap_block_remove(sig);
+#endif
+#if RZ_HEAP_SCHEDULER >= 3
     if (sig->queue_pos == RZ_HEAP_UNINDEXED)
         sig->queue_pos = 0;
     else
 #endif
     {
+#if RZ_HEAP_SCHEDULER != 4
         rz_heap_queue_remove(sig);
+#endif
         rz_heap_detach(sig);
     }
-#if RZ_HEAP_SCHEDULER == 3
+#if RZ_HEAP_SCHEDULER >= 3
     rz_heap_retire_source(sig);
 #endif
     /* Installed clock references own their source through the Later value. */
@@ -165,7 +183,10 @@ static inline void rz_insert_signal_node(rz_signal_t *sig)
 {
     rz_signal_t *prev = rz_heap_cursor->prev;
     rz_signal_t *next = rz_heap_cursor;
-#if RZ_HEAP_SCHEDULER != 0
+#if RZ_HEAP_SCHEDULER == 4
+    if (rz_heap_index_available && !rz_heap_block_insert(sig, prev, next))
+        rz_heap_index_disable();
+#elif RZ_HEAP_SCHEDULER != 0
     sig->order = rz_heap_insert_order(prev, next);
 #endif
     sig->prev = prev;
@@ -174,7 +195,7 @@ static inline void rz_insert_signal_node(rz_signal_t *sig)
     prev->next = sig;
     rz_heap_size++;
 #if RZ_HEAP_SCHEDULER != 0
-#if RZ_HEAP_SCHEDULER == 3
+#if RZ_HEAP_SCHEDULER >= 3
     if (rz_heap_transitioning != NULL && rz_heap_index_available)
     {
         sig->queue_pos = RZ_HEAP_UNINDEXED;
@@ -283,7 +304,7 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
     if (!rz_ticked(tail, chan, v))
         return;
 
-#if RZ_HEAP_SCHEDULER == 3
+#if RZ_HEAP_SCHEDULER >= 3
     rz_heap_transitioning = sig;
 #ifdef RZ_HEAP_STATS
     uint64_t previous_delta_changes = rz_heap_delta_changes();
@@ -301,7 +322,7 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
     sig->tail = advanced->tail;
     rz_refcount_dec_box(result);
 
-#if RZ_HEAP_SCHEDULER == 3
+#if RZ_HEAP_SCHEDULER >= 3
     rz_heap_transitioning = NULL;
     rz_heap_delta_update(sig, true);
 #ifdef RZ_HEAP_STATS
@@ -314,7 +335,7 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
 #if RZ_HEAP_SCHEDULER != 0
     rz_heap_notify(sig);
 #endif
-#if RZ_HEAP_SCHEDULER == 3
+#if RZ_HEAP_SCHEDULER >= 3
     rz_heap_attach_survivors(sig);
 #endif
 }
@@ -340,17 +361,19 @@ static void rz_heap_update(rz_channel_t chan, rz_box_t v)
     if (++rz_heap_epoch == 0)
     {
         for (rz_signal_t *sig = rz_heap_head.next; sig != &rz_heap_tail; sig = sig->next)
+        {
+            RZ_HEAP_STAT(epoch_reset_visits, +=, 1);
             sig->updated_epoch = 0;
+        }
         rz_heap_epoch = 1;
     }
 
     rz_heap_cursor = rz_heap_head.next;
 #if RZ_HEAP_SCHEDULER != 0
     rz_heap_seed(chan);
-    while (rz_heap_queue_size != 0)
+    for (rz_signal_t *candidate; (candidate = rz_heap_queue_take()) != NULL;)
     {
-        rz_heap_cursor = rz_heap_queue[0];
-        rz_heap_queue_remove(rz_heap_cursor);
+        rz_heap_cursor = candidate;
         RZ_HEAP_STAT(candidate_visits, +=, 1);
         rz_heap_advance_current(chan, v);
         rz_heap_cursor = rz_heap_cursor->next;

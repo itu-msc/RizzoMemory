@@ -16,13 +16,14 @@ if [[ -z $scheduler ]]; then
         candidate) scheduler=1 ;;
         auto) scheduler=2 ;;
         delta) scheduler=3 ;;
-        *) echo 'RIZZO_SCHEDULER must be scan, candidate, auto, or delta' >&2; exit 1 ;;
+        ready-blocks) scheduler=4 ;;
+        *) echo 'RIZZO_SCHEDULER must be scan, candidate, auto, delta, or ready-blocks' >&2; exit 1 ;;
     esac
 fi
 if [[ -n $scheduler ]]; then
     case $scheduler in
-        0|1|2|3) ;;
-        *) echo 'RZ_HEAP_SCHEDULER must be 0, 1, 2, or 3' >&2; exit 1 ;;
+        0|1|2|3|4) ;;
+        *) echo 'RZ_HEAP_SCHEDULER must be 0, 1, 2, 3, or 4' >&2; exit 1 ;;
     esac
     scheduler_flags=(-DRZ_HEAP_SCHEDULER="$scheduler" -DSHEET_SCHEDULER_BUILD)
     exports+=,_sheet_scheduler_mode
@@ -37,6 +38,10 @@ fi
 if [[ ${SHEET_CLOCK_DELTA_STATS:-} == 1 ]]; then
     counted_flags+=(-DSHEET_CLOCK_DELTA_STATS)
     counted_exports+=,_sheet_clock_delta_stats_data
+fi
+if [[ ${SHEET_READY_BLOCK_STATS:-} == 1 ]]; then
+    counted_flags+=(-DSHEET_READY_BLOCK_STATS)
+    counted_exports+=,_sheet_ready_block_stats_data
 fi
 mkdir -p "$build_dir" "$generated_dir"
 
