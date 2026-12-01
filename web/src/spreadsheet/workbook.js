@@ -144,7 +144,7 @@ export function makeTrace(rows, scenario, count, seed = 1) {
   return batches;
 }
 
-export function createOracle(rows) {
+export function createOracle(rows, { sharedSelector = false } = {}) {
   checkRows(rows);
   const inputsA = new Int32Array(rows);
   const inputsB = new Int32Array(rows);
@@ -202,7 +202,8 @@ export function createOracle(rows) {
           break;
         case 4:
           if (selector[row] !== value) effective++;
-          selector[row] = value;
+          if (sharedSelector) selector.fill(value);
+          else selector[row] = value;
           break;
         case 5:
           if (attached[row] !== value) effective++;

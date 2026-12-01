@@ -234,7 +234,7 @@ static inline rz_box_t rz_register_output_signal_deferred(size_t num_args, rz_bo
     }
 
     rz_signal_t *signal = (rz_signal_t *)rz_unbox_ptr(sig);
-    if (!rz_unbox_int(signal->updated))
+    if (!rz_signal_updated(signal))
     {
         rz_print_registered_output_head(signal, true);
     }
@@ -248,7 +248,7 @@ static inline rz_box_t rz_register_output_signal_deferred(size_t num_args, rz_bo
 
 static inline void rz_print_registered_output_head(rz_signal_t *sig, bool force)
 {
-    if (rz_unbox_int(sig->updated) || force)
+    if (rz_signal_updated(sig) || force)
     {
         rz_print_box(sig->head);
         printf("\n");
@@ -270,7 +270,7 @@ static inline void rz_print_registered_outputs()
 
 static inline void rz_send_registered_port_output_head(rz_port_output_t *output, bool force)
 {
-    if (rz_unbox_int(output->signal->updated) || force)
+    if (rz_signal_updated(output->signal) || force)
     {
         if (!rz_box_is_string(output->signal->head))
         {

@@ -9,9 +9,10 @@ const statNames = [
   "selectedComputations", "childComputations",
 ];
 
-export function createWasmEngine(wasm, rows) {
+export function createWasmEngine(wasm, rows, { sharedSelector = false } = {}) {
   checkRows(rows);
-  if (activeModules.has(wasm) || !wasm._sheet_start(rows)) {
+  const start = sharedSelector ? wasm._sheet_start_shared : wasm._sheet_start;
+  if (activeModules.has(wasm) || !start?.(rows)) {
     throw new Error("Could not start the Rizzo spreadsheet.");
   }
 

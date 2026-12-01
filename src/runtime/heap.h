@@ -9,17 +9,62 @@
 /* TODO: assume some has tag 1 */
 #define RZ_TAG_SOME 1
 
+#ifndef RZ_HEAP_SCHEDULER
+#define RZ_HEAP_SCHEDULER 0
+#endif
+
+#if RZ_HEAP_SCHEDULER < 0 || RZ_HEAP_SCHEDULER > 4
+#error "RZ_HEAP_SCHEDULER must be 0, 1, 2, 3, or 4"
+#endif
+
+typedef struct rz_heap_edge rz_heap_edge_t;
+#if RZ_HEAP_SCHEDULER == 4
+typedef struct rz_heap_block rz_heap_block_t;
+#endif
+
 typedef struct rz_signal
 {
     rz_header_t _base;
-    /* fields */
-    rz_box_t head, tail; /* could be any (boxed) value   */
-    rz_box_t updated;    /* an integer, either 0 or 1    */
-    rz_box_t prev, next; /* holders a pointer (of rz_signal_t) to the prev/next signal in the heap */
+    rz_box_t head, tail;
+    union
+    {
+        /* The compiler can reuse a five-field constructor allocation as a signal. */
+        rz_box_t storage[3];
+        struct
+        {
+            struct rz_signal *prev, *next;
+            uint32_t updated_epoch;
+#if RZ_HEAP_SCHEDULER != 0
+#if RZ_HEAP_SCHEDULER == 4
+            uint8_t block_slot, queue_pos;
+            rz_heap_block_t *block;
+#else
+            uint32_t queue_pos;
+            uint64_t order;
+#endif
+            rz_heap_edge_t *subscriptions, *dependents;
+#endif
+        };
+    };
 #ifdef __RZ_DEBUG_INFO
     rz_box_t debug_index;
 #endif
 } rz_signal_t;
+
+#define RZ_SIGNAL_BYTES (sizeof(rz_object_t) + 5 * sizeof(rz_box_t))
+_Static_assert(offsetof(rz_signal_t, head) == offsetof(rz_object_fields_t, fields),
+               "signal head must be constructor field 0");
+_Static_assert(offsetof(rz_signal_t, tail) == offsetof(rz_signal_t, head) + sizeof(rz_box_t),
+               "signal tail must be constructor field 1");
+#ifdef __RZ_DEBUG_INFO
+_Static_assert(offsetof(rz_signal_t, debug_index) == RZ_SIGNAL_BYTES,
+               "signal debug index must be constructor field 5");
+_Static_assert(sizeof(rz_signal_t) == RZ_SIGNAL_BYTES + sizeof(rz_box_t),
+               "debug signal needs six constructor fields");
+#else
+_Static_assert(sizeof(rz_signal_t) == RZ_SIGNAL_BYTES,
+               "signal must fit in five constructor fields");
+#endif
 
 #define RZ_HEAP_SENTINEL_TAG 255
 
@@ -27,87 +72,168 @@ static rz_signal_t rz_heap_head = {
     ._base = {.num_fields = 0, .tag = RZ_HEAP_SENTINEL_TAG, .obj_type = RZ_SIGNAL, .refcount = -1},
     .head = {.kind = RZ_BOX_INT, .as.i64 = 0},
     .tail = {.kind = RZ_BOX_PTR, .as.obj = &RZ_NEVER_OBJ},
-    .updated = {.kind = RZ_BOX_INT, .as.i64 = 0},
-    .prev = {.kind = RZ_BOX_PTR, .as.obj = NULL},
-    .next = {.kind = RZ_BOX_PTR, .as.obj = NULL},
 };
 
 static rz_signal_t rz_heap_tail = {
     ._base = {.num_fields = 0, .tag = RZ_HEAP_SENTINEL_TAG, .obj_type = RZ_SIGNAL, .refcount = -1},
     .head = {.kind = RZ_BOX_INT, .as.i64 = 0},
     .tail = {.kind = RZ_BOX_PTR, .as.obj = &RZ_NEVER_OBJ},
-    .updated = {.kind = RZ_BOX_INT, .as.i64 = 0},
-    .prev = {.kind = RZ_BOX_PTR, .as.obj = NULL},
-    .next = {.kind = RZ_BOX_PTR, .as.obj = NULL},
+#if RZ_HEAP_SCHEDULER != 0 && RZ_HEAP_SCHEDULER != 4
+    .order = UINT64_MAX,
+#endif
 };
 
 rz_signal_t *rz_heap_base = &rz_heap_head;
 rz_signal_t *rz_heap_cursor = &rz_heap_tail;
 size_t rz_heap_size = 0;
+static uint32_t rz_heap_epoch;
+static bool rz_heap_updating;
 #ifdef __RZ_DEBUG_INFO
 uint64_t rz_debug_signal_next_index = 0;
 #endif
 
+#ifdef RZ_HEAP_STATS
+static struct
+{
+    uint64_t edge_links, edge_unlinks, enqueues, fallbacks, relabels;
+    uint64_t relabel_visits, epoch_reset_visits, index_clear_visits, queue_moves;
+    uint64_t wait_rehashes, wait_rehash_slots, wait_rehash_edges;
+    uint64_t block_visits, order_steps, tree_steps, block_splits, block_merges;
+    uint64_t block_redistributions, block_moves, block_activations;
+    uint64_t block_count, block_bytes, block_peak_bytes;
+    uint64_t live_edges, index_bytes;
+    uint64_t scan_visits, candidate_visits, wait_edge_visits, dependent_edge_visits, enqueue_attempts;
+    uint64_t index_live_bytes, index_reserved_bytes;
+    uint64_t index_peak_bytes, index_peak_live_bytes, index_peak_reserved_bytes;
+    uint64_t delta_attempts, delta_refreshes, delta_nodes, delta_stable_hits, delta_spills;
+    uint64_t delta_mask_updates, delta_trigger_adds, delta_trigger_removes;
+    uint64_t delta_refresh_edge_links, delta_refresh_edge_unlinks;
+    uint64_t delta_refresh_trigger_adds, delta_refresh_trigger_removes;
+    uint64_t delta_scratch_bytes, delta_scratch_peak_bytes;
+} rz_heap_stats;
+#define RZ_HEAP_STAT(field, op, value) (rz_heap_stats.field op (value))
+#else
+#define RZ_HEAP_STAT(field, op, value) ((void)0)
+#endif
+
+#if RZ_HEAP_SCHEDULER != 0
+#include "heap_index.h"
+#endif
+
+static inline bool rz_signal_updated(const rz_signal_t *sig)
+{
+    return sig->updated_epoch != 0 && sig->updated_epoch == rz_heap_epoch;
+}
+
 static inline void rz_heap_init(void)
 {
-    rz_heap_head.next = rz_make_ptr((rz_object_t *)&rz_heap_tail);
-    rz_heap_tail.prev = rz_make_ptr((rz_object_t *)&rz_heap_head);
+#if RZ_HEAP_SCHEDULER != 0
+    rz_heap_index_init();
+#endif
+#ifdef RZ_HEAP_STATS
+    memset(&rz_heap_stats, 0, sizeof(rz_heap_stats));
+#endif
+    rz_heap_head.next = &rz_heap_tail;
+    rz_heap_tail.prev = &rz_heap_head;
 
     rz_heap_base = &rz_heap_head;
     rz_heap_cursor = &rz_heap_tail;
     rz_heap_size = 0;
+    rz_heap_epoch = 0;
 }
 
 static inline void rz_remove_signal_node(rz_signal_t *sig)
 {
-    rz_signal_t *prev = (rz_signal_t *)sig->prev.as.obj;
-    rz_signal_t *next = (rz_signal_t *)sig->next.as.obj;
+    if (sig->prev == NULL)
+        return;
 
-    prev->next.as.obj = (rz_object_t *)next;
-    next->prev.as.obj = (rz_object_t *)prev;
+#if RZ_HEAP_SCHEDULER != 0
+#if RZ_HEAP_SCHEDULER == 4
+    rz_heap_block_remove(sig);
+#endif
+#if RZ_HEAP_SCHEDULER >= 3
+    if (sig->queue_pos == RZ_HEAP_UNINDEXED)
+        sig->queue_pos = 0;
+    else
+#endif
+    {
+#if RZ_HEAP_SCHEDULER != 4
+        rz_heap_queue_remove(sig);
+#endif
+        rz_heap_detach(sig);
+    }
+#if RZ_HEAP_SCHEDULER >= 3
+    rz_heap_retire_source(sig);
+#endif
+    /* Installed clock references own their source through the Later value. */
+    if (sig->dependents != NULL)
+        rz_heap_index_disable();
+#endif
+    sig->prev->next = sig->next;
+    sig->next->prev = sig->prev;
 
     if (rz_heap_cursor == sig)
-        rz_heap_cursor = next;
+        rz_heap_cursor = sig->next;
+    sig->prev = NULL;
+    sig->next = NULL;
+    rz_heap_size--;
 }
 
 static inline void rz_insert_signal_node(rz_signal_t *sig)
 {
-    rz_signal_t *prev = (rz_signal_t *)rz_unbox_ptr(rz_heap_cursor->prev);
+    rz_signal_t *prev = rz_heap_cursor->prev;
     rz_signal_t *next = rz_heap_cursor;
-
-    sig->prev.as.obj = (rz_object_t *)prev;
-    sig->next.as.obj = (rz_object_t *)next;
-
-    next->prev.as.obj = (rz_object_t *)sig;
-    prev->next.as.obj = (rz_object_t *)sig;
+#if RZ_HEAP_SCHEDULER == 4
+    if (rz_heap_index_available && !rz_heap_block_insert(sig, prev, next))
+        rz_heap_index_disable();
+#elif RZ_HEAP_SCHEDULER != 0
+    sig->order = rz_heap_insert_order(prev, next);
+#endif
+    sig->prev = prev;
+    sig->next = next;
+    next->prev = sig;
+    prev->next = sig;
+    rz_heap_size++;
+#if RZ_HEAP_SCHEDULER != 0
+#if RZ_HEAP_SCHEDULER >= 3
+    if (rz_heap_transitioning != NULL && rz_heap_index_available)
+    {
+        sig->queue_pos = RZ_HEAP_UNINDEXED;
+        return;
+    }
+#endif
+    rz_heap_attach(sig);
+#endif
 }
 
-/* constructs a new signal AND inserts it into the global heap.
-STATEFUL: updates the global heap and prev/next pointers using the heap cursor.
-    s1
-    s2 <- cursor
-    s3
+static inline rz_object_t *rz_reuse_signal(rz_object_t *obj, rz_box_t head, rz_box_t tail)
+{
+#ifdef __RZ_DEBUG_INFO
+    if (obj != NULL && obj->header.num_fields < 6)
+    {
+        /* The old payload was already released by rz_reset_object. */
+        rz_free(obj);
+        obj = NULL;
+    }
+#endif
+    rz_signal_t *sig = obj == NULL ? rz_malloc(sizeof(*sig)) : (rz_signal_t *)obj;
+    *sig = (rz_signal_t){
+        ._base = {.num_fields = (sizeof(*sig) - sizeof(rz_object_t)) / sizeof(rz_box_t),
+                  .tag = 0, .obj_type = RZ_SIGNAL, .refcount = 1},
+        .head = head,
+        .tail = tail,
+#ifdef __RZ_DEBUG_INFO
+        .debug_index = rz_make_int(rz_debug_signal_next_index++),
+#endif
+    };
+    rz_insert_signal_node(sig);
+    return (rz_object_t *)sig;
+}
 
-    after rz_signal_ctor
-    s1, new_sig, s2, s3
-*/
+/* Insert a new signal immediately before the heap cursor. */
 static rz_object_t *rz_signal_ctor(rz_box_t head, rz_box_t tail)
 {
-    rz_heap_size++;
-
-#ifndef __RZ_DEBUG_INFO
-    int16_t args_cnt = 5;
-    rz_box_t args[5] = {head, tail, rz_make_int(0), rz_make_ptr(NULL), rz_make_ptr(NULL)};
-#else
-    int16_t args_cnt = 6;
-    rz_box_t args[6] = {head, tail, rz_make_int(1), rz_make_ptr(NULL), rz_make_ptr(NULL), rz_make_int(rz_debug_signal_next_index++)};
-#endif
-    rz_signal_t *new_sig = (rz_signal_t *)rz_ctor(0, args_cnt, args);
-    new_sig->_base.obj_type = RZ_SIGNAL;
-
-    rz_insert_signal_node(new_sig);
-
-    return (rz_object_t *)new_sig;
+    return rz_reuse_signal(NULL, head, tail);
 }
 
 static inline rz_box_t rz_make_ptr_sig(rz_object_t *sig)
@@ -118,81 +244,27 @@ static inline rz_box_t rz_make_ptr_sig(rz_object_t *sig)
 static inline void rz_signal_free(rz_object_t *obj)
 {
     rz_signal_t *sig = (rz_signal_t *)obj;
+    rz_remove_signal_node(sig);
     rz_refcount_dec_box(sig->head);
     rz_refcount_dec_box(sig->tail);
-    rz_remove_signal_node(sig);
     rz_free(sig);
-    rz_heap_size--;
 }
 
-static rz_object_t* rz_reset_signal(rz_object_t* obj)
+static rz_object_t *rz_reset_signal(rz_object_t *obj)
 {
-    /* reset-shared*/
-    if (obj->header.refcount != 1) {
+    if (obj->header.refcount != 1)
+    {
         rz_refcount_dec(obj);
         return NULL;
     }
-    /* reset-unique */
-    rz_signal_t* sig = (rz_signal_t*)obj;
+
+    rz_signal_t *sig = (rz_signal_t *)obj;
+    rz_remove_signal_node(sig);
     rz_refcount_dec_box(sig->head);
     rz_refcount_dec_box(sig->tail);
     sig->head = RZ_UNIT;
     sig->tail = RZ_NEVER;
-    sig->updated = rz_make_int(0);
-    rz_remove_signal_node(sig);
-    sig->prev = rz_make_ptr(NULL);
-    sig->next = rz_make_ptr(NULL);
-    return obj;
-}
-
-static inline rz_object_t *rz_reuse_signal(rz_object_t *obj, rz_box_t head, rz_box_t tail)
-{
-    if (obj == NULL)
-    {
-        return rz_signal_ctor(head, tail);
-    }
-
-    rz_signal_t *sig = (rz_signal_t *)obj;
-
-    /* Keep the currently processed source signal in place.
-       Removing it would advance rz_heap_cursor to the next node, and reinserting
-       relative to that cursor would move the source behind its dependents. */
-    if (rz_heap_cursor == sig)
-    {
-        sig->updated.as.i64 = 0;
-#ifndef __RZ_DEBUG_INFO
-        sig->_base.num_fields = 5;
-#else
-        sig->_base.num_fields = 6;
-#endif
-        sig->_base.tag = 0;
-        sig->_base.obj_type = RZ_SIGNAL;
-        sig->head = head;
-        sig->tail = tail;
-#ifdef __RZ_DEBUG_INFO
-        sig->debug_index = rz_make_int(rz_debug_signal_next_index++);
-#endif
-        return obj;
-    }
-
-    sig->updated.as.i64 = 0;
-#ifndef __RZ_DEBUG_INFO
-    sig->_base.num_fields = 5;
-#else
-    sig->_base.num_fields = 6;
-#endif
-    sig->_base.tag = 0;
-    sig->_base.obj_type = RZ_SIGNAL;
-    sig->head = head;
-    sig->tail = tail;
-
-     /* rz_insert_signal_node will update the prev/next ptr,
-         so the signal is correctly placed just before the heap cursor */
-    rz_insert_signal_node(sig);
-
-#ifdef __RZ_DEBUG_MALLOC
-    printf("reuse: %p - now stores a signal\n", (void*)sig);
-#endif
+    sig->updated_epoch = 0;
     return obj;
 }
 
@@ -222,36 +294,98 @@ static void rz_heap_update(rz_channel_t chan, rz_box_t v);
 static rz_box_t rz_advance(rz_object_t *later, rz_channel_t chan, rz_box_t v);
 static inline rz_box_t rz_advance_delayed(rz_box_t delayed);
 
-static void rz_heap_update(rz_channel_t chan, rz_box_t v)
+static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
 {
-    if (rz_unbox_ptr(rz_heap_head.next) == (rz_object_t *)&rz_heap_tail)
+#ifdef RZ_HEAP_VISIT
+    RZ_HEAP_VISIT();
+#endif
+    rz_signal_t *sig = rz_heap_cursor;
+    rz_object_t *tail = rz_unbox_ptr(sig->tail);
+    if (!rz_ticked(tail, chan, v))
         return;
-    rz_heap_cursor = (rz_signal_t *)rz_unbox_ptr(rz_heap_head.next);
+
+#if RZ_HEAP_SCHEDULER >= 3
+    rz_heap_transitioning = sig;
+#ifdef RZ_HEAP_STATS
+    uint64_t previous_delta_changes = rz_heap_delta_changes();
+#endif
+#elif RZ_HEAP_SCHEDULER != 0
+    rz_heap_detach(sig);
+#endif
+    rz_refcount_dec_box(sig->head);
+    rz_box_t result = rz_advance(tail, chan, v);
+    rz_signal_t *advanced = (rz_signal_t *)rz_unbox_ptr(result);
+    sig->updated_epoch = rz_heap_epoch;
+    rz_refcount_inc_box(advanced->head);
+    rz_refcount_inc_box(advanced->tail);
+    sig->head = advanced->head;
+    sig->tail = advanced->tail;
+    rz_refcount_dec_box(result);
+
+#if RZ_HEAP_SCHEDULER >= 3
+    rz_heap_transitioning = NULL;
+    rz_heap_delta_update(sig, true);
+#ifdef RZ_HEAP_STATS
+    if (rz_heap_index_available && previous_delta_changes == rz_heap_delta_changes())
+        RZ_HEAP_STAT(delta_stable_hits, +=, 1);
+#endif
+#elif RZ_HEAP_SCHEDULER != 0
+    rz_heap_attach(sig);
+#endif
+#if RZ_HEAP_SCHEDULER != 0
+    rz_heap_notify(sig);
+#endif
+#if RZ_HEAP_SCHEDULER >= 3
+    rz_heap_attach_survivors(sig);
+#endif
+}
+
+static void rz_heap_scan(rz_channel_t chan, rz_box_t v)
+{
     while (rz_heap_cursor != &rz_heap_tail)
     {
-#ifdef RZ_HEAP_VISIT
-        RZ_HEAP_VISIT();
-#endif
-        rz_object_t *tl = rz_unbox_ptr(rz_heap_cursor->tail);
-        if (!rz_ticked(tl, chan, v))
-        {
-            rz_heap_cursor->updated.as.i64 = false;
-        }
-        else
-        { /* chan produced a tick on tl of cursor! */
-            rz_refcount_dec_box(rz_heap_cursor->head);
-            rz_box_t l_boxed = rz_advance(tl, chan, v);
-            rz_signal_t *l = (rz_signal_t *)rz_unbox_ptr(l_boxed);
-            rz_heap_cursor->updated.as.i64 = true;
-            rz_refcount_inc_box(l->head);
-            rz_refcount_inc_box(l->tail);
-            rz_heap_cursor->head = l->head;
-            rz_heap_cursor->tail = l->tail;
-
-            rz_refcount_dec_box(l_boxed);
-        }
-        rz_heap_cursor = (rz_signal_t *)rz_unbox_ptr(rz_heap_cursor->next);
+        RZ_HEAP_STAT(scan_visits, +=, 1);
+        rz_heap_advance_current(chan, v);
+        rz_heap_cursor = rz_heap_cursor->next;
     }
+}
+
+static void rz_heap_update(rz_channel_t chan, rz_box_t v)
+{
+    if (rz_heap_updating)
+    {
+        fprintf(stderr, "Runtime error: nested heap update\n");
+        exit(1);
+    }
+    rz_heap_updating = true;
+    if (++rz_heap_epoch == 0)
+    {
+        for (rz_signal_t *sig = rz_heap_head.next; sig != &rz_heap_tail; sig = sig->next)
+        {
+            RZ_HEAP_STAT(epoch_reset_visits, +=, 1);
+            sig->updated_epoch = 0;
+        }
+        rz_heap_epoch = 1;
+    }
+
+    rz_heap_cursor = rz_heap_head.next;
+#if RZ_HEAP_SCHEDULER != 0
+    rz_heap_seed(chan);
+    for (rz_signal_t *candidate; (candidate = rz_heap_queue_take()) != NULL;)
+    {
+        rz_heap_cursor = candidate;
+        RZ_HEAP_STAT(candidate_visits, +=, 1);
+        rz_heap_advance_current(chan, v);
+        rz_heap_cursor = rz_heap_cursor->next;
+    }
+    if (rz_heap_using_candidates)
+    {
+        rz_heap_using_candidates = false;
+        rz_heap_cursor = &rz_heap_tail;
+    }
+#endif
+    rz_heap_scan(chan, v);
+    rz_heap_updating = false;
 }
 
 /** Checks whether a later value produced a tick on the current time step for the channel [chan]
@@ -275,12 +409,12 @@ static bool rz_ticked(rz_object_t *later, rz_channel_t chan, rz_box_t v)
     case RZ_TAG_LATER_WATCH:
     {
         rz_signal_t *l = (rz_signal_t *)rz_unbox_ptr(rz_object_get_field(later, 0));
-        return (RZ_TAG_SOME == rz_object_tag(rz_unbox_ptr(l->head))) && rz_unbox_int(l->updated);
+        return rz_signal_updated(l) && RZ_TAG_SOME == rz_object_tag(rz_unbox_ptr(l->head));
     }
     case RZ_TAG_LATER_TAIL:
     {
         rz_signal_t *l = (rz_signal_t *)rz_unbox_ptr(rz_object_get_field(later, 0));
-        return rz_unbox_int(l->updated);
+        return rz_signal_updated(l);
     }
     case RZ_TAG_LATER_SYNC:
     {

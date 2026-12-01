@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createWorkbook } from "../src/spreadsheet/store.js";
 import { createOracle, DETACHED, makeTrace, SCENARIOS, SIZES, WIDTH } from "../src/spreadsheet/workbook.js";
+import { CLOCK_DELTA_BATCH_COUNTS, makeClockDeltaTrace, usesSharedSelector } from "../bench/clock-delta-workloads.mjs";
 
-export async function loadNodeWasm(instrument = false) {
+const defaultWasmDirectory = fileURLToPath(new URL("../src/generated/", import.meta.url));
+
+export async function loadNodeWasm(instrument = false, wasmDirectory = defaultWasmDirectory) {
   const entry = instrument ? "spreadsheet-counted" : "spreadsheet";
-  const binary = new URL(`../src/generated/${entry}.wasm`, import.meta.url);
-  const { default: createModule } = instrument
-    ? await import("../src/generated/spreadsheet-counted.mjs")
-    : await import("../src/generated/spreadsheet.mjs");
-  return createModule({ wasmBinary: await readFile(binary) });
+  const { default: createModule } = await import(pathToFileURL(join(wasmDirectory, `${entry}.mjs`)));
+  return createModule({ wasmBinary: await readFile(join(wasmDirectory, `${entry}.wasm`)) });
 }
 
 function assertReleased(engine, label) {
@@ -21,11 +22,21 @@ function assertReleased(engine, label) {
   if (liveEdges !== undefined) assert.equal(liveEdges, 0, `${label}: live edges after dispose`);
 }
 
-function verifyWorkbook(createEngine, rows, label, check, start = 0) {
+function verifyWorkbook(createEngine, rows, label, check, {
+  start = 0, sharedSelector = false, observeEvent,
+} = {}) {
   const count = Math.min(rows - start, 12);
-  const engine = createEngine(rows);
-  const app = createWorkbook(engine, rows, { start, count });
-  const oracle = createOracle(rows);
+  const engine = createEngine(rows, sharedSelector);
+  let effective;
+  const observed = observeEvent ? {
+    ...engine,
+    apply(batch) {
+      effective = engine.apply(batch);
+      return effective;
+    },
+  } : engine;
+  const app = createWorkbook(observed, rows, { start, count });
+  const oracle = createOracle(rows, { sharedSelector });
   const notices = [];
   const unsubscribe = app.subscribe(snapshot => {
     notices.push(Object.freeze(Array.from(snapshot)));
@@ -53,11 +64,16 @@ function verifyWorkbook(createEngine, rows, label, check, start = 0) {
       engine,
       apply(batch, name = `batch ${batches + 1}`) {
         const context = `${label}: ${name}`;
-        oracle.apply(batch);
+        const expectedEffective = oracle.apply(batch);
         app.apply(batch);
         batches++;
         const expected = oracle.collect(0, rows);
-        assert.deepEqual(engine.collect(0, rows), expected, `${context}: full workbook`);
+        const actual = engine.collect(0, rows);
+        assert.deepEqual(actual, expected, `${context}: full workbook`);
+        if (observeEvent) {
+          assert.equal(effective, expectedEffective, `${context}: effective inputs`);
+          observeEvent(batch[0], effective, actual, context);
+        }
         const next = verifyProjection(expected, context);
         const changed = next.some((word, index) => word !== visible[index]);
         assert.deepEqual(notices, changed ? [next] : [], `${context}: projection at notification time`);
@@ -193,34 +209,87 @@ function checkBranchAndLifetime({ engine, apply }, instrument) {
   }
 }
 
-export async function runVerification({ traceSeed = 0x7725b31f, traceBatches = {} } = {}) {
+function hashWords(hash, words) {
+  hash.update(Buffer.from(words.buffer, words.byteOffset, words.byteLength));
+}
+
+function observeClockDeltaEvent(wasm, rows, scenario, instrument, hash) {
+  hash.update(`${rows}/${scenario}\n`);
+  return ([kind, row, value], effective, cells, context) => {
+    hashWords(hash, Int32Array.of(kind, row, value, effective));
+    hashWords(hash, cells);
+    if (instrument) {
+      const masks = new Int32Array(wasm.HEAP32.buffer, wasm._sheet_event_updates() >>> 0, rows);
+      if (scenario === "stable-dense" || scenario === "high-rewiring") {
+        const expectedMask = scenario === "stable-dense" ? 1 << 6 : 1 << 5;
+        assert.equal(effective, 1, `${context}: event changes the shared input`);
+        assert.ok(masks.every(mask => mask === expectedMask), `${context}: every row updates its expected cell`);
+      }
+      hashWords(hash, masks);
+    }
+  };
+}
+
+export async function runVerification({
+  traceSeed = 0x7725b31f, traceBatches = {}, wasmDirectory, schedulerMode, clockDelta = false,
+} = {}) {
   const { createJsEngine } = await import("../src/spreadsheet/js-engine.js");
   const { createWasmEngine } = await import("../src/spreadsheet/wasm-engine.js");
   const runs = [];
   for (const instrument of [false, true]) {
     // Keep each Wasm module across model lifetimes so teardown must restore its baseline.
-    const wasm = await loadNodeWasm(instrument);
-    for (const [name, createEngine] of [
-      ["js", rows => createJsEngine(rows, { instrument })],
-      ["wasm", rows => createWasmEngine(wasm, rows)],
-    ]) {
+    const wasm = await loadNodeWasm(instrument, wasmDirectory);
+    if (schedulerMode !== undefined) {
+      assert.equal(wasm._sheet_scheduler_mode?.(), schedulerMode, `${wasmDirectory}: scheduler mode`);
+    }
+    if (clockDelta) {
+      assert.equal(typeof wasm._sheet_start_shared, "function", `${wasmDirectory}: clock delta workload support`);
+      if (instrument) {
+        assert.equal(typeof wasm._sheet_event_updates, "function", `${wasmDirectory}: per-event update masks`);
+      }
+    }
+    const engines = [
+      ["wasm", (rows, sharedSelector) => createWasmEngine(wasm, rows, { sharedSelector })],
+    ];
+    if (wasmDirectory === undefined) engines.unshift(["js", rows => createJsEngine(rows, { instrument })]);
+    for (const [name, createEngine] of engines) {
       let batches = 0;
       let lifetimes = 0;
+      const hash = clockDelta && name === "wasm" ? createHash("sha256") : undefined;
+      const scenarios = hash ? [...SCENARIOS, ...Object.keys(CLOCK_DELTA_BATCH_COUNTS)] : SCENARIOS;
       for (const rows of SIZES) {
         const label = `${name}/${instrument ? "counted" : "production"}/${rows}`;
-        const verify = (caseName, check, start) => {
+        const verify = (caseName, check, options) => {
           lifetimes++;
-          batches += verifyWorkbook(createEngine, rows, `${label}/${caseName}`, check, start);
+          batches += verifyWorkbook(createEngine, rows, `${label}/${caseName}`, check, options);
         };
         verify("diamond-boundary", workbook => checkDiamond(workbook, instrument));
         verify("lifetime", workbook => checkBranchAndLifetime(workbook, instrument));
-        for (const scenario of SCENARIOS) {
+        for (const scenario of scenarios) {
+          const sharedSelector = usesSharedSelector(scenario);
+          const extraBatches = CLOCK_DELTA_BATCH_COUNTS[scenario];
+          const trace = extraBatches === undefined
+            ? makeTrace(rows, scenario, traceBatches[scenario] ?? 48, traceSeed)
+            : makeClockDeltaTrace(rows, scenario, extraBatches, traceSeed);
           verify(scenario, ({ apply }) => {
-            for (const batch of makeTrace(rows, scenario, traceBatches[scenario] ?? 48, traceSeed)) apply(batch);
-          }, scenario === "dense" && !(scenario in traceBatches) ? rows - 12 : 0);
+            for (const batch of trace) apply(batch);
+          }, {
+            sharedSelector,
+            start: scenario === "dense" && !(scenario in traceBatches) ? rows - 12 : 0,
+          });
+          if (wasmDirectory !== undefined) {
+            verify(`${scenario}/individual-inputs`, ({ apply }) => {
+              for (const batch of trace) {
+                for (const input of batch) apply([input]);
+              }
+            }, {
+              sharedSelector,
+              observeEvent: hash && observeClockDeltaEvent(wasm, rows, scenario, instrument, hash),
+            });
+          }
         }
       }
-      runs.push({ engine: name, instrument, lifetimes, batches });
+      runs.push({ engine: name, instrument, lifetimes, batches, eventTraceSha256: hash?.digest("hex") });
     }
   }
   return runs;
@@ -228,7 +297,13 @@ export async function runVerification({ traceSeed = 0x7725b31f, traceBatches = {
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const options = process.argv[2] ? JSON.parse(process.argv[2]) : undefined;
-  for (const { engine, instrument, lifetimes, batches } of await runVerification(options)) {
-    console.log(`${engine} ${instrument ? "counted" : "production"} passed ${batches} batches across ${lifetimes} lifetimes`);
+  const runs = await runVerification(options);
+  if (process.argv[3] === "--json") {
+    console.log(JSON.stringify(runs));
+  } else {
+    for (const { engine, instrument, lifetimes, batches, eventTraceSha256 } of runs) {
+      console.log(`${engine} ${instrument ? "counted" : "production"} passed ${batches} batches across ${lifetimes} lifetimes`);
+      if (eventTraceSha256) console.log(`Event trace SHA-256 ${eventTraceSha256}`);
+    }
   }
 }

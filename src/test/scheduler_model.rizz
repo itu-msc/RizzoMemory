@@ -1,0 +1,49 @@
+type SchedulerFields = SchedulerFields (Int, Int, Int, Int, Int)
+
+fun scheduler_fields () = SchedulerFields (1, 2, 3, 4, 5)
+
+fun scheduler_reuse fields channel =
+    match fields with
+    | SchedulerFields (a, b, c, d, e) -> (a + b + c + d + e) :: mk_sig_of_channel channel
+
+fun scheduler_model x_channel y_channel old_channel new_channel switch_channel =
+    let xs = init_signal x_channel 0 in
+    let same_channel = init_signal x_channel 0 in
+    let y_only = init_signal y_channel 0 in
+    let ys = merge_events (fun event -> match event with
+        | Left (x) -> 100 + x
+        | Right (y) -> 200 + y
+        | Both (x, y) -> 300 + x + y) 100 same_channel y_only in
+    let sampled = map (fun (x, y) -> 10000 * x + y) (sample xs ys) in
+
+    let left = map (fun x -> x + 1) xs in
+    let right = map (fun x -> 2 * x) xs in
+    let diamond = map2 (fun a b -> a + b) left right in
+
+    let old = init_signal old_channel 0 in
+    let select_left = merge_events (fun event -> match event with
+        | Left (x) -> x
+        | Right (x) -> x
+        | Both (x, _) -> x) 0 xs old in
+    let selected = merge_events (fun event -> match event with
+        | Left (x) -> 1000 + x
+        | Right (y) -> 2000 + y
+        | Both (x, y) -> 3000 + 1000 * x + y) 0 select_left ys in
+
+    let options = map (fun x -> if x == 0 then None else Some (7)) xs in
+    let watched = 0 :: mk_sig (watch options) in
+
+    let switched = switch old ((fun x ->
+        let fresh = init_signal new_channel x in
+        map (fun n -> 1000 + n) fresh) |> wait switch_channel) in
+    let both_trigger = watch (map (fun x -> if x < 1 then None else Some (x)) old) in
+    let switched_both = switch old ((fun x ->
+        let fresh = init_signal new_channel x in
+        map (fun n -> 2000 + n) fresh) |> both_trigger) in
+
+    let state = scan (fun total x -> total + x) 0 xs in
+    (sampled, diamond, selected, watched, switched, switched_both, state)
+
+@effectful fun retain_scheduler_model _ = 0
+
+fun entry _ = retain_scheduler_model (scheduler_model, scheduler_fields, scheduler_reuse)

@@ -29,6 +29,9 @@ static uint64_t scanned_nodes;
 static uint64_t formulas[FORMULA_COUNT];
 
 #define RZ_HEAP_VISIT() (++scanned_nodes)
+#ifdef SHEET_SCHEDULER_BUILD
+#define RZ_HEAP_STATS 1
+#endif
 #endif
 
 #define main rizz_generated_main
@@ -38,6 +41,13 @@ static uint64_t formulas[FORMULA_COUNT];
 #include "spreadsheet.c"
 #endif
 #undef main
+
+#ifdef SHEET_SCHEDULER_BUILD
+int32_t sheet_scheduler_mode(void)
+{
+    return RZ_HEAP_SCHEDULER;
+}
+#endif
 
 #ifdef __wasm32__
 #undef rz_malloc
@@ -66,6 +76,10 @@ static int32_t row_count;
 static rz_channel_t global_channel, disconnected_channel;
 static rz_box_t global_input;
 static int32_t disconnected_value, attachments;
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+static rz_channel_t shared_selector_channel;
+static int32_t shared_selector_value;
+#endif
 static uint64_t steps;
 static int32_t actions[MAX_ACTIONS][ACTION_WIDTH];
 static int32_t *collected;
@@ -97,6 +111,41 @@ enum { TRACE_WIDTH = 4 };
 static int32_t watched_row = -1;
 static int32_t trace_count;
 static int32_t trace[MAX_ACTIONS][TRACE_WIDTH];
+
+static bool trace_signal_updated(const rz_signal_t *signal)
+{
+#ifdef RZ_HEAP_SCHEDULER
+    return rz_signal_updated(signal);
+#else
+    // The pre-index baseline stores the update flag directly.
+    return rz_unbox_int(signal->updated) != 0;
+#endif
+}
+
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+static int32_t event_code = -1, event_row;
+
+// The differential runner invokes sheet_apply with one action per call.
+int32_t *sheet_event_updates(void)
+{
+    static int32_t masks[MAX_ROWS];
+    for (int32_t i = 0; i < row_count; ++i) {
+        int32_t mask = 0;
+        if (event_code == SET_ATTACHMENT) {
+            if (i == event_row)
+                mask = 1 << CELL_C;
+        } else if (event_code >= 0) {
+            for (int column = 0; column < COLUMN_COUNT; ++column) {
+                rz_signal_t *signal = as_signal(sheet_rows[i].cells[column]);
+                if (signal != NULL && trace_signal_updated(signal))
+                    mask |= 1 << column;
+            }
+        }
+        masks[i] = mask;
+    }
+    return masks;
+}
+#endif
 
 int32_t sheet_watch(int32_t row)
 {
@@ -134,7 +183,7 @@ static void record_trace(int32_t code, int32_t row_index)
         for (size_t i = 0; i < sizeof(columns) / sizeof(columns[0]); ++i) {
             int column = columns[i];
             rz_signal_t *signal = as_signal(row->cells[column]);
-            if (signal != NULL && rz_unbox_int(signal->updated)) {
+            if (signal != NULL && trace_signal_updated(signal)) {
                 mask |= 1 << column;
             }
         }
@@ -151,7 +200,11 @@ static void create_row(sheet_row_t *row, int32_t index)
 {
     row->a_channel = rz_channel_alloc();
     row->b_channel = rz_channel_alloc();
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+    row->selector_channel = shared_selector_channel != 0 ? shared_selector_channel : rz_channel_alloc();
+#else
     row->selector_channel = rz_channel_alloc();
+#endif
     rz_box_t key = rz_make_int(index);
     rz_box_t *cells = row->cells;
     cells[CELL_A] = rz_call(rizz_sheet_input_a, 2, (rz_box_t[]){rz_make_channel(row->a_channel), key});
@@ -166,12 +219,16 @@ static void create_row(sheet_row_t *row, int32_t index)
     cells[CELL_C] = rz_make_ptr(NULL);
 }
 
-int32_t sheet_start(int32_t rows)
+static int32_t start_sheet(int32_t rows, bool shared_selector)
 {
     if (rows < 1 || rows > MAX_ROWS) {
         return 0;
     }
     if (sheet_rows != NULL) {
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+        if (shared_selector != (shared_selector_channel != 0))
+            return 0;
+#endif
         return row_count == rows;
     }
 
@@ -198,6 +255,10 @@ int32_t sheet_start(int32_t rows)
 #endif
     global_channel = rz_channel_alloc();
     disconnected_channel = rz_channel_alloc();
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+    shared_selector_channel = shared_selector ? rz_channel_alloc() : 0;
+    shared_selector_value = 0;
+#endif
     global_input = rz_call(rizz_sheet_global, 1, (rz_box_t[]){rz_make_channel(global_channel)});
     for (int32_t row = 0; row < rows; ++row) {
         create_row(&sheet_rows[row], row);
@@ -205,6 +266,18 @@ int32_t sheet_start(int32_t rows)
     row_count = rows;
     return 1;
 }
+
+int32_t sheet_start(int32_t rows)
+{
+    return start_sheet(rows, false);
+}
+
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+int32_t sheet_start_shared(int32_t rows)
+{
+    return start_sheet(rows, true);
+}
+#endif
 
 void sheet_dispose(void)
 {
@@ -297,6 +370,13 @@ static bool apply_step(int32_t code, int32_t row_index, int32_t value)
             break;
         default:
             channel = row->selector_channel;
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+            if (shared_selector_channel != 0) {
+                previous = shared_selector_value;
+                shared_selector_value = value;
+                break;
+            }
+#endif
             previous = row->selector;
             row->selector = value;
             break;
@@ -316,6 +396,9 @@ int32_t sheet_apply(int32_t count)
 {
 #ifdef SHEET_INSTRUMENT
     trace_count = 0;
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+    event_code = -1;
+#endif
 #endif
     if (sheet_rows == NULL || count < 0 || count > MAX_ACTIONS) {
         return -1;
@@ -336,6 +419,10 @@ int32_t sheet_apply(int32_t count)
             ++effective;
 #ifdef SHEET_INSTRUMENT
             record_trace(code, row);
+#ifdef SHEET_CLOCK_DELTA_WORKLOAD
+            event_code = code;
+            event_row = row;
+#endif
 #endif
         }
     }
@@ -362,6 +449,81 @@ static int32_t pack_counter(uint64_t count)
 {
     return count > INT32_MAX ? INT32_MAX : (int32_t)count;
 }
+
+#if defined(SHEET_INSTRUMENT) && defined(SHEET_SCHEDULER_BUILD)
+int32_t *sheet_scheduler_stats_data(void)
+{
+    // Field order matches schedulerStats in the Node benchmark.
+    static int32_t data[7];
+    data[0] = pack_counter(rz_heap_stats.edge_links);
+    data[1] = pack_counter(rz_heap_stats.edge_unlinks);
+    data[2] = pack_counter(rz_heap_stats.enqueues);
+    data[3] = pack_counter(rz_heap_stats.fallbacks);
+    data[4] = pack_counter(rz_heap_stats.relabels);
+    data[5] = pack_counter(rz_heap_stats.live_edges);
+    data[6] = pack_counter(rz_heap_stats.index_bytes);
+    return data;
+}
+#endif
+
+#if defined(SHEET_INSTRUMENT) && defined(SHEET_CLOCK_DELTA_STATS)
+int32_t *sheet_clock_delta_stats_data(void)
+{
+    // Field order matches clockDeltaStats in the Node benchmark.
+    static int32_t data[24];
+    data[0] = pack_counter(rz_heap_stats.scan_visits);
+    data[1] = pack_counter(rz_heap_stats.candidate_visits);
+    data[2] = pack_counter(rz_heap_stats.wait_edge_visits);
+    data[3] = pack_counter(rz_heap_stats.dependent_edge_visits);
+    data[4] = pack_counter(rz_heap_stats.enqueue_attempts);
+    data[5] = pack_counter(rz_heap_stats.index_live_bytes);
+    data[6] = pack_counter(rz_heap_stats.index_reserved_bytes);
+    data[7] = pack_counter(rz_heap_stats.index_peak_bytes);
+    data[8] = pack_counter(rz_heap_stats.index_peak_live_bytes);
+    data[9] = pack_counter(rz_heap_stats.index_peak_reserved_bytes);
+    data[10] = pack_counter(rz_heap_stats.delta_attempts);
+    data[11] = pack_counter(rz_heap_stats.delta_refreshes);
+    data[12] = pack_counter(rz_heap_stats.delta_nodes);
+    data[13] = pack_counter(rz_heap_stats.delta_stable_hits);
+    data[14] = pack_counter(rz_heap_stats.delta_spills);
+    data[15] = pack_counter(rz_heap_stats.delta_mask_updates);
+    data[16] = pack_counter(rz_heap_stats.delta_trigger_adds);
+    data[17] = pack_counter(rz_heap_stats.delta_trigger_removes);
+    data[18] = pack_counter(rz_heap_stats.delta_scratch_bytes);
+    data[19] = pack_counter(rz_heap_stats.delta_scratch_peak_bytes);
+    data[20] = pack_counter(rz_heap_stats.delta_refresh_edge_links);
+    data[21] = pack_counter(rz_heap_stats.delta_refresh_edge_unlinks);
+    data[22] = pack_counter(rz_heap_stats.delta_refresh_trigger_adds);
+    data[23] = pack_counter(rz_heap_stats.delta_refresh_trigger_removes);
+    return data;
+}
+#endif
+
+#if defined(SHEET_INSTRUMENT) && defined(SHEET_READY_BLOCK_STATS)
+int32_t *sheet_ready_block_stats_data(void)
+{
+    // Field order matches readyBlockStats in the Node benchmark.
+    static int32_t data[17];
+    data[0] = pack_counter(rz_heap_stats.relabel_visits);
+    data[1] = pack_counter(rz_heap_stats.epoch_reset_visits);
+    data[2] = pack_counter(rz_heap_stats.index_clear_visits);
+    data[3] = pack_counter(rz_heap_stats.queue_moves);
+    data[4] = pack_counter(rz_heap_stats.wait_rehashes);
+    data[5] = pack_counter(rz_heap_stats.wait_rehash_slots);
+    data[6] = pack_counter(rz_heap_stats.wait_rehash_edges);
+    data[7] = pack_counter(rz_heap_stats.block_visits);
+    data[8] = pack_counter(rz_heap_stats.order_steps);
+    data[9] = pack_counter(rz_heap_stats.tree_steps);
+    data[10] = pack_counter(rz_heap_stats.block_splits);
+    data[11] = pack_counter(rz_heap_stats.block_merges);
+    data[12] = pack_counter(rz_heap_stats.block_redistributions);
+    data[13] = pack_counter(rz_heap_stats.block_moves);
+    data[14] = pack_counter(rz_heap_stats.block_activations);
+    data[15] = pack_counter(rz_heap_stats.block_count);
+    data[16] = pack_counter(rz_heap_stats.block_peak_bytes);
+    return data;
+}
+#endif
 
 // Live nodes and attachments are current counts. The remaining fields accumulate
 // since start. Scan visits and actual formula calls are available in the counted build.

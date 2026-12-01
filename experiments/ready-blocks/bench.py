@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+import argparse
+from collections import defaultdict
+from dataclasses import asdict, dataclass, replace
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import shlex
+import statistics
+import subprocess
+import sys
+import tempfile
+
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+RUNTIME = ROOT / "src" / "runtime"
+MODE_NAMES = {0: "scan", 3: "indexed delta", 4: "ready blocks"}
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    kind: str
+    idle: int
+    active: int
+    events: int
+    warmup: int = 8
+    batch: int = 0
+
+    def command(self):
+        return [self.kind, *map(str, (self.idle, self.active, self.batch, self.warmup, self.events))]
+
+
+CASES = (
+    *(Case(f"fixed-{idle}", "fixed", idle, 8, 256) for idle in (0, 100, 1000, 10000, 100000)),
+    Case("clustered", "clustered", 32768, 128, 256),
+    Case("scattered", "scattered", 32768, 128, 256),
+    Case("dense", "dense", 0, 8192, 64),
+    Case("mixed", "mixed", 12288, 4096, 96),
+    Case("rewire", "rewire", 8192, 1024, 192),
+    Case("same-gap", "gap", 100000, 2, 120, warmup=0, batch=16),
+    Case("grow-shrink", "grow-shrink", 1024, 2, 140, warmup=0, batch=32),
+)
+
+
+def build(directory, modes, counted_only, sanitize):
+    compiler = shlex.split(os.environ.get("CC", "cc"))
+    flags = ["-O3", "-std=c11"]
+    if sanitize:
+        flags = [
+            "-O1", "-g", "-std=c11", "-fno-omit-frame-pointer",
+            "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+        ]
+        if sys.platform.startswith("linux"):
+            flags += ["-fno-pie", "-no-pie"]
+    # Allow modes 0 and 3 to run against the original runtime as a baseline.
+    heap_header = (RUNTIME / "heap.h").read_text()
+    stats_flags = ["-DRZ_HEAP_STATS"]
+    if re.search(r"\brelabel_visits\b", heap_header):
+        stats_flags.append("-DRZ_BENCH_RELABEL_VISITS")
+    if re.search(r"\bwait_rehash_edges\b", heap_header):
+        stats_flags.append("-DRZ_BENCH_EXTENDED_STATS")
+    binaries = {}
+    for mode in modes:
+        for counted in ((True,) if counted_only else (False, True)):
+            binary = directory / f"bench-{mode}-{'counted' if counted else 'timing'}"
+            command = [
+                *compiler, *flags, f"-I{RUNTIME}", f"-DRZ_HEAP_SCHEDULER={mode}",
+                *(stats_flags if counted else []), str(HERE / "bench.c"), "-o", str(binary), "-lm",
+            ]
+            subprocess.run(command, cwd=ROOT, check=True)
+            binaries[mode, counted] = binary
+    compiler_version = subprocess.check_output([*compiler, "--version"], text=True).splitlines()[0]
+    return binaries, {
+        "command": compiler, "version": compiler_version, "flags": flags, "stats_flags": stats_flags,
+    }
+
+
+def run(binary, case):
+    return json.loads(subprocess.check_output([str(binary), *case.command()], cwd=ROOT, text=True))
+
+
+def quantiles(values):
+    ordered = sorted(values)
+    return {
+        "median": statistics.median(ordered),
+        "p95": ordered[math.ceil(0.95 * len(ordered)) - 1],
+    }
+
+
+def phase_stats(count):
+    phases = {}
+    previous = {}
+    for name in ("setup", "warmup", "events", "teardown"):
+        snapshot = count[f"after_{name}"]
+        phases[name] = {
+            key: value if key.endswith("_bytes") or key in ("signals", "live_edges", "block_count")
+            else value - previous.get(key, 0)
+            for key, value in snapshot.items()
+        }
+        previous = snapshot
+    return phases
+
+
+def rotations(modes, repetitions):
+    for number in range(repetitions):
+        pivot = number % len(modes)
+        order = modes[pivot:] + modes[:pivot]
+        yield order if number // len(modes) % 2 == 0 else order[::-1]
+
+
+def timing_stats(samples, reference):
+    averages = [statistics.mean(sample["event_ns"]) for sample in samples]
+    by_kind = defaultdict(list)
+    for sample in samples:
+        for event_kind, duration in zip(sample.get("event_kinds", ()), sample["event_ns"]):
+            by_kind[event_kind].append(duration)
+    result = {
+        "setup_ns": quantiles([sample["setup_ns"] for sample in samples]),
+        "run_mean_ns_per_event": quantiles(averages),
+        "individual_event_ns": quantiles(
+            [duration for sample in samples for duration in sample["event_ns"]]
+        ),
+        "paired_samples": [
+            {"setup_ns": sample["setup_ns"], "mean_ns_per_event": average}
+            for sample, average in zip(samples, averages, strict=True)
+        ],
+    }
+    if by_kind:
+        result["individual_event_ns_by_kind"] = {
+            kind: quantiles(durations) for kind, durations in by_kind.items()
+        }
+    if reference is not None:
+        result["paired_speedup_vs_mode_3"] = quantiles([
+            statistics.mean(baseline["event_ns"]) / average
+            for baseline, average in zip(reference, averages, strict=True)
+        ])
+    return result
+
+
+def run_case(case, binaries, modes, orders):
+    # All timing runs finish before the counted passes for this case.
+    samples = defaultdict(list)
+    for order in orders:
+        for mode in order:
+            samples[mode].append(run(binaries[mode, False], case))
+
+    counts = {mode: run(binaries[mode, True], case) for mode in modes}
+    expectations = (
+        (count["digest"], count["outputs"], count["peak_signals_after_event"])
+        for count in counts.values()
+    )
+    expected = next(expectations)
+    if any(value != expected for value in expectations):
+        differences = {mode: count["digest"] for mode, count in counts.items()}
+        raise RuntimeError(f"{case.name}: counted traces differ across modes: {differences}")
+
+    result = {"workload": asdict(case), "digest": expected[0], "outputs": expected[1], "modes": {}}
+    for mode, count in counts.items():
+        phases = phase_stats(count)
+        if mode == 3 and case.kind == "gap" and phases["events"]["relabels"] == 0:
+            raise RuntimeError(f"{case.name}: the original scheduler did not relabel")
+        result["modes"][mode] = {
+            "peak_signals_after_event": count["peak_signals_after_event"],
+            "runtime_stats": phases,
+        }
+        if samples[mode]:
+            if any(sample["peak_signals_after_event"] != count["peak_signals_after_event"]
+                   for sample in samples[mode]):
+                raise RuntimeError(f"{case.name}: timed and counted runs differ in mode {mode}")
+            reference = samples.get(3) if mode != 3 else None
+            result["modes"][mode]["timing"] = timing_stats(samples[mode], reference)
+    return result
+
+
+def runtime_hash():
+    digest = hashlib.sha256()
+    for path in sorted(RUNTIME.glob("*.h")):
+        digest.update(path.name.encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def arguments():
+    parser = argparse.ArgumentParser(description="Benchmark Rizzo's native heap schedulers.")
+    parser.add_argument("--modes", type=int, nargs="+", choices=MODE_NAMES, default=list(MODE_NAMES))
+    parser.add_argument("--case", action="append", choices=[case.name for case in CASES])
+    parser.add_argument("--repetitions", type=int, default=24)
+    parser.add_argument("--quick", action="store_true", help="Run fewer events per workload.")
+    parser.add_argument("--counted-only", action="store_true")
+    parser.add_argument("--sanitize", action="store_true", help="Run the counted pass with ASan and UBSan.")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if args.repetitions < 1:
+        parser.error("--repetitions must be positive")
+    if len(set(args.modes)) != len(args.modes):
+        parser.error("--modes requires distinct scheduler modes")
+    return args
+
+
+def main():
+    args = arguments()
+    cases = [case for case in CASES if args.case is None or case.name in args.case]
+    if args.quick:
+        quick_events = {"gap": 48, "grow-shrink": 28}
+        cases = [replace(case, events=quick_events.get(case.kind, 16)) for case in cases]
+    orders = [] if args.counted_only or args.sanitize else list(rotations(args.modes, args.repetitions))
+    with tempfile.TemporaryDirectory(prefix="rizzo-ready-blocks-") as directory:
+        runtime_version = runtime_hash()
+        binaries, compiler = build(Path(directory), args.modes, not orders, args.sanitize)
+        if runtime_hash() != runtime_version:
+            raise RuntimeError("The runtime headers changed during compilation. Run the benchmark again.")
+        result = {
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "platform": platform.platform(),
+            "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+            "runtime_sha256": runtime_version,
+            "compiler": compiler,
+            "mode_names": {mode: MODE_NAMES[mode] for mode in args.modes},
+            "paired_rotation_orders": orders,
+            "cases": {},
+        }
+        if hasattr(os, "sched_getaffinity"):
+            result["cpu_affinity"] = sorted(os.sched_getaffinity(0))
+        for case in cases:
+            print(f"Running {case.name}", file=sys.stderr)
+            result["cases"][case.name] = run_case(case, binaries, args.modes, orders)
+    content = json.dumps(result, indent=2) + "\n"
+    if args.output is None:
+        print(content, end="")
+    else:
+        args.output.write_text(content)
+
+
+if __name__ == "__main__":
+    main()
