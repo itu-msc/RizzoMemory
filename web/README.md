@@ -50,6 +50,8 @@ done
 
 The combined revision passed the two Node checks and 35 Chromium tests per mode, including the default build. [Scheduler modes and Wasm replay comparison](../experiments/README.md)
 
+After building the production bundle, run `node web/bench/todo.mjs` to compare warm interactions at 50, 500, and 5,000 synthetic tasks in direct DOM and React. The frame samples measure the interval between animation callbacks. The benchmark does not measure paint completion. [To-do benchmark](bench/todo.mjs)
+
 ## Spreadsheet comparison
 
 The workbook has 128 or 1,280 rows. Each row has two integer inputs, a diamond of derived formulas, a formula that switches between the input sources, a formula driven by a shared input, and an optional child. Seeded traces exercise sparse edits, dense fan-out, source switches, child lifetimes, and repeated edits to a diamond. The workload uses fixed formulas and predefined references. Arbitrary formula text, arbitrary cell references, cycles, and simultaneous multi-channel ticks are outside its scope.
@@ -63,4 +65,4 @@ node web/bench/spreadsheet-node.mjs --output "$results/spreadsheet-node.json"
 node web/bench/spreadsheet-browser.mjs --output "$results/spreadsheet-browser.json"
 ```
 
-On the recorded 1,280-row sparse replay, the Node median total was 0.025 ms for JavaScript and 3.874 ms for scan-mode Wasm. Each engine evaluated 224 formulas, and scan checked 537,660 signals. The Chromium medians for the outer replay span were 0.080 ms and 3.825 ms respectively. The figures summarize 21 warm samples per engine in each runner. Node total includes input packing, projection and publication. Chromium's outer span also includes the replay loop and timing records. These measurements compare two implementations of this workbook. The [indexed Wasm measurements](../experiments/README.md#representative-measurements) use a separate core-only metric.
+On the 1,280-row sparse replay, the first combined build measured a Node median total of 0.030 ms for JavaScript and 3.785 ms for scan-mode Wasm. Each engine evaluated 224 formulas, and scan checked 537,660 signals. The Chromium medians for the outer replay span were 0.080 ms and 3.880 ms respectively. Each runner collected 21 warm samples per engine. Node total includes input packing, projection and publication. Chromium's outer span also includes the replay loop and timing records. These measurements compare two implementations of this workbook. The scheduler timing table uses a core-only metric. [Measured revision](https://github.com/itu-msc/RizzoMemory/commit/6210222e6ce6612d3fb1d52b80eb7f337886ae04) · [Scheduler measurements](../experiments/README.md#representative-measurements)

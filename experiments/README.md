@@ -30,8 +30,13 @@ opam exec -- bash src/test/run_scheduler_tests.sh --sanitize
 bash experiments/ready-blocks/test-blocks.sh
 
 results=$(mktemp -d)
-python3 experiments/ready-blocks/bench.py --output "$results/native.json"
+python3 experiments/ready-blocks/bench.py --case fixed-100000 --case dense --case same-gap \
+  --output "$results/native.json"
 python3 experiments/ready-blocks/bench.py --quick --sanitize
+
+"${CC:-cc}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=3 \
+  experiments/clock-delta/runtime-probe.c -o "$results/clock-probe" -lm
+"$results/clock-probe"
 ```
 
 The native benchmark compares modes 0, 3, and 4 by default. Repeat `--case NAME` to select workloads. Use `--quick` for fewer events or `--counted-only` to skip timing.
@@ -43,7 +48,7 @@ opam exec -- dune exec rizzoc -- -o output examples/quit.rizz
 cc -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 output.c -o output-ready -lm
 ```
 
-For the Wasm comparison, use the [browser toolchain](../web/README.md#run-locally). The launcher builds production and counted workbooks for modes 0, 3, and 4 from this checkout. It writes JSON to the given path, relative to the caller's directory or absolute. Pass `--verify-only` after the output path to run trace and counter checks without timing.
+For the Wasm comparison, use the browser toolchain. The launcher builds production and counted workbooks for all five modes from this checkout. It writes JSON to the given path, relative to the caller's directory or absolute. Pass `--verify-only` after the output path to run trace and counter checks without timing. [Browser toolchain](../web/README.md#run-locally)
 
 ```sh
 results=$(mktemp -d)
@@ -52,13 +57,13 @@ bash experiments/ready-blocks/run-workbooks.sh "$results/workbooks.json"
 
 ## Representative measurements
 
-These are measurements from the recorded experiment runs. Native figures are median / nearest-rank p95 in microseconds per event, pooled across 24 serial rotations. Timing builds ran without counters. Separate counted builds checked callback order, values, update flags, and survivor counts.
+These measurements used the first combined build, before the Wasm closure allocation cleanup. The commands above rerun the workloads on the current checkout. Native figures are median / nearest-rank p95 in microseconds per individual event, pooled across 24 serial rotations. Timing builds ran without counters. Separate counted builds checked callback order, values, update flags, and survivor counts. [Measured revision](https://github.com/itu-msc/RizzoMemory/commit/6210222e6ce6612d3fb1d52b80eb7f337886ae04)
 
 | Native workload | Scan | Delta | Ready blocks |
 | --- | ---: | ---: | ---: |
-| Eight active, 100,000 dormant | 480.358 / 561.414 | 0.581 / 0.670 | 0.920 / 0.991 |
-| Dense, 8,192 active | 468.899 / 532.205 | 928.303 / 994.038 | 767.596 / 826.156 |
-| Same-gap insertion, removal, and probes | 510.038 / 594.744 | 7.165 / 314.703 | 3.189 / 10.840 |
+| Eight active, 100,000 dormant | 464.689 / 567.655 | 0.590 / 0.680 | 0.929 / 0.999 |
+| Dense, 8,192 active | 465.699 / 501.913 | 929.723 / 1,012.150 | 784.517 / 857.127 |
+| Same-gap insertion, removal, and probes | 502.365 / 595.575 | 8.880 / 278.583 | 3.175 / 13.670 |
 
 In the fixed sparse case, scan made 25,602,048 signal visits and each indexed mode popped 2,048 candidates. In the same-gap replay, delta relabeled 52 times, for 5,242,120 signal visits during relabels. Ready blocks recorded zero relabel and scan visits. Dense fan-out favored scan.
 
@@ -66,15 +71,15 @@ The Wasm figures are median / nearest-rank p95 in milliseconds for the sum of co
 
 | Wasm workbook, 1,280 rows | Scan | Delta | Ready blocks |
 | --- | ---: | ---: | ---: |
-| Sparse | 3.825 / 3.851 | 0.078 / 0.083 | 0.087 / 0.091 |
-| Dense | 3.465 / 7.148 | 3.527 / 8.221 | 3.726 / 9.973 |
-| Switch | 5.962 / 6.046 | 0.067 / 0.078 | 0.082 / 0.092 |
-| Mixed | 11.459 / 11.592 | 9.433 / 9.698 | 10.288 / 10.713 |
+| Sparse | 3.747 / 3.849 | 0.077 / 0.084 | 0.094 / 0.102 |
+| Dense | 3.298 / 3.324 | 3.318 / 3.343 | 3.781 / 3.857 |
+| Switch | 5.771 / 5.959 | 0.064 / 0.078 | 0.080 / 0.108 |
+| Mixed | 11.555 / 11.869 | 9.314 / 10.381 | 10.545 / 11.821 |
 
-The workbook modes agreed on per-event digests. The counted run also checked updated-cell masks. For the sparse replay, scan visited 537,660 signals and each indexed mode popped 280 candidates. Ready blocks used 95,600 reserved index bytes after a 1,280-row fan-out, compared with 40,960 for delta. Those counters cover runtime index allocations. Wasm linear memory capacity is a separate measurement. The sparse gains and same-gap results come with steady-workload costs and a wide spread in dense replay times. Scan remains the default.
+The workbook modes agreed on per-event digests. The counted run also checked updated-cell masks. For the sparse replay, scan visited 537,660 signals and each indexed mode in the table popped 280 candidates. Ready blocks used 95,600 reserved index bytes after a 1,280-row fan-out, compared with 40,960 for delta. Those counters cover runtime index allocations. Wasm linear memory capacity is a separate measurement. The sparse gains and same-gap results come with steady-workload costs. Scan remains the default.
 
 ## Verification scope
 
 The native differential runs matched scan traces in modes 0 through 4 and checked nested-step rejection. ASan and UBSan covered three seeds of 20,000 events per mode. The ready-block probe covered same-event insertion of a ready owner between two pending owners, slot changes with pending marks, address reuse, and recovery after a failed split. Each of the five Wasm builds passed 1,804 checked batches across 36 workbook lifetimes in production and counted runs. The per-event digests matched across the five modes.
 
-Lean 4.30.0 checked immediate trigger, edge replacement, and publication laws against the pinned semantics. In the abstract model, an exact candidate set in scan order preserves the scan's advance trace and final state, including fallback on the remaining suffix. Lean also checked that the cached block minimum picks the first marked owner in flattened order and that moving block boundaries preserves this choice when marks follow their owners. These results assume correct descriptors, advancement, order, and mark membership. The C differential and sanitizer runs exercise the implementation. A refinement proof connecting C cursor movement, mask and tree updates, reference lifetimes, and fallback to the abstraction remains open.
+Lean 4.30.0 checked immediate trigger, edge replacement, and publication laws against the pinned semantics. In the abstract model, an exact candidate set in scan order preserves the scan's advance trace and final state, including fallback on the remaining suffix. Lean also checked that the recursive block minimum picks the first marked owner in flattened order and that moving block boundaries preserves this choice when marks follow their owners. These results assume correct descriptors, advancement, order, and mark membership. The C differential and sanitizer runs exercise the implementation. A refinement proof connecting C cursor movement, mask and tree updates, cached minima, reference lifetimes, and fallback to the abstraction remains open.
