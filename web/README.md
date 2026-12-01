@@ -21,6 +21,8 @@ Type into a list row, then try **Insert item**, **Reverse list**, and **Remove f
 
 Open `/?renderer=dom` to run the direct DOM view without downloading React.
 
+Open `/nested.html` for the nested widget. Each instance has a Rizzo parent that tracks row visibility and counts, and each mounted row has its own Rizzo signal graph. Edit a number and press Enter, or toggle a row's completion. Hiding the rows releases their subscriptions and graphs. Showing them creates fresh rows with their initial values.
+
 To build the production bundle and test it in Chromium:
 
 ```sh
