@@ -299,7 +299,7 @@ typedef struct rz_function {
 
 typedef struct rz_function_args {
     rz_function_t _base;
-    rz_box_t args[1];
+    rz_box_t args[];
 } rz_function_args_t;
 
 #define ARGS_OF(f) ((rz_function_args_t*)f)
@@ -315,7 +315,8 @@ rz_box_t rz_call(rz_fun* f, size_t num_args, rz_box_t* args) {
 }
 
 static inline rz_function_t *rz_malloc_func(rz_fun *f, int64_t arity, size_t num_free_vars) {
-    rz_function_t* fun = (rz_function_t*) rz_malloc(sizeof(rz_function_t) + num_free_vars * sizeof(rz_box_t));
+    size_t size = offsetof(rz_function_args_t, args) + num_free_vars * sizeof(rz_box_t);
+    rz_function_t* fun = (rz_function_t*) rz_malloc(size);
     fun->_base.header.num_fields = num_free_vars;
     fun->_base.header.refcount = 1;
     fun->_base.header.obj_type = RZ_PARTIAL_APP;

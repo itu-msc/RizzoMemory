@@ -318,13 +318,13 @@ async function main() {
   if (readyBlocks && (!values["scan-dir"] || !values["delta-dir"])) {
     throw new Error("Comparing ready blocks requires --scan-dir and --delta-dir");
   }
-  if (clockDelta && !readyBlocks && (!values["baseline-dir"] || !values["scan-dir"] || !values["delta-dir"])) {
-    throw new Error("Comparing clock deltas requires --baseline-dir, --scan-dir and --delta-dir");
+  if (clockDelta && !readyBlocks && (!(values["baseline-dir"] || values["candidate-dir"]) || !values["scan-dir"] || !values["delta-dir"])) {
+    throw new Error("Comparing clock deltas requires --candidate-dir or --baseline-dir, plus --scan-dir and --delta-dir");
   }
   if (scheduler && !clockDelta && (!values["scan-dir"] || !values["candidate-dir"])) {
     throw new Error("Comparing schedulers requires both --scan-dir and --candidate-dir");
   }
-  const builds = clockDelta ? ["baseline", "scan", "base", "auto", "delta-eager", "delta", "ready-blocks"]
+  const builds = clockDelta ? ["baseline", "scan", "base", "candidate", "auto", "delta-eager", "delta", "ready-blocks"]
     : schedulerBuilds;
   const directories = Object.fromEntries(builds
     .filter(name => values[`${name}-dir`] !== undefined)

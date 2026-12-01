@@ -21,7 +21,7 @@ ln -s -- "$PWD/src" "$scratch/src"
 export DUNE_BUILD_DIR="$scratch/build"
 unset RIZZOC
 
-for mode in 0 3 4; do
+for mode in 0 1 2 3 4; do
     RZ_HEAP_SCHEDULER="$mode" \
         SHEET_BUILD_DIR="$scratch/c-$mode" SHEET_GENERATED_DIR="$scratch/$mode" \
         SHEET_CLOCK_DELTA_WORKLOAD=1 SHEET_CLOCK_DELTA_STATS=1 SHEET_READY_BLOCK_STATS=1 \
@@ -29,5 +29,6 @@ for mode in 0 3 4; do
 done
 
 node web/bench/spreadsheet-node.mjs \
-    --scan-dir "$scratch/0" --delta-dir "$scratch/3" --ready-blocks-dir "$scratch/4" \
+    --scan-dir "$scratch/0" --candidate-dir "$scratch/1" --auto-dir "$scratch/2" \
+    --delta-dir "$scratch/3" --ready-blocks-dir "$scratch/4" \
     --output "$output" "$@"

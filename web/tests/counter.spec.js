@@ -44,7 +44,8 @@ test("serves a wasm module that Chromium can compile", async ({ page, baseURL })
   const [wasm] = await Promise.all([
     page.waitForResponse((response) => {
       const url = new URL(response.url());
-      return url.origin === baseURL && url.pathname.endsWith(".wasm");
+      return url.origin === baseURL && url.pathname.endsWith(".wasm")
+        && response.request().resourceType() === "fetch";
     }),
     page.goto("/"),
   ]);

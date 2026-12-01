@@ -20,6 +20,9 @@ if [[ -z $scheduler ]]; then
         *) echo 'RIZZO_SCHEDULER must be scan, candidate, auto, delta, or ready-blocks' >&2; exit 1 ;;
     esac
 fi
+if [[ -z $scheduler && ( ${SHEET_CLOCK_DELTA_STATS:-} == 1 || ${SHEET_READY_BLOCK_STATS:-} == 1 ) ]]; then
+    scheduler=0
+fi
 if [[ -n $scheduler ]]; then
     case $scheduler in
         0|1|2|3|4) ;;

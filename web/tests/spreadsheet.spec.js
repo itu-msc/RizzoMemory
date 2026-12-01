@@ -10,7 +10,8 @@ async function openWorkbook(page, engine, rows) {
   const path = `/spreadsheet.html?engine=${engine}&rows=${rows}`;
   if (engine === "wasm") {
     const [wasm, response] = await Promise.all([
-      page.waitForResponse(response => new URL(response.url()).pathname.endsWith(".wasm")),
+      page.waitForResponse(response => new URL(response.url()).pathname.endsWith(".wasm")
+        && response.request().resourceType() === "fetch"),
       page.goto(path),
     ]);
     expect(response.ok()).toBe(true);

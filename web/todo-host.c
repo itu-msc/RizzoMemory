@@ -1,26 +1,6 @@
-#ifdef __wasm32__
-#include "allocation.h"
-
-static void *todo_runtime_malloc(size_t size);
-
-#undef rz_malloc
-#define rz_malloc(size) todo_runtime_malloc(size)
-#endif
-
 #define main rizz_generated_main
 #include "todo.c"
 #undef main
-
-#ifdef __wasm32__
-#undef rz_malloc
-
-// Cover the alignment padding before a closure's boxed arguments.
-static void *todo_runtime_malloc(size_t size)
-{
-    size_t alignment = _Alignof(rz_box_t);
-    return malloc((size + alignment - 1) & ~(alignment - 1));
-}
-#endif
 
 enum {
     STATE_NEXT_ID,

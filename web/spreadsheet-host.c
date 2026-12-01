@@ -1,12 +1,3 @@
-#ifdef __wasm32__
-#include "allocation.h"
-
-static void *sheet_runtime_malloc(size_t size);
-
-#undef rz_malloc
-#define rz_malloc(size) sheet_runtime_malloc(size)
-#endif
-
 #include <stdint.h>
 
 enum {
@@ -46,17 +37,6 @@ static uint64_t formulas[FORMULA_COUNT];
 int32_t sheet_scheduler_mode(void)
 {
     return RZ_HEAP_SCHEDULER;
-}
-#endif
-
-#ifdef __wasm32__
-#undef rz_malloc
-
-// Generated closure arguments need the same wasm32 alignment as the other web hosts.
-static void *sheet_runtime_malloc(size_t size)
-{
-    size_t alignment = _Alignof(rz_box_t);
-    return malloc((size + alignment - 1) & ~(alignment - 1));
 }
 #endif
 

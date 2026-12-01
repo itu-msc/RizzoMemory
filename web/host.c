@@ -1,28 +1,7 @@
-#ifdef __wasm32__
-#include "allocation.h"
-
-static void *web_runtime_malloc(size_t size);
-
-#undef rz_malloc
-#define rz_malloc(size) web_runtime_malloc(size)
-#endif
-
 /* Include the generated code in the same translation unit as the runtime state. */
 #define main rizz_generated_main
 #include "model.c"
 #undef main
-
-#ifdef __wasm32__
-#undef rz_malloc
-
-// On wasm32 the closure header is 12 bytes and its boxed arguments start at
-// offset 16. Round allocation sizes up to cover the alignment padding.
-static void *web_runtime_malloc(size_t size)
-{
-    size_t alignment = _Alignof(rz_box_t);
-    return malloc((size + alignment - 1) & ~(alignment - 1));
-}
-#endif
 
 static bool runtime_initialized;
 static rz_channel_t input_channel;
