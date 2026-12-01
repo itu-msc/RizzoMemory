@@ -214,6 +214,59 @@ static rz_box_t on_wait(rz_channel_t channel, int64_t head, rz_fun *continuation
     return rz_make_ptr_sig(rz_signal_ctor(rz_make_int(head), tail));
 }
 
+static rz_box_t on_reordered_waits(rz_channel_t left, rz_channel_t right, int64_t head);
+
+static rz_box_t reorder_waits(size_t argc, rz_box_t *args)
+{
+    check("reorder argument count", argc, 4);
+    rz_object_t *selection = rz_unbox_ptr(args[3]);
+    int tag = rz_object_tag(selection);
+    check("only one branch is ready", tag == RZ_TAG_SYNC_LEFT || tag == RZ_TAG_SYNC_RIGHT, true);
+    int64_t value = rz_unbox_int(rz_object_get_field(selection, 0));
+    rz_refcount_dec(selection);
+    return on_reordered_waits(rz_unbox_int(args[1]), rz_unbox_int(args[0]),
+                              tag == RZ_TAG_SYNC_LEFT ? value : -value);
+}
+
+static rz_box_t on_reordered_waits(rz_channel_t left, rz_channel_t right, int64_t head)
+{
+    rz_box_t thunk = rz_lift_c_fun(reorder_waits, 4, (rz_box_t[]){rz_make_channel(left), rz_make_channel(right)}, 2);
+    rz_box_t delayed = rz_make_ptr(rz_ctor_var(RZ_TAG_DELAY, 1, thunk));
+    rz_box_t sync = rz_make_ptr(rz_ctor_var(RZ_TAG_LATER_SYNC, 2,
+        rz_builtin_make_wait_later(left), rz_builtin_make_wait_later(right)));
+    rz_box_t tail = rz_make_ptr(rz_ctor_var(RZ_TAG_LATER_APP, 2, delayed, sync));
+    return rz_make_ptr_sig(rz_signal_ctor(rz_make_int(head), tail));
+}
+
+static void test_reordered_waits(void)
+{
+    scenario = "reordered-waits";
+    rz_channel_t left = rz_channel_alloc();
+    rz_channel_t right = rz_channel_alloc();
+    rz_box_t signal = on_reordered_waits(left, right, 0);
+#if defined(RZ_HEAP_STATS) && RZ_HEAP_SCHEDULER == 3
+    uint64_t before_stable = rz_heap_stats.delta_stable_hits;
+    uint64_t before_links = rz_heap_stats.delta_refresh_edge_links;
+    uint64_t before_unlinks = rz_heap_stats.delta_refresh_edge_unlinks;
+#endif
+    step(left, 3);
+    check_signal("first left", as_signal(signal), 3, true, true);
+    putchar('\n');
+    step(left, 5);
+    check_signal("now right", as_signal(signal), -5, true, true);
+    putchar('\n');
+    step(right, 5);
+    check_signal("equal head is fresh", as_signal(signal), -5, true, true);
+    putchar('\n');
+#if defined(RZ_HEAP_STATS) && RZ_HEAP_SCHEDULER == 3
+    check("reordered descriptors are stable", rz_heap_stats.delta_stable_hits - before_stable, 3);
+    check("reordered descriptors add no edges", rz_heap_stats.delta_refresh_edge_links - before_links, 0);
+    check("reordered descriptors remove no edges", rz_heap_stats.delta_refresh_edge_unlinks - before_unlinks, 0);
+#endif
+    rz_refcount_dec_box(signal);
+    check_empty_heap();
+}
+
 static rz_box_t reused_candidate;
 static rz_box_t freed_candidate;
 
@@ -462,6 +515,7 @@ int main(int argc, char **argv)
     test_per_input();
     test_lifecycle();
     test_dense();
+    test_reordered_waits();
     if (steps != 0)
         test_churn(seed, steps);
     test_constructor_reuse();

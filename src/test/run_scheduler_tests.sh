@@ -7,6 +7,7 @@ usage() {
 }
 
 flags=(-g -O2)
+modes=(0 1 2 3)
 seeds=()
 steps=20000
 if [[ $# != 0 ]]; then
@@ -35,14 +36,14 @@ trap 'rm -rf -- "$tmp"' EXIT
 ln -s -- "$PWD/src" "$tmp/src"
 dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
     src/test/scheduler_model.rizz -o "$tmp/scheduler_model"
-for mode in 0 1 2; do
+for mode in "${modes[@]}"; do
     "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS -DRZ_HEAP_SCHEDULER="$mode" \
         src/test/scheduler_native.c -o "$tmp/test-$mode" -lm
 done
 
 compare_traces() {
     local mode
-    for mode in 0 1 2; do
+    for mode in "${modes[@]}"; do
         if ! "$tmp/test-$mode" "$@" > "$tmp/trace-$mode"; then
             echo "Scheduler mode $mode failed for ${*:-the deterministic inputs}" >&2
             tail -n 5 "$tmp/trace-$mode" >&2
@@ -58,7 +59,7 @@ compare_traces() {
 
 compare_traces
 printf '%s\n' 'Runtime error: nested heap update' > "$tmp/expected-nested"
-for mode in 0 1 2; do
+for mode in "${modes[@]}"; do
     status=0
     "$tmp/test-$mode" --nested > "$tmp/nested-out" 2> "$tmp/nested-err" || status=$?
     if [[ $status != 1 || -s "$tmp/nested-out" ]] || ! cmp -s "$tmp/expected-nested" "$tmp/nested-err"; then
@@ -67,9 +68,9 @@ for mode in 0 1 2; do
         exit 1
     fi
 done
-echo 'Deterministic traces and nested step rejection passed in modes 0, 1, and 2.'
+echo "Deterministic traces and nested step rejection passed in modes ${modes[*]}."
 
 for seed in "${seeds[@]}"; do
     compare_traces "$seed" "$steps"
-    echo "ASan/UBSan churn passed in modes 0, 1, and 2 with seed $seed and $steps inputs."
+    echo "ASan/UBSan churn passed in modes ${modes[*]} with seed $seed and $steps inputs."
 done

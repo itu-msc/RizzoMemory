@@ -8,14 +8,35 @@ generated_dir=${SHEET_GENERATED_DIR:-web/src/generated}
 exports=_sheet_start,_sheet_tx_data,_sheet_apply,_sheet_collect,_sheet_dispose,_sheet_stats_data
 scheduler_flags=()
 counted_exports=$exports,_sheet_watch,_sheet_trace_data,_sheet_trace_count
-if [[ -n ${RZ_HEAP_SCHEDULER:-} ]]; then
-    case $RZ_HEAP_SCHEDULER in
-        0|1|2) ;;
-        *) echo 'RZ_HEAP_SCHEDULER must be 0, 1, or 2' >&2; exit 1 ;;
+scheduler=${RZ_HEAP_SCHEDULER:-}
+if [[ -z $scheduler ]]; then
+    case ${RIZZO_SCHEDULER:-} in
+        '') ;;
+        scan) scheduler=0 ;;
+        candidate) scheduler=1 ;;
+        auto) scheduler=2 ;;
+        delta) scheduler=3 ;;
+        *) echo 'RIZZO_SCHEDULER must be scan, candidate, auto, or delta' >&2; exit 1 ;;
     esac
-    scheduler_flags=(-DRZ_HEAP_SCHEDULER="$RZ_HEAP_SCHEDULER" -DSHEET_SCHEDULER_BUILD)
+fi
+if [[ -n $scheduler ]]; then
+    case $scheduler in
+        0|1|2|3) ;;
+        *) echo 'RZ_HEAP_SCHEDULER must be 0, 1, 2, or 3' >&2; exit 1 ;;
+    esac
+    scheduler_flags=(-DRZ_HEAP_SCHEDULER="$scheduler" -DSHEET_SCHEDULER_BUILD)
     exports+=,_sheet_scheduler_mode
     counted_exports+=,_sheet_scheduler_mode,_sheet_scheduler_stats_data
+fi
+counted_flags=(-DSHEET_INSTRUMENT)
+if [[ ${SHEET_CLOCK_DELTA_WORKLOAD:-} == 1 ]]; then
+    scheduler_flags+=(-DSHEET_CLOCK_DELTA_WORKLOAD)
+    exports+=,_sheet_start_shared
+    counted_exports+=,_sheet_start_shared,_sheet_event_updates
+fi
+if [[ ${SHEET_CLOCK_DELTA_STATS:-} == 1 ]]; then
+    counted_flags+=(-DSHEET_CLOCK_DELTA_STATS)
+    counted_exports+=,_sheet_clock_delta_stats_data
 fi
 mkdir -p "$build_dir" "$generated_dir"
 
@@ -69,4 +90,4 @@ build_wasm() {
 }
 
 build_wasm spreadsheet "$exports"
-build_wasm spreadsheet-counted "$counted_exports" -DSHEET_INSTRUMENT
+build_wasm spreadsheet-counted "$counted_exports" "${counted_flags[@]}"

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -10,18 +11,34 @@ import { createWorkbook } from "../src/spreadsheet/store.js";
 import {
   createOracle, makeTrace, MAX_BATCH, REPLAY_BATCH_COUNTS, REPLAY_SEED, SCENARIOS, SIZES, WIDTH,
 } from "../src/spreadsheet/workbook.js";
+import { CLOCK_DELTA_BATCH_COUNTS, makeClockDeltaTrace, usesSharedSelector } from "./clock-delta-workloads.mjs";
 
 const self = fileURLToPath(import.meta.url);
 const tests = fileURLToPath(new URL("../tests/spreadsheet-core.mjs", import.meta.url));
-const schedulerModes = { scan: 0, candidate: 1, auto: 2 };
+const schedulerModes = { baseline: 1, scan: 0, candidate: 1, auto: 2, "delta-eager": 3, delta: 3 };
 const schedulerBuilds = ["base", ...Object.keys(schedulerModes)];
 const schedulerStats = [
   "edgeLinks", "edgeUnlinks", "enqueues", "scanFallbacks", "relabels", "schedulerLiveEdges", "schedulerIndexBytes",
 ];
+const clockDeltaStats = [
+  "scanVisits", "candidateVisits", "waitEdgeVisits", "dependentEdgeVisits", "enqueueAttempts",
+  "indexLiveBytes", "indexReservedBytes", "indexPeakBytes", "indexPeakLiveBytes", "indexPeakReservedBytes",
+  "deltaAttempts", "deltaRefreshes", "deltaNodes", "deltaStableHits", "deltaSpills", "deltaMaskUpdates",
+  "deltaTriggerAdds", "deltaTriggerRemoves", "deltaScratchBytes", "deltaScratchPeakBytes",
+  "deltaRefreshEdgeLinks", "deltaRefreshEdgeUnlinks", "deltaRefreshTriggerAdds", "deltaRefreshTriggerRemoves",
+];
+const pointInTimeStats = new Set([
+  "liveNodes", "attachments", "liveEdges", "wasmLinearMemoryBytes", "schedulerLiveEdges", "schedulerIndexBytes",
+  "indexLiveBytes", "indexReservedBytes", "indexPeakBytes", "indexPeakLiveBytes", "indexPeakReservedBytes",
+  "deltaScratchBytes", "deltaScratchPeakBytes",
+]);
 const visibleRows = 12;
 const preconditionReplays = 3;
 
 function buildTrace(rows, scenario) {
+  if (Object.hasOwn(CLOCK_DELTA_BATCH_COUNTS, scenario)) {
+    return makeClockDeltaTrace(rows, scenario, CLOCK_DELTA_BATCH_COUNTS[scenario], REPLAY_SEED);
+  }
   return makeTrace(rows, scenario, REPLAY_BATCH_COUNTS[scenario], REPLAY_SEED);
 }
 
@@ -53,15 +70,19 @@ async function loadEngine(name, instrument = false, wasmDirectory) {
   }
   const { createWasmEngine } = await import("../src/spreadsheet/wasm-engine.js");
   const module = await loadNodeWasm(instrument, wasmDirectory);
-  return rows => {
-    const engine = createWasmEngine(module, rows);
+  return (rows, sharedSelector) => {
+    const engine = createWasmEngine(module, rows, { sharedSelector });
     if (instrument && wasmDirectory !== undefined) {
       const readStats = engine.stats;
       engine.stats = () => {
         const stats = { ...readStats(), wasmLinearMemoryBytes: module.HEAP32.buffer.byteLength };
-        if (module._sheet_scheduler_stats_data) {
-          const offset = module._sheet_scheduler_stats_data() >>> 2;
-          for (const [index, name] of schedulerStats.entries()) stats[name] = module.HEAP32[offset + index];
+        for (const [read, keys] of [
+          [module._sheet_scheduler_stats_data, schedulerStats],
+          [module._sheet_clock_delta_stats_data, clockDeltaStats],
+        ]) {
+          if (!read) continue;
+          const offset = read() >>> 2;
+          for (const [index, name] of keys.entries()) stats[name] = module.HEAP32[offset + index];
         }
         return stats;
       };
@@ -70,8 +91,8 @@ async function loadEngine(name, instrument = false, wasmDirectory) {
   };
 }
 
-function setup(createEngine, rows) {
-  const engine = createEngine(rows);
+function setup(createEngine, rows, scenario) {
+  const engine = createEngine(rows, usesSharedSelector(scenario));
   const app = createWorkbook(engine, rows, { start: 0, count: visibleRows });
   app.subscribe(() => {});
   return { app, engine };
@@ -97,7 +118,7 @@ async function runColdSample(engine, rows, scenario, wasmDirectory) {
   const started = performance.now();
   const createEngine = await loadEngine(engine, false, wasmDirectory);
   const loaded = performance.now();
-  const { app } = setup(createEngine, rows);
+  const { app } = setup(createEngine, rows, scenario);
   const setupDone = performance.now();
   try {
     const first = app.measure(batch);
@@ -134,10 +155,19 @@ function summarize(samples) {
   }));
 }
 
-function measureCase(rows, scenario, caseIndex, create, directories, warmSamples, coldSamples) {
+function describeCase(rows, scenario, trace, reset) {
+  return {
+    rows,
+    scenario,
+    batchesPerReplay: trace.length,
+    actionsPerReplay: trace.reduce((count, batch) => count + batch.length, 0),
+    firstBatchActions: trace[0].length,
+    resetActions: reset.reduce((count, batch) => count + batch.length, 0),
+  };
+}
+
+function measureCase(rows, scenario, trace, reset, caseIndex, create, directories, warmSamples, coldSamples) {
   const engines = Object.keys(create);
-  const trace = buildTrace(rows, scenario);
-  const reset = resetBatches(rows, trace);
   const results = Object.fromEntries(engines.map(name => [name, { cold: [], warm: [] }]));
 
   function order(index) {
@@ -156,7 +186,7 @@ function measureCase(rows, scenario, caseIndex, create, directories, warmSamples
   const workbooks = {};
   try {
     for (const name of order(caseIndex)) {
-      workbooks[name] = setup(create[name], rows).app;
+      workbooks[name] = setup(create[name], rows, scenario).app;
     }
     for (let pass = 0; pass < preconditionReplays; pass++) {
       for (const name of order(caseIndex + pass)) {
@@ -177,22 +207,14 @@ function measureCase(rows, scenario, caseIndex, create, directories, warmSamples
     for (const app of Object.values(workbooks)) app.dispose();
   }
 
-  return {
-    rows,
-    scenario,
-    batchesPerReplay: trace.length,
-    actionsPerReplay: trace.reduce((count, batch) => count + batch.length, 0),
-    firstBatchActions: trace[0].length,
-    resetActions: reset.reduce((count, batch) => count + batch.length, 0),
-    engines: Object.fromEntries(engines.map(name => [name, Object.fromEntries(
-      Object.entries(results[name]).map(([phase, samples]) => [phase, { samples, summary: summarize(samples) }]),
-    )])),
-  };
+  return Object.fromEntries(engines.map(name => [name, Object.fromEntries(
+    Object.entries(results[name]).map(([phase, samples]) => [phase, { samples, summary: summarize(samples) }]),
+  )]));
 }
 
-function collectCounters(createEngine, rows, trace) {
+function collectCounters(createEngine, rows, scenario, trace) {
   const reset = resetBatches(rows, trace);
-  const { app, engine } = setup(createEngine, rows);
+  const { app, engine } = setup(createEngine, rows, scenario);
   const initial = engine.stats();
   let first;
   let before;
@@ -213,9 +235,7 @@ function collectCounters(createEngine, rows, trace) {
     app.dispose();
   }
   const delta = (start, end) => Object.fromEntries(
-    Object.keys(end).filter(key => ![
-      "liveNodes", "attachments", "liveEdges", "wasmLinearMemoryBytes", "schedulerLiveEdges", "schedulerIndexBytes",
-    ].includes(key))
+    Object.keys(end).filter(key => !pointInTimeStats.has(key))
       .map(key => [key, end[key] - start[key]]),
   );
   return {
@@ -227,6 +247,39 @@ function collectCounters(createEngine, rows, trace) {
     replayDelta: delta(before, after),
     disposed: engine.stats(),
   };
+}
+
+function verifyClockDeltaCounters(rows, scenario, trace, { replayDelta: stats, disposed }) {
+  const label = `${rows} rows / ${scenario}`;
+  assert.equal(disposed.schedulerLiveEdges, 0, `${label}: live edges after disposal`);
+  assert.equal(disposed.indexLiveBytes, 0, `${label}: live index bytes after disposal`);
+  if (scenario === "stable-dense") {
+    assert.equal(stats.deltaStableHits, (rows + 1) * trace.length, `${label}: unchanged installed descriptors`);
+    assert.equal(stats.deltaRefreshEdgeLinks, 0, `${label}: refresh edge links`);
+    assert.equal(stats.deltaRefreshEdgeUnlinks, 0, `${label}: refresh edge unlinks`);
+    assert.equal(stats.deltaRefreshTriggerAdds, 0, `${label}: refresh trigger additions`);
+    assert.equal(stats.deltaRefreshTriggerRemoves, 0, `${label}: refresh trigger removals`);
+  }
+  if (scenario === "high-rewiring") {
+    const changes = rows * trace.length;
+    assert.equal(stats.deltaRefreshEdgeLinks, changes, `${label}: only the new source edge links`);
+    assert.equal(stats.deltaRefreshEdgeUnlinks, changes, `${label}: only the old source edge unlinks`);
+    assert.equal(stats.deltaRefreshTriggerAdds, changes, `${label}: one added trigger per row and event`);
+    assert.equal(stats.deltaRefreshTriggerRemoves, changes, `${label}: one removed trigger per row and event`);
+  }
+}
+
+function measureIndexLifecycle(createEngine) {
+  const snapshots = [];
+  for (const rows of [SIZES[0], SIZES[1], SIZES[0], SIZES[1]]) {
+    const { app, engine } = setup(createEngine, rows, "stable-dense");
+    const started = engine.stats();
+    app.apply(buildTrace(rows, "stable-dense")[0]);
+    const afterFanout = engine.stats();
+    app.dispose();
+    snapshots.push({ rows, started, afterFanout, disposed: engine.stats() });
+  }
+  return snapshots;
 }
 
 function sampleCount(value, fallback, min, flag) {
@@ -244,46 +297,93 @@ async function main() {
     "candidate-dir": { type: "string" },
     "auto-dir": { type: "string" },
     "base-dir": { type: "string" },
+    "baseline-dir": { type: "string" },
+    "delta-eager-dir": { type: "string" },
+    "delta-dir": { type: "string" },
+    "verify-only": { type: "boolean" },
   } });
   const scheduler = schedulerBuilds.some(name => values[`${name}-dir`] !== undefined);
-  if (scheduler && (!values["scan-dir"] || !values["candidate-dir"])) {
+  const clockDelta = ["baseline-dir", "delta-eager-dir", "delta-dir"].some(flag => values[flag] !== undefined);
+  if (clockDelta && (!values["baseline-dir"] || !values["scan-dir"] || !values["delta-dir"])) {
+    throw new Error("Comparing clock deltas requires --baseline-dir, --scan-dir and --delta-dir");
+  }
+  if (scheduler && !clockDelta && (!values["scan-dir"] || !values["candidate-dir"])) {
     throw new Error("Comparing schedulers requires both --scan-dir and --candidate-dir");
   }
-  const directories = Object.fromEntries(schedulerBuilds
+  const builds = clockDelta ? ["baseline", "scan", "base", "auto", "delta-eager", "delta"] : schedulerBuilds;
+  const directories = Object.fromEntries(builds
     .filter(name => values[`${name}-dir`] !== undefined)
     .map(name => [name, resolve(values[`${name}-dir`])]));
   const engines = scheduler ? Object.keys(directories) : ["js", "wasm"];
+  const batchesByScenario = clockDelta ? { ...REPLAY_BATCH_COUNTS, ...CLOCK_DELTA_BATCH_COUNTS } : REPLAY_BATCH_COUNTS;
+  const scenarios = Object.keys(batchesByScenario);
+  const verifyOnly = values["verify-only"];
   const warmSamples = sampleCount(values["warm-samples"], 21, 21, "--warm-samples");
   const coldSamples = sampleCount(values["cold-samples"], 7, 1, "--cold-samples");
   const startedAt = new Date().toISOString();
-  const verify = options => runNode(tests, JSON.stringify({
-    traceSeed: REPLAY_SEED, traceBatches: REPLAY_BATCH_COUNTS, ...options,
-  }));
-  const verification = scheduler ? engines.map(name => `${name}\n${verify({
+  const verify = (options, ...args) => runNode(tests, JSON.stringify({
+    traceSeed: REPLAY_SEED, traceBatches: batchesByScenario, clockDelta, ...options,
+  }), ...args);
+  const schedulerOptions = name => ({
     wasmDirectory: directories[name], schedulerMode: schedulerModes[name],
-  })}`).join("\n") : verify();
+  });
+  let eventTraceSha256;
+  let verification;
+  if (clockDelta) {
+    const runs = engines.map(name => JSON.parse(verify(schedulerOptions(name), "--json")));
+    for (const [index, name] of engines.entries()) {
+      assert.deepEqual(runs[index], runs[0], `${name}: event trace differs from the baseline`);
+    }
+    eventTraceSha256 = Object.fromEntries(runs[0].map(({ instrument, eventTraceSha256 }) =>
+      [instrument ? "counted" : "production", eventTraceSha256]));
+    verification = `${engines.join(", ")} each passed ${runs[0][0].batches} batches across ${runs[0][0].lifetimes} lifetimes per build.\n`
+      + `Identical per-event digests in all modes: ${JSON.stringify(eventTraceSha256)}`;
+  } else {
+    verification = scheduler ? engines.map(name => `${name}\n${verify(schedulerOptions(name))}`).join("\n") : verify();
+  }
   console.error(verification);
 
   const createProduction = {};
-  for (const name of engines) createProduction[name] = await loadEngine(name, false, directories[name]);
+  if (!verifyOnly) {
+    for (const name of engines) createProduction[name] = await loadEngine(name, false, directories[name]);
+  }
 
   const cases = [];
   for (const rows of SIZES) {
-    for (const scenario of SCENARIOS) {
-      const result = measureCase(rows, scenario, cases.length, createProduction, directories, warmSamples, coldSamples);
-      cases.push(result);
-      console.error(`Measured ${rows} rows, ${scenario}`);
+    for (const scenario of scenarios) {
+      const trace = buildTrace(rows, scenario);
+      const reset = resetBatches(rows, trace);
+      const results = verifyOnly ? Object.fromEntries(engines.map(name => [name, {}]))
+        : measureCase(rows, scenario, trace, reset, cases.length, createProduction, directories, warmSamples, coldSamples);
+      cases.push({ ...describeCase(rows, scenario, trace, reset), engines: results });
+      if (!verifyOnly) console.error(`Measured ${rows} rows, ${scenario}`);
     }
   }
 
   // Counter instrumentation runs only after every production timing sample has been recorded.
   const createCounted = {};
-  for (const name of engines) createCounted[name] = await loadEngine(name, true, directories[name]);
+  if (!clockDelta) {
+    for (const name of engines) createCounted[name] = await loadEngine(name, true, directories[name]);
+  }
   for (const { rows, scenario, engines: results } of cases) {
     const trace = buildTrace(rows, scenario);
-    for (const name of engines) results[name].counters = collectCounters(createCounted[name], rows, trace);
+    for (const name of engines) {
+      const create = clockDelta ? await loadEngine(name, true, directories[name]) : createCounted[name];
+      results[name].counters = collectCounters(create, rows, scenario, trace);
+    }
+    if (clockDelta) verifyClockDeltaCounters(rows, scenario, trace, results.delta.counters);
+    if (results["delta-eager"]) {
+      verifyClockDeltaCounters(rows, scenario, trace, results["delta-eager"].counters);
+    }
   }
 
+  let indexLifecycle;
+  if (clockDelta) {
+    indexLifecycle = {};
+    for (const name of engines) {
+      indexLifecycle[name] = measureIndexLifecycle(await loadEngine(name, true, directories[name]));
+    }
+  }
   const artifactSha256 = {};
   for (const name of scheduler ? engines : ["wasm"]) {
     const directory = directories[name];
@@ -307,6 +407,7 @@ async function main() {
     physicalMemoryBytes: totalmem(),
     artifactSha256,
     verification,
+    ...(clockDelta ? { eventTraceSha256 } : {}),
     ...(scheduler ? {
       schedulerModes: Object.fromEntries(engines.filter(name => Object.hasOwn(schedulerModes, name))
         .map(name => [name, schedulerModes[name]])),
@@ -314,10 +415,10 @@ async function main() {
     seed: REPLAY_SEED,
     visibleRows,
     visibleCells: visibleRows * WIDTH,
-    warmSamples,
-    coldSamples,
+    warmSamples: verifyOnly ? 0 : warmSamples,
+    coldSamples: verifyOnly ? 0 : coldSamples,
     preconditionReplays,
-    batchesByScenario: REPLAY_BATCH_COUNTS,
+    batchesByScenario,
     units: "milliseconds",
     sampler: "Serial paired samples. The first engine rotates across samples and cases.",
     aggregation: "Median averages the middle pair where applicable. p95 uses nearest rank; for seven cold samples it is the maximum.",
@@ -331,7 +432,7 @@ async function main() {
       ? "Wasm linear memory is module capacity in bytes at each snapshot. It includes unused pages. Scheduler index bytes are live extra allocations reported by the runtime. Neither field measures allocation traffic."
       : "Unavailable as a comparable measurement across the engines.",
   };
-  const report = JSON.stringify({ metadata, cases }, null, 2) + "\n";
+  const report = JSON.stringify({ metadata, cases, indexLifecycle }, null, 2) + "\n";
   if (values.output) await writeFile(values.output, report);
   else process.stdout.write(report);
 }
@@ -339,7 +440,8 @@ async function main() {
 if (process.argv[2] === "--cold-case") {
   const [, , , engine, rows, scenario, wasmDirectory] = process.argv;
   const knownEngine = wasmDirectory === undefined ? ["js", "wasm"].includes(engine) : schedulerBuilds.includes(engine);
-  if (!knownEngine || !SIZES.includes(Number(rows)) || !SCENARIOS.includes(scenario)) {
+  const knownScenario = SCENARIOS.includes(scenario) || Object.hasOwn(CLOCK_DELTA_BATCH_COUNTS, scenario);
+  if (!knownEngine || !SIZES.includes(Number(rows)) || !knownScenario) {
     throw new RangeError("Invalid cold case");
   }
   console.log(JSON.stringify(await runColdSample(engine, Number(rows), scenario, wasmDirectory)));
