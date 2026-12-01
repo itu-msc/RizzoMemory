@@ -58,7 +58,11 @@ The keyed-list tests cover `/` and `/?renderer=dom`. Both renderers keep the sam
 
 The Node smoke test checks 20,480 signed counter updates and 190 list steps across 10 model lifetimes. It checks ordered keys, key allocation, empty and inactive snapshots, independent channels, and live signal counts. A separate lifecycle grows the snapshot to 1,027 keys, reverses and removes keys, and checks reuse and disposal. [Wasm smoke test](tests/wasm-smoke.mjs)
 
+The nested widget tests record DOM mutations separately from render calls, row subscriptions and Wasm signals. They also check two independent instances and focus retention. The to-do tests run the same keyboard, filtering, reload and lifetime checks against the direct DOM and React views. [Nested tests](tests/nested.spec.js), [To-do tests](tests/todo.spec.js)
+
 The serial Chromium benchmark compares the old and new exports at 100, 1,000, and 5,000 rows. It times the Wasm update, snapshot transfer, and renderer commit for each action. [Benchmark commands and results](bench/README.md)
+
+The to-do profile measures warm interactions in both renderers at 50 and 500 tasks and runs a separate 5,000-task stress case. [To-do profile commands and results](bench/todo.md)
 
 ## To-do app ownership
 
