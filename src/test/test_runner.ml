@@ -20,4 +20,6 @@ let () =
     "RESET REUSE TESTS", Test_reset_reuse.reset_reuse_tests;
     "WINDOWS RUNTIME TESTS", Test_runtime_windows.windows_runtime_tests;
     "END TO END TESTS", Test_end_to_end.end_to_end_tests;
+    "CALLABLE REGRESSION TESTS", Test_callable_regressions.tests;
+    "OWNERSHIP REGRESSION TESTS", Test_ownership_regressions.tests;
   ]
