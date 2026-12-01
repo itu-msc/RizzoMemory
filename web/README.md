@@ -54,6 +54,8 @@ The keyed-list tests cover `/` and `/?renderer=dom`. Both renderers keep the sam
 
 The Node smoke test checks 20,480 signed counter updates and 190 list steps across 10 model lifetimes. It checks ordered keys, key allocation, empty and inactive snapshots, independent channels, and live signal counts. A separate lifecycle grows the snapshot to 1,027 keys, reverses and removes keys, and checks reuse and disposal. [Wasm smoke test](tests/wasm-smoke.mjs)
 
+The serial Chromium benchmark compares the old and new exports at 100, 1,000, and 5,000 rows. It times the Wasm update, snapshot transfer, and renderer commit for each action. [Benchmark commands and results](bench/README.md)
+
 ## What runs where
 
 The build calls the repository's `rizzoc` CLI, which emits C and performs its usual native link. Emscripten compiles the emitted C and the existing runtime headers together with the web host. The browser loads `.wasm` and starts both Rizzo signals. The counter channel accepts a signed integer delta. The list channel accepts integer edit codes `1` for insert, `2` for reverse, and `3` for remove first. Rizzo owns the list, the next key, and the edit rules. [Rizzo program](model.rizz)
