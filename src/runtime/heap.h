@@ -229,6 +229,9 @@ static void rz_heap_update(rz_channel_t chan, rz_box_t v)
     rz_heap_cursor = (rz_signal_t *)rz_unbox_ptr(rz_heap_head.next);
     while (rz_heap_cursor != &rz_heap_tail)
     {
+#ifdef RZ_HEAP_VISIT
+        RZ_HEAP_VISIT();
+#endif
         rz_object_t *tl = rz_unbox_ptr(rz_heap_cursor->tail);
         if (!rz_ticked(tl, chan, v))
         {
@@ -361,14 +364,14 @@ static rz_box_t rz_advance(rz_object_t *later, rz_channel_t chan, rz_box_t v)
         {
             rz_refcount_dec(v2);
             rz_box_t u1 = rz_advance(v1, chan, v);
-            rz_object_t *left = rz_ctor_var(RZ_TAG_SYNC_LEFT, 1, u1);
+            rz_object_t *left = rz_reuse_object(ll, RZ_TAG_SYNC_LEFT, 1, (rz_box_t[]){u1});
             return rz_make_ptr(left);
         }
         else /* if (ticked2) */
         {
             rz_refcount_dec(v1);
             rz_box_t u2 = rz_advance(v2, chan, v);
-            rz_object_t *right = rz_ctor_var(RZ_TAG_SYNC_RIGHT, 1, u2);
+            rz_object_t *right = rz_reuse_object(ll, RZ_TAG_SYNC_RIGHT, 1, (rz_box_t[]){u2});
             return rz_make_ptr(right);
         }
     }
