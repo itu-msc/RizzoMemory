@@ -17,6 +17,8 @@ Each action has eight warmups and 30 measured samples at 50 and 500 tasks. The 5
 - **Publication** measures synchronous store notifications. It includes the direct DOM updates driven by the store. React schedules its rendering separately. **Persistence** measures encoding and writing the complete JSON save to `localStorage`.
 - **Event** measures the browser event and one microtask checkpoint, including any view work that has run by then. **Layout** measures a forced geometry read in a separate pass. **Frame** measures the interval between consecutive `requestAnimationFrame` callbacks around the action. The no-op uses the same sampling code without triggering an event. These measurements do not directly measure paint or physical input latency.
 
+Saving an edit restores focus after removing the editor in direct DOM and before removing it in React. The focus call can force layout. Use the frame intervals to compare views for that action because the event and layout columns capture different portions of the work.
+
 ## Baseline at `8d78101`
 
 This run used headless Chromium 159.0.8154.6, Node 24.21.0 and Vite 8.4.0 on an AMD Ryzen 5 8600G with a 1280 × 720 viewport. The loopback server used cross-origin isolation for timer precision. This is a single machine and browser. It excludes startup and reload timings, physical input and platform accessibility testing.
@@ -72,3 +74,27 @@ Active to All mounted 2,500 rows. It exceeded 16.7 ms of event time in 12 of 12 
 | 5000 | React | Active to All | 0.010 / 0.010 | 0.140 / 0.275 | 0.015 / 0.070 | 1.123 / 1.560 | 25.595 / 37.470 | 62.102 / 70.950 | 116.660 / 133.330 |
 
 Across all six cases, the model had two linked Wasm signals. The row subscription count matched the visible row count after every filter. App disposal returned all reported counts to zero. The counts measure graph and subscription lifetime. They do not measure retained linear memory or browser heap size.
+
+## Offscreen layout trial
+
+The first council trial used `content-visibility: auto` on desktop rows with a 44 px intrinsic content height for a closed single-line row. The same six benchmark cases ran with eight warmups and the same sample counts. The target was a next-frame p95 at or below 83.4 ms for Active to All at 5,000 tasks in each view, with a 500-task event p95 at or below 16.7 ms.
+
+| View | Baseline frame median / p95 | Trial frame median / p95 | Trial layout median / p95 | Trial frames above 83.4 ms |
+| --- | ---: | ---: | ---: | ---: |
+| DOM | 116.660 / 116.665 | 66.665 / 83.330 | 16.092 / 18.925 | 0 / 12 |
+| React | 116.660 / 133.330 | 66.665 / 99.995 | 15.278 / 17.465 | 1 / 12 |
+
+The 500-task event p95 stayed below 3.7 ms in both views. The trial geometry read could skip layout of the offscreen row contents. Chromium reported those offscreen checkboxes as `notRendered` in the accessibility tree in both views, including after enabling the Accessibility domain and requesting the full tree. The trial CSS was removed. The browser test now checks the offscreen checkbox's accessible name and keyboard navigation before and after scrolling. It also checks wrapped titles, draft retention and pointer-driven focus changes.
+
+A separate probe kept every row fully rendered and tested normal block flow and a fixed grid column instead of the original implicit grid column. It reused the same 5,000 synthetic tasks and started each variant at the same scroll position near the end of the list. Each variant had six measured Active-to-All samples per view in each pass. Block flow reduced the median forced layout read from 62.6 to 54.0 ms in direct DOM and from 60.7 to 54.0 ms in React. The fastest frame across the two variants was still 100.0 ms. Both probes were temporary.
+
+## Retained build
+
+The final production build passed 27 Chromium tests and all six profile cases after restoring full row layout. No event exceeded 16.7 ms at 50 or 500 tasks. The highest event p95 at 500 tasks was 3.200 ms for direct DOM and 4.155 ms for React. The next-frame p95 stayed at 16.670 ms for every 50- and 500-task action, including the no-op.
+
+For Active to All at 5,000 tasks, every frame sample in both views exceeded 83.4 ms. Median / p95 in milliseconds:
+
+| View | Update | Transfer | Publication | Persistence | Event | Layout | Frame |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DOM | 0.010 / 0.015 | 0.155 / 0.315 | 17.452 / 21.150 | 1.018 / 1.655 | 18.840 / 22.465 | 61.327 / 63.345 | 99.998 / 116.660 |
+| React | 0.010 / 0.020 | 0.137 / 0.310 | 0.038 / 0.065 | 1.198 / 1.355 | 25.748 / 33.125 | 60.475 / 73.185 | 116.660 / 116.665 |

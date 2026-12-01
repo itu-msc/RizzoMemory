@@ -48,7 +48,9 @@ function expectRemaining(page, count) {
 
 async function expectVisibleTasks(page, titles) {
   await expect(rows(page)).toHaveCount(titles.length);
-  for (const title of titles) await expect(checkbox(page, title)).toBeVisible();
+  for (const [index, title] of titles.entries()) {
+    await expect(checkbox(rows(page).nth(index), title)).toBeVisible();
+  }
 }
 
 async function expectFilter(page, selected) {
@@ -87,7 +89,7 @@ for (const [renderer, path] of [["DOM", "/todo.html"], ["React", "/todo.html?ren
       await addTask(page, ` ${original} `);
       await expect(newTask(page)).toBeFocused();
       await addTask(page, second);
-      await expectVisibleTasks(page, [original, second]);
+      await expectVisibleTasks(page, [second, original]);
       await expect(row(page, original).locator(".todo-task span")).toHaveCSS("text-decoration-line", "none");
       await expect(empty).toBeHidden();
       await expectRemaining(page, 2);
@@ -99,7 +101,7 @@ for (const [renderer, path] of [["DOM", "/todo.html"], ["React", "/todo.html?ren
       await editor.fill(updated);
       await editor.press("Enter");
       await expect(editor).toHaveCount(0);
-      await expectVisibleTasks(page, [updated, second]);
+      await expectVisibleTasks(page, [second, updated]);
 
       await button(row(page, updated), "Edit").click();
       await editor.fill("Discard with Escape");
@@ -131,7 +133,7 @@ for (const [renderer, path] of [["DOM", "/todo.html"], ["React", "/todo.html?ren
 
       await selectFilter(page, "Completed");
       await expectFilter(page, "Completed");
-      await expectVisibleTasks(page, [updated, second]);
+      await expectVisibleTasks(page, [second, updated]);
       await expect(checkbox(page, second)).toBeChecked();
       await checkbox(page, updated).click();
       await expectVisibleTasks(page, [second]);
@@ -177,24 +179,24 @@ for (const [renderer, path] of [["DOM", "/todo.html"], ["React", "/todo.html?ren
       await expectRemaining(page, 1);
 
       await selectFilter(page, "All");
-      await expectVisibleTasks(page, [active, completed]);
+      await expectVisibleTasks(page, [completed, active]);
       await expect(checkbox(page, active)).not.toBeChecked();
       await expect(row(page, active)).toHaveAttribute("data-todo-row", "1");
       await expect(row(page, completed)).toHaveAttribute("data-todo-row", "2");
       await addTask(page, added);
-      await expectVisibleTasks(page, [added, active, completed]);
+      await expectVisibleTasks(page, [added, completed, active]);
       await expect(row(page, added)).toHaveAttribute("data-todo-row", "4");
       await expectRemaining(page, 2);
     });
 
-    test("keeps unaffected rows and the focused editor across a sibling toggle", async ({ page }) => {
+    test("keeps the editor focused across pointer updates until its row is filtered out", async ({ page }) => {
       await addTask(page, "Editing task");
       await addTask(page, "Toggle task");
       await addTask(page, "Idle task");
 
       const editingRow = row(page, "Editing task");
       const idleRow = row(page, "Idle task");
-      const toggle = checkbox(page, "Toggle task");
+      const toggleRow = row(page, "Toggle task");
       await button(editingRow, "Edit").click();
       const editor = editingRow.getByRole("textbox", { name: "Edit task title", exact: true });
       await editor.fill("abc draft");
@@ -203,18 +205,91 @@ for (const [renderer, path] of [["DOM", "/todo.html"], ["React", "/todo.html?ren
       const nodes = [editingRow, idleRow, editor];
       const originals = await Promise.all(nodes.map((node) => node.evaluateHandle((element) => element)));
 
-      // Isolate the render update from pointer focus behavior.
-      await toggle.evaluate((element) => element.click());
-      await expect(toggle).toBeChecked();
+      await toggleRow.getByText("Toggle task", { exact: true }).click();
+      await expect(checkbox(toggleRow, "Toggle task")).toBeChecked();
       await expectRemaining(page, 2);
+      await expect(editor).toBeFocused();
+      await page.keyboard.insertText("X");
+      await expect(editor).toHaveValue("aXbc draft");
+
+      await selectFilter(page, "Active");
+      await expectVisibleTasks(page, ["Idle task", "Editing task"]);
       for (const [index, node] of nodes.entries()) {
         expect(await node.evaluate((element, original) => element === original, originals[index])).toBe(true);
       }
       await expect(editor).toBeFocused();
-      await expect(editor).toHaveValue("abc draft");
-      await page.keyboard.insertText("X");
-      await expect(editor).toHaveValue("aXbc draft");
-      await expect(checkbox(page, "Editing task")).toBeVisible();
+      await page.keyboard.insertText("Y");
+      await expect(editor).toHaveValue("aXYbc draft");
+
+      await selectFilter(page, "Completed");
+      await expect(editor).toHaveCount(0);
+      await expectVisibleTasks(page, ["Toggle task"]);
+      await expect(button(page, "Completed")).toBeFocused();
+    });
+
+    test("keeps a distant desktop row accessible and usable after scrolling", async ({ page }) => {
+      await page.setViewportSize({ width: 1000, height: 600 });
+      const title = "This long task title wraps across several lines on desktop. ".repeat(4).trim();
+      const taskCount = 90;
+      const savedRows = Array.from({ length: taskCount }, (_, index) => {
+        const id = taskCount - index;
+        return { id, title: id === 1 ? title : `Sample task ${id}`, completed: false };
+      });
+      await page.evaluate(({ key, save }) => localStorage.setItem(key, JSON.stringify(save)), {
+        key: storageKey,
+        save: { version: 1, nextId: taskCount + 1, filter: 0, rows: savedRows },
+      });
+      await page.reload();
+
+      const rowSelector = '[data-todo-row="1"]';
+      const distantRow = page.locator(rowSelector);
+      await expect(rows(page)).toHaveCount(taskCount);
+      await expect(distantRow).not.toBeInViewport();
+
+      const cdp = await page.context().newCDPSession(page);
+      const { root } = await cdp.send("DOM.getDocument");
+      const { nodeId } = await cdp.send("DOM.querySelector", {
+        nodeId: root.nodeId,
+        selector: `${rowSelector} input[type="checkbox"]`,
+      });
+      const { node: { backendNodeId } } = await cdp.send("DOM.describeNode", { nodeId });
+      const { nodes: [axNode] } = await cdp.send("Accessibility.getPartialAXTree", {
+        backendNodeId,
+        fetchRelatives: false,
+      });
+      expect(axNode).toMatchObject({
+        backendDOMNodeId: backendNodeId,
+        ignored: false,
+        role: { value: "checkbox" },
+        name: { value: title },
+      });
+      await cdp.detach();
+
+      const precedingControl = button(row(page, "Sample task 2"), "Delete");
+      await precedingControl.focus();
+      await expect(precedingControl).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(checkbox(distantRow, title)).toBeFocused();
+      await expect(checkbox(distantRow, title)).toBeInViewport();
+
+      await button(distantRow, "Edit").click();
+      const editor = distantRow.getByRole("textbox", { name: "Edit task title", exact: true });
+      await expect(editor).toBeFocused();
+      await expect(editor).toHaveValue(title);
+      await editor.fill("Draft after scrolling");
+      await editor.blur();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(distantRow).not.toBeInViewport();
+      await distantRow.scrollIntoViewIfNeeded();
+      await expect(editor).toBeInViewport();
+      await expect(editor).toHaveValue("Draft after scrolling");
+
+      const titleLines = await distantRow.locator(".todo-task span").evaluate((element) => {
+        const range = element.ownerDocument.createRange();
+        range.selectNodeContents(element);
+        return range.getClientRects().length;
+      });
+      expect(titleLines).toBeGreaterThan(1);
     });
 
     test("releases hidden row subscriptions and disposes the model on pagehide", async ({ page }) => {
@@ -228,9 +303,9 @@ for (const [renderer, path] of [["DOM", "/todo.html"], ["React", "/todo.html?ren
       expect(liveSignals).toBeGreaterThan(0);
 
       const visibleByFilter = [
-        ["Active", ["First task", "Third task"]],
+        ["Active", ["Third task", "First task"]],
         ["Completed", ["Second task"]],
-        ["All", ["First task", "Second task", "Third task"]],
+        ["All", ["Third task", "Second task", "First task"]],
       ];
       for (let cycle = 0; cycle < 3; cycle++) {
         for (const [name, visible] of visibleByFilter) {

@@ -141,7 +141,6 @@
   accent-color: var(--todo-accent);
 }
 
-.todo-row[data-completed="true"] .todo-task span,
 .todo-task input:checked + span {
   color: var(--todo-muted);
   text-decoration: line-through;
