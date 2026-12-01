@@ -499,6 +499,32 @@ int32_t *sheet_clock_delta_stats_data(void)
 }
 #endif
 
+#if defined(SHEET_INSTRUMENT) && defined(SHEET_READY_BLOCK_STATS)
+int32_t *sheet_ready_block_stats_data(void)
+{
+    // Field order matches readyBlockStats in the Node benchmark.
+    static int32_t data[17];
+    data[0] = pack_counter(rz_heap_stats.relabel_visits);
+    data[1] = pack_counter(rz_heap_stats.epoch_reset_visits);
+    data[2] = pack_counter(rz_heap_stats.index_clear_visits);
+    data[3] = pack_counter(rz_heap_stats.queue_moves);
+    data[4] = pack_counter(rz_heap_stats.wait_rehashes);
+    data[5] = pack_counter(rz_heap_stats.wait_rehash_slots);
+    data[6] = pack_counter(rz_heap_stats.wait_rehash_edges);
+    data[7] = pack_counter(rz_heap_stats.block_visits);
+    data[8] = pack_counter(rz_heap_stats.order_steps);
+    data[9] = pack_counter(rz_heap_stats.tree_steps);
+    data[10] = pack_counter(rz_heap_stats.block_splits);
+    data[11] = pack_counter(rz_heap_stats.block_merges);
+    data[12] = pack_counter(rz_heap_stats.block_redistributions);
+    data[13] = pack_counter(rz_heap_stats.block_moves);
+    data[14] = pack_counter(rz_heap_stats.block_activations);
+    data[15] = pack_counter(rz_heap_stats.block_count);
+    data[16] = pack_counter(rz_heap_stats.block_peak_bytes);
+    return data;
+}
+#endif
+
 // Live nodes and attachments are current counts. The remaining fields accumulate
 // since start. Scan visits and actual formula calls are available in the counted build.
 int32_t *sheet_stats_data(void)

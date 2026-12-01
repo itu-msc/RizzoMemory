@@ -372,7 +372,8 @@ static void test_dense(void)
     }
     putchar('\n');
 #ifdef RZ_HEAP_STATS
-    check("cursor insertion relabeled the index", rz_heap_stats.relabels > before_relabels, RZ_HEAP_SCHEDULER != 0);
+    check("cursor insertion relabeled the index", rz_heap_stats.relabels > before_relabels,
+          RZ_HEAP_SCHEDULER >= 1 && RZ_HEAP_SCHEDULER <= 3);
     check("adaptive fallback during fan-out", rz_heap_stats.fallbacks - before_fallbacks, RZ_HEAP_SCHEDULER == 2);
     before_fallbacks = rz_heap_stats.fallbacks;
 #endif

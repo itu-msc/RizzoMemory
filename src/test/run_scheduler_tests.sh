@@ -7,7 +7,7 @@ usage() {
 }
 
 flags=(-g -O2)
-modes=(0 1 2 3)
+modes=(0 1 2 3 4)
 seeds=()
 steps=20000
 if [[ $# != 0 ]]; then
