@@ -16,5 +16,5 @@ fi
 "${EMCC:-emcc}" -O2 --no-entry \
     -I src/runtime -I "$build_dir" web/host.c \
     -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web -sWASM_BIGINT=1 \
-    -sEXPORTED_FUNCTIONS=_web_start,_web_step,_web_total,_web_doubled,_web_heap_size,_web_dispose \
+    -sEXPORTED_FUNCTIONS=_web_start,_web_step,_web_total,_web_doubled,_web_list_step,_web_list_size,_web_list_key,_web_heap_size,_web_dispose \
     -o "$generated_dir/rizzo.mjs"

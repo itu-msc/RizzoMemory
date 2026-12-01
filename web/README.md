@@ -1,6 +1,8 @@
 # Rizzo in the browser
 
-This experiment runs one Rizzo signal graph in WebAssembly and displays its output in a React component and a direct DOM view. Both views use the same input buttons and snapshot. The Rizzo program accumulates button deltas with `scan`, doubles the total with `map`, and uses `map2` to join the two branches into one output signal.
+This experiment runs Rizzo in WebAssembly and displays the same snapshot in a React view and a direct DOM view. The Rizzo counter accumulates button deltas with `scan`, doubles the total with `map`, and uses `map2` to join the two branches into one output signal.
+
+A second Rizzo signal uses `scan` to own a keyed list. It starts with keys `1, 2, 3`. Insert prepends a fresh key, reverse changes the order, and remove drops the first key. Both views use the same ordered keys.
 
 ## Run locally
 
@@ -13,7 +15,9 @@ npm --prefix web ci
 npm --prefix web run dev
 ```
 
-Open the loopback URL printed by Vite. Try **Add 1 then 2**, unmount either view, and send another input. Remount the view to read the latest snapshot. **Dispose model** removes both views and releases the Rizzo graph. **Start model** creates a fresh graph.
+Open the loopback URL printed by Vite. Try **Add 1 then 2**, unmount either view, and send another input. Remount the view to read the latest snapshot. **Dispose model** removes both views and releases both Rizzo signals. **Start model** resets the counter and list.
+
+Type into a list row, then try **Insert item**, **Reverse list**, and **Remove first item**. The text belongs to the input for that key. **Insert, remove, then reverse** dispatches three list edits as one publication. From a fresh model, Rizzo assigns key `4`, removes it, and publishes `3, 2, 1`. The next insert gets key `5`.
 
 Open `/?renderer=dom` to run the direct DOM view without downloading React.
 
@@ -27,24 +31,45 @@ npm test
 
 Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an existing compatible Chromium binary. Run `npm run preview` in `web/` to serve the built bundle locally.
 
+## Browser lane commands
+
+Run these commands from the repository root to use the cached dependencies, read-only opam switch, Emscripten, and Chromium in the local browser lane.
+
+```sh
+lane=/tmp/rizzo-web.hFZAnf
+npm --prefix web ci --offline --cache "$lane/npm-cache" --no-audit --no-fund
+export PATH="$lane:$PATH"
+export OPAMROOT="$lane/opam-root" OPAMSWITCH=web OPAMSAFE=1
+export EM_CONFIG="$lane/emsdk-4.0.10/.emscripten"
+export EMCC="$lane/emsdk-4.0.10/upstream/emscripten/emcc" EM_FROZEN_CACHE=1
+export PLAYWRIGHT_CHROMIUM_EXECUTABLE="$lane/playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell"
+npm --prefix web test
+```
+
 ## Verification
 
-The Chromium tests check that the server delivers a valid Wasm module. One `Add 1` followed by `Add 1 then 2` gives each view the pairs `(1, 2)` and `(4, 8)`, with one publication per interaction. The tests observe each view's DOM, verify the current snapshot on remount, and check that disposal leaves zero subscribers and zero live signals. A separate test checks that the direct view works without requesting React. The Node smoke test runs the same Wasm ABI through 20,480 signed updates across ten model lifetimes and checks the live signal count on each tick and disposal. [Browser tests](tests/counter.spec.js), [Wasm smoke test](tests/wasm-smoke.mjs)
+The production preview passed 11 Chromium tests from the browser lane. The five existing tests cover the Wasm response, counter batching, the DOM-only route, remounting, and disposal. [Counter tests](tests/counter.spec.js)
+
+The six keyed-list tests cover `/` and `/?renderer=dom`. Both renderers keep the same row and input nodes and preserve typed text and focus when the focused row moves. Deleting the focused row clears focus. The focus tests invoke the page buttons without moving pointer focus to the controls. Both views render the final batch order after one store publication. Mutation records show that transient key `4` never reaches either DOM. Unmounting detaches the list and drops its subscription. Remounting reads the current list, and model disposal returns both subscriber and live signal counts to zero. [Keyed-list tests](tests/keyed-list.spec.js)
+
+The Node smoke test passed 20,480 signed counter updates and 190 list steps across 10 model lifetimes. It checks ordered keys, key allocation, empty lists, invalid indices, independent channels, and live signal counts. [Wasm smoke test](tests/wasm-smoke.mjs)
 
 ## What runs where
 
-The build calls the repository's `rizzoc` CLI, which emits C and performs its usual native link. Emscripten compiles the emitted C and the existing runtime headers together with the web host. The browser loads `.wasm`, starts the Rizzo graph, and calls `rz_step` through the host with one integer per event. The host samples the output signal after runtime propagation. JavaScript controls input timing and DOM updates. Rizzo computes both numbers. [Web host](host.c)
+The build calls the repository's `rizzoc` CLI, which emits C and performs its usual native link. Emscripten compiles the emitted C and the existing runtime headers together with the web host. The browser loads `.wasm` and starts both Rizzo signals. The counter channel accepts a signed integer delta. The list channel accepts integer edit codes `1` for insert, `2` for reverse, and `3` for remove first. Rizzo owns the list, the next key, and the edit rules. [Rizzo program](model.rizz)
+
+The C host walks the runtime's boxed list. `web_list_size()` returns a 32-bit count. `web_list_key(index)` returns a signed 64-bit key, with zero reserved for an invalid index or inactive model. JavaScript converts the Wasm `BigInt` keys to decimal strings and freezes the array in a cached snapshot shared by both subscribers. JavaScript maps button actions to edit codes, groups inputs into batches, and renders the snapshot. Row labels and uncontrolled input text live in the browser. Unmounting discards that input text. [Web host](host.c), [JavaScript store](src/model.js)
 
 Wasm AddressSanitizer exposed a closure allocation error on wasm32. The function header is 12 bytes and its boxed argument array starts at byte 16. The web host rounds runtime allocation sizes up to cover this padding. A general runtime fix would size closures from the argument array offset. [Closure allocation](../src/runtime/core.h#L317)
 
 | | React bridge | Direct DOM view |
 | --- | --- | --- |
 | Subscription | `useSyncExternalStore` reads a cached immutable snapshot. React subscribes and unsubscribes with the component. | The mount function creates the nodes, reads the same snapshot, and subscribes. Its cleanup unsubscribes and removes the nodes. |
-| Rendering | React schedules and commits the component update. | The store notification updates two existing text nodes synchronously. |
+| Rendering | React schedules the update and reconciles list rows with their Rizzo keys. | The store notification updates the counter and reconciles list rows synchronously with a map from key to node. The renderer restores focus to a retained input if the move drops it. |
 | Ownership | The app owns the Rizzo graph independently of the React root. | The app owns the Rizzo graph independently of the DOM mount. |
 
-The host runs every input in a batch as a separate Rizzo tick, then publishes one snapshot. Both views receive the final pair, and Rizzo processes input events in order. Each renderer commits on its own schedule. React reads the external store synchronously for consistency. An external-store change during a Transition can cause React to retry it as a blocking update. [React `useSyncExternalStore` documentation](https://react.dev/reference/react/useSyncExternalStore)
+JavaScript invokes the host once per input, in order. Each call runs a Rizzo tick. After the last tick, the store reads and publishes one snapshot. Each renderer commits on its own schedule. React reads the external store synchronously for consistency. An external-store change during a Transition can cause React to retry it as a blocking update. [React `useSyncExternalStore` documentation](https://react.dev/reference/react/useSyncExternalStore)
 
-On disposal, the app unmounts both consumers and the C host drops its owned reference to the output signal. The experiment checks the runtime's live signal count. The Wasm module and its runtime initialization are reused for a fresh graph. That count measures linked signals, and WebAssembly linear memory capacity is a separate measurement.
+On disposal, the app unmounts both consumers and the C host drops both owned output signals. The Wasm module and its runtime initialization are reused for fresh signals. The live signal count measures linked signals. Wasm linear memory capacity and retention of other allocation types require separate measurements.
 
-The browser host uses the compiler's current generated C names and box layout. This is a fixed view with one input channel. A general browser target would need a stable host ABI and adapters for browser timers and I/O. For a renderer experiment with changing structure, the next step is a keyed list with insertion, reordering, and removal. Measure whether DOM identity, focus, and subscriptions survive the same edits on both paths.
+The browser host uses the compiler's current generated C names and box layout. Reading the list by index walks it repeatedly, so materializing the snapshot takes quadratic time in the number of rows. Verification covers small lists, fixed edit controls, and Chromium focus behavior.

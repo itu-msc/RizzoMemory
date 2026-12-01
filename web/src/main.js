@@ -7,6 +7,12 @@ import "./style.css";
 const status = document.getElementById("status");
 const addOne = document.getElementById("add-one");
 const addBatch = document.getElementById("add-batch");
+const listActions = [
+  [document.getElementById("insert-item"), [1]],
+  [document.getElementById("reverse-items"), [2]],
+  [document.getElementById("remove-first-item"), [3]],
+  [document.getElementById("batch-list"), [1, 3, 2]],
+];
 const toggleReact = document.getElementById("toggle-react");
 const toggleDom = document.getElementById("toggle-dom");
 const toggleModel = document.getElementById("toggle-model");
@@ -29,6 +35,7 @@ function updateControls() {
   const ready = Boolean(model) && !loading;
   addOne.disabled = !ready;
   addBatch.disabled = !ready;
+  for (const [button] of listActions) button.disabled = !ready;
   toggleReact.disabled = !ready;
   toggleDom.disabled = !ready;
   toggleModel.disabled = loading;
@@ -81,9 +88,9 @@ async function startModel() {
   }
 }
 
-function dispatch(deltas) {
+function updateModel(update) {
   try {
-    model.dispatch(deltas);
+    update(model);
     publications.textContent = String(model.getSnapshot().publications);
     updateLiveSignals();
   } catch (error) {
@@ -92,8 +99,11 @@ function dispatch(deltas) {
   }
 }
 
-addOne.addEventListener("click", () => dispatch([1]));
-addBatch.addEventListener("click", () => dispatch([1, 2]));
+addOne.addEventListener("click", () => updateModel((model) => model.dispatch([1])));
+addBatch.addEventListener("click", () => updateModel((model) => model.dispatch([1, 2])));
+for (const [button, operations] of listActions) {
+  button.addEventListener("click", () => updateModel((model) => model.dispatchList(operations)));
+}
 
 toggleReact.addEventListener("click", () => {
   if (unmountReact) {

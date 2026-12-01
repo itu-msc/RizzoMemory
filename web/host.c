@@ -26,20 +26,27 @@ static void *web_runtime_malloc(size_t size)
 
 static bool runtime_initialized;
 static rz_channel_t input_channel;
-/* This is the host's owned reference to the output signal. */
+static rz_channel_t list_input_channel;
+/* The host owns one reference to each output signal. */
 static rz_signal_t *model;
+static rz_signal_t *list_model;
 
 void web_start(void)
 {
     if (!runtime_initialized) {
         (void)rizz_generated_main();
         input_channel = rz_channel_alloc();
+        list_input_channel = rz_channel_alloc();
         runtime_initialized = true;
     }
 
     if (model == NULL) {
         rz_box_t root = rz_call(rizz_web_model, 1, (rz_box_t[]){rz_make_channel(input_channel)});
         model = (rz_signal_t *)rz_unbox_ptr(root);
+    }
+    if (list_model == NULL) {
+        rz_box_t list_root = rz_call(rizz_web_list_model, 1, (rz_box_t[]){rz_make_channel(list_input_channel)});
+        list_model = (rz_signal_t *)rz_unbox_ptr(list_root);
     }
 }
 
@@ -69,6 +76,39 @@ int64_t web_doubled(void)
     return web_read_field(1);
 }
 
+void web_list_step(int32_t op)
+{
+    if (list_model != NULL) {
+        rz_step(list_input_channel, rz_make_int(op));
+    }
+}
+
+int32_t web_list_size(void)
+{
+    if (list_model == NULL) {
+        return 0;
+    }
+
+    return (int32_t)rz_unbox_int(rz_builtin_list_length(1, &list_model->head));
+}
+
+int64_t web_list_key(int32_t index)
+{
+    if (list_model == NULL || index < 0) {
+        return 0;
+    }
+
+    rz_object_t *node = rz_unbox_ptr(list_model->head);
+    while (rz_object_tag(node) == RZ_TAG_LIST_CONS) {
+        if (index == 0) {
+            return rz_unbox_int(rz_object_get_field(node, 0));
+        }
+        node = rz_unbox_ptr(rz_object_get_field(node, 1));
+        index--;
+    }
+    return 0;
+}
+
 size_t web_heap_size(void)
 {
     return rz_heap_size;
@@ -76,8 +116,8 @@ size_t web_heap_size(void)
 
 void web_dispose(void)
 {
-    if (model != NULL) {
-        rz_refcount_dec((rz_object_t *)model);
-        model = NULL;
-    }
+    rz_refcount_dec((rz_object_t *)model);
+    model = NULL;
+    rz_refcount_dec((rz_object_t *)list_model);
+    list_model = NULL;
 }

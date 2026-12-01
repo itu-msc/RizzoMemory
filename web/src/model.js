@@ -4,9 +4,13 @@ export function createModel(wasm, onSubscriberCountChange) {
   let snapshot;
 
   function readSnapshot(publications) {
+    const listKeys = Array.from({ length: wasm._web_list_size() }, (_, index) =>
+      String(wasm._web_list_key(index)),
+    );
     return Object.freeze({
       total: wasm._web_total(),
       doubled: wasm._web_doubled(),
+      listKeys: Object.freeze(listKeys),
       publications,
     });
   }
@@ -45,6 +49,26 @@ export function createModel(wasm, onSubscriberCountChange) {
     if (batch.length === 0) return;
 
     for (const delta of batch) wasm._web_step(delta);
+    publish();
+  }
+
+  function dispatchList(operations) {
+    requireActiveModel();
+    if (!Array.isArray(operations)) throw new TypeError("List operations must be an array.");
+
+    const batch = Array.from(operations);
+    for (const operation of batch) {
+      if (!Number.isInteger(operation) || operation < 1 || operation > 3) {
+        throw new RangeError("Each list operation must be an integer from 1 to 3.");
+      }
+    }
+    if (batch.length === 0) return;
+
+    for (const operation of batch) wasm._web_list_step(operation);
+    publish();
+  }
+
+  function publish() {
     snapshot = readSnapshot(snapshot.publications + 1);
     for (const notify of subscribers) notify();
   }
@@ -67,5 +91,5 @@ export function createModel(wasm, onSubscriberCountChange) {
     throw error;
   }
 
-  return { getSnapshot, subscribe, dispatch, dispose };
+  return { getSnapshot, subscribe, dispatch, dispatchList, dispose };
 }

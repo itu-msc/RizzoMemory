@@ -2,7 +2,7 @@ import { createElement, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 
 function ReactView({ model }) {
-  const { total, doubled } = useSyncExternalStore(model.subscribe, model.getSnapshot);
+  const { total, doubled, listKeys } = useSyncExternalStore(model.subscribe, model.getSnapshot);
 
   return createElement(
     "section",
@@ -23,6 +23,15 @@ function ReactView({ model }) {
         createElement("dt", null, "Doubled"),
         createElement("dd", { "data-testid": "doubled" }, String(doubled)),
       ),
+    ),
+    createElement(
+      "ul",
+      { className: "keyed-list", "data-testid": "keyed-list" },
+      listKeys.map((key) => createElement(
+        "li",
+        { key, "data-key": key },
+        createElement("label", null, `Item ${key}`, createElement("input", { type: "text" })),
+      )),
     ),
   );
 }
