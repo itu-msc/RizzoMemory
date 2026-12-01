@@ -3,18 +3,23 @@
 /* Included by heap.h after the signal layout and heap state. */
 enum { RZ_DEP_TAIL = 1, RZ_DEP_WATCH = 2 };
 
-struct rz_heap_edge
+typedef struct
 {
-    rz_signal_t *owner;
-    rz_heap_edge_t *next_subscription;
-    rz_heap_edge_t *next_target;
-    rz_heap_edge_t **target_link;
     union
     {
         rz_channel_t channel;
         rz_signal_t *source;
     } key;
     unsigned mask; /* Zero for a channel subscription. */
+} rz_heap_trigger_t;
+
+struct rz_heap_edge
+{
+    rz_signal_t *owner;
+    rz_heap_edge_t *next_subscription;
+    rz_heap_edge_t *next_target;
+    rz_heap_edge_t **target_link;
+    rz_heap_trigger_t trigger;
 };
 
 static rz_heap_edge_t **rz_heap_wait_buckets;
@@ -25,6 +30,44 @@ static bool rz_heap_index_available = true;
 static bool rz_heap_using_candidates;
 #if RZ_HEAP_SCHEDULER == 2
 static size_t rz_heap_pending_limit;
+#elif RZ_HEAP_SCHEDULER == 3
+static rz_signal_t *rz_heap_transitioning;
+#endif
+
+#ifdef RZ_HEAP_STATS
+static void rz_heap_account_index_memory(size_t allocated, size_t released, bool edges)
+{
+    uint64_t *bytes = edges ? &rz_heap_stats.index_live_bytes : &rz_heap_stats.index_reserved_bytes;
+    uint64_t *peak = edges ? &rz_heap_stats.index_peak_live_bytes : &rz_heap_stats.index_peak_reserved_bytes;
+    /* A buffer and its replacement coexist during growth. */
+    *bytes += allocated;
+    rz_heap_stats.index_bytes += allocated;
+    if (*bytes > *peak)
+        *peak = *bytes;
+    if (rz_heap_stats.index_bytes > rz_heap_stats.index_peak_bytes)
+        rz_heap_stats.index_peak_bytes = rz_heap_stats.index_bytes;
+    *bytes -= released;
+    rz_heap_stats.index_bytes -= released;
+}
+#else
+#define rz_heap_account_index_memory(allocated, released, edges) ((void)0)
+#endif
+
+#if RZ_HEAP_SCHEDULER == 3 && defined(RZ_HEAP_STATS)
+static unsigned rz_heap_source_trigger_count(unsigned mask)
+{
+    return ((mask & RZ_DEP_TAIL) != 0) + ((mask & RZ_DEP_WATCH) != 0);
+}
+
+static unsigned rz_heap_edge_trigger_count(unsigned mask)
+{
+    return mask == 0 ? 1 : rz_heap_source_trigger_count(mask);
+}
+
+static uint64_t rz_heap_delta_changes(void)
+{
+    return rz_heap_stats.delta_refresh_trigger_adds + rz_heap_stats.delta_refresh_trigger_removes;
+}
 #endif
 
 #define RZ_HEAP_ORDER_STEP (UINT64_C(1) << 32)
@@ -126,7 +169,7 @@ static bool rz_heap_grow_queue(void)
     if (rz_heap_queue_size != 0)
         memcpy(queue, rz_heap_queue, rz_heap_queue_size * sizeof(*queue));
     rz_free(rz_heap_queue);
-    RZ_HEAP_STAT(index_bytes, +=, (capacity - rz_heap_queue_capacity) * sizeof(*queue));
+    rz_heap_account_index_memory(capacity * sizeof(*queue), rz_heap_queue_capacity * sizeof(*queue), false);
     rz_heap_queue = queue;
     rz_heap_queue_capacity = capacity;
     return true;
@@ -134,6 +177,7 @@ static bool rz_heap_grow_queue(void)
 
 static void rz_heap_enqueue(rz_signal_t *sig)
 {
+    RZ_HEAP_STAT(enqueue_attempts, +=, 1);
     if (sig->queue_pos != 0)
         return;
 #if RZ_HEAP_SCHEDULER == 2
@@ -186,32 +230,22 @@ static bool rz_heap_grow_wait_buckets(void)
         while (edge != NULL)
         {
             rz_heap_edge_t *next = edge->next_target;
-            size_t slot = rz_heap_wait_slot(edge->key.channel, capacity);
+            size_t slot = rz_heap_wait_slot(edge->trigger.key.channel, capacity);
             rz_heap_link_target(edge, &buckets[slot]);
             edge = next;
         }
     }
     rz_free(rz_heap_wait_buckets);
-    RZ_HEAP_STAT(index_bytes, +=, (capacity - rz_heap_wait_capacity) * sizeof(*buckets));
+    rz_heap_account_index_memory(capacity * sizeof(*buckets), rz_heap_wait_capacity * sizeof(*buckets), false);
     rz_heap_wait_buckets = buckets;
     rz_heap_wait_capacity = capacity;
     return true;
 }
 
-static bool rz_heap_subscribe(rz_signal_t *sig, rz_channel_t channel, rz_signal_t *source, unsigned mask)
+static bool rz_heap_subscribe_at(rz_signal_t *sig, rz_heap_edge_t **link, rz_heap_trigger_t trigger, bool refresh)
 {
-    for (rz_heap_edge_t *edge = sig->subscriptions; edge != NULL; edge = edge->next_subscription)
-    {
-        if (mask == 0 && edge->mask == 0 && edge->key.channel == channel)
-            return true;
-        if (mask != 0 && edge->mask != 0 && edge->key.source == source)
-        {
-            edge->mask |= mask;
-            return true;
-        }
-    }
-
-    if (mask == 0 && rz_heap_wait_count >= rz_heap_wait_capacity - rz_heap_wait_capacity / 4
+    (void)refresh;
+    if (trigger.mask == 0 && rz_heap_wait_count >= rz_heap_wait_capacity - rz_heap_wait_capacity / 4
         && !rz_heap_grow_wait_buckets())
         return false;
 
@@ -220,25 +254,44 @@ static bool rz_heap_subscribe(rz_signal_t *sig, rz_channel_t channel, rz_signal_
         return false;
 
     edge->owner = sig;
-    edge->next_subscription = sig->subscriptions;
-    edge->mask = mask;
-    sig->subscriptions = edge;
-    if (mask == 0)
+    edge->next_subscription = *link;
+    edge->trigger = trigger;
+    *link = edge;
+    if (trigger.mask == 0)
     {
-        edge->key.channel = channel;
-        size_t slot = rz_heap_wait_slot(channel, rz_heap_wait_capacity);
+        size_t slot = rz_heap_wait_slot(trigger.key.channel, rz_heap_wait_capacity);
         rz_heap_link_target(edge, &rz_heap_wait_buckets[slot]);
         rz_heap_wait_count++;
     }
     else
     {
-        edge->key.source = source;
-        rz_heap_link_target(edge, &source->dependents);
+        rz_heap_link_target(edge, &trigger.key.source->dependents);
     }
     RZ_HEAP_STAT(edge_links, +=, 1);
     RZ_HEAP_STAT(live_edges, +=, 1);
-    RZ_HEAP_STAT(index_bytes, +=, sizeof(*edge));
+    rz_heap_account_index_memory(sizeof(*edge), 0, true);
+#if RZ_HEAP_SCHEDULER == 3
+    RZ_HEAP_STAT(delta_trigger_adds, +=, rz_heap_edge_trigger_count(trigger.mask));
+    RZ_HEAP_STAT(delta_refresh_trigger_adds, +=, refresh ? rz_heap_edge_trigger_count(trigger.mask) : 0);
+    RZ_HEAP_STAT(delta_refresh_edge_links, +=, refresh);
+#endif
     return true;
+}
+
+#if RZ_HEAP_SCHEDULER != 3
+static bool rz_heap_subscribe(rz_signal_t *sig, rz_heap_trigger_t trigger)
+{
+    for (rz_heap_edge_t *edge = sig->subscriptions; edge != NULL; edge = edge->next_subscription)
+    {
+        if (trigger.mask == 0 && edge->trigger.mask == 0 && edge->trigger.key.channel == trigger.key.channel)
+            return true;
+        if (trigger.mask != 0 && edge->trigger.mask != 0 && edge->trigger.key.source == trigger.key.source)
+        {
+            edge->trigger.mask |= trigger.mask;
+            return true;
+        }
+    }
+    return rz_heap_subscribe_at(sig, &sig->subscriptions, trigger, false);
 }
 
 static bool rz_heap_index_later(rz_signal_t *sig, rz_object_t *later)
@@ -251,13 +304,13 @@ static bool rz_heap_index_later(rz_signal_t *sig, rz_object_t *later)
         return rz_heap_index_later(sig, rz_unbox_ptr(rz_object_get_field(later, 0)))
                && rz_heap_index_later(sig, rz_unbox_ptr(rz_object_get_field(later, 1)));
     case RZ_TAG_LATER_WAIT:
-        return rz_heap_subscribe(sig, rz_unbox_int(rz_object_get_field(later, 0)), NULL, 0);
+        return rz_heap_subscribe(sig, (rz_heap_trigger_t){.key.channel = rz_unbox_int(rz_object_get_field(later, 0))});
     case RZ_TAG_LATER_TAIL:
     case RZ_TAG_LATER_WATCH:
     {
         rz_signal_t *source = (rz_signal_t *)rz_unbox_ptr(rz_object_get_field(later, 0));
         unsigned mask = rz_object_tag(later) == RZ_TAG_LATER_TAIL ? RZ_DEP_TAIL : RZ_DEP_WATCH;
-        return rz_heap_subscribe(sig, 0, source, mask);
+        return rz_heap_subscribe(sig, (rz_heap_trigger_t){.key.source = source, .mask = mask});
     }
     case RZ_TAG_LATER_NEVER:
         return true;
@@ -265,44 +318,247 @@ static bool rz_heap_index_later(rz_signal_t *sig, rz_object_t *later)
         return false;
     }
 }
+#endif
+
+static void rz_heap_unsubscribe(rz_heap_edge_t **link, bool refresh)
+{
+    (void)refresh;
+    rz_heap_edge_t *edge = *link;
+    *link = edge->next_subscription;
+    *edge->target_link = edge->next_target;
+    if (edge->next_target != NULL)
+        edge->next_target->target_link = edge->target_link;
+    if (edge->trigger.mask == 0)
+        rz_heap_wait_count--;
+#if RZ_HEAP_SCHEDULER == 3
+    RZ_HEAP_STAT(delta_trigger_removes, +=, rz_heap_edge_trigger_count(edge->trigger.mask));
+    RZ_HEAP_STAT(delta_refresh_trigger_removes, +=, refresh ? rz_heap_edge_trigger_count(edge->trigger.mask) : 0);
+    RZ_HEAP_STAT(delta_refresh_edge_unlinks, +=, refresh);
+#endif
+    rz_free(edge);
+    RZ_HEAP_STAT(edge_unlinks, +=, 1);
+    RZ_HEAP_STAT(live_edges, -=, 1);
+    rz_heap_account_index_memory(0, sizeof(*edge), true);
+}
 
 static void rz_heap_detach(rz_signal_t *sig)
 {
     while (sig->subscriptions != NULL)
+        rz_heap_unsubscribe(&sig->subscriptions, false);
+}
+
+#if RZ_HEAP_SCHEDULER == 3
+static void rz_heap_retire_source(rz_signal_t *source)
+{
+    /* A consumed Later may release its source while its owner's old edge is still installed. */
+    rz_heap_edge_t *edge = source->dependents;
+    if (edge == NULL || edge->owner != rz_heap_transitioning)
+        return;
+
+    rz_heap_edge_t **link = &edge->owner->subscriptions;
+    while (*link != edge)
+        link = &(*link)->next_subscription;
+    rz_heap_unsubscribe(link, true);
+}
+
+typedef struct
+{
+    rz_heap_trigger_t *triggers;
+    size_t count, capacity;
+    rz_heap_trigger_t inline_triggers[8];
+} rz_heap_clock_t;
+
+static inline int rz_heap_compare_triggers(rz_heap_trigger_t a, rz_heap_trigger_t b)
+{
+    if (a.mask == 0 && b.mask == 0)
+        return (a.key.channel > b.key.channel) - (a.key.channel < b.key.channel);
+    if (a.mask == 0 || b.mask == 0)
+        return a.mask == 0 ? -1 : 1;
+
+    uintptr_t source_a = (uintptr_t)a.key.source;
+    uintptr_t source_b = (uintptr_t)b.key.source;
+    return (source_a > source_b) - (source_a < source_b);
+}
+
+static int rz_heap_compare_trigger_slots(const void *a, const void *b)
+{
+    return rz_heap_compare_triggers(*(const rz_heap_trigger_t *)a, *(const rz_heap_trigger_t *)b);
+}
+
+static bool rz_heap_grow_clock(rz_heap_clock_t *clock)
+{
+    size_t capacity = clock->capacity * 2;
+    if (capacity <= clock->capacity || capacity > SIZE_MAX / sizeof(*clock->triggers))
+        return false;
+
+    rz_heap_trigger_t *triggers = rz_malloc(capacity * sizeof(*triggers));
+    if (triggers == NULL)
+        return false;
+    RZ_HEAP_STAT(delta_scratch_bytes, +=, capacity * sizeof(*triggers));
+#ifdef RZ_HEAP_STATS
+    if (rz_heap_stats.delta_scratch_bytes > rz_heap_stats.delta_scratch_peak_bytes)
+        rz_heap_stats.delta_scratch_peak_bytes = rz_heap_stats.delta_scratch_bytes;
+#endif
+    memcpy(triggers, clock->triggers, clock->count * sizeof(*triggers));
+    if (clock->triggers == clock->inline_triggers)
+        RZ_HEAP_STAT(delta_spills, +=, 1);
+    else
     {
-        rz_heap_edge_t *edge = sig->subscriptions;
-        sig->subscriptions = edge->next_subscription;
-        *edge->target_link = edge->next_target;
-        if (edge->next_target != NULL)
-            edge->next_target->target_link = edge->target_link;
-        if (edge->mask == 0)
-            rz_heap_wait_count--;
-        rz_free(edge);
-        RZ_HEAP_STAT(edge_unlinks, +=, 1);
-        RZ_HEAP_STAT(live_edges, -=, 1);
-        RZ_HEAP_STAT(index_bytes, -=, sizeof(*edge));
+        rz_free(clock->triggers);
+        RZ_HEAP_STAT(delta_scratch_bytes, -=, clock->capacity * sizeof(*triggers));
+    }
+    clock->triggers = triggers;
+    clock->capacity = capacity;
+    return true;
+}
+
+static inline bool rz_heap_append_trigger(rz_heap_clock_t *clock, rz_heap_trigger_t trigger)
+{
+    if (clock->count == clock->capacity && !rz_heap_grow_clock(clock))
+        return false;
+    clock->triggers[clock->count++] = trigger;
+    return true;
+}
+
+static bool rz_heap_collect_clock(rz_heap_clock_t *clock, rz_object_t *later)
+{
+    for (;;)
+    {
+        RZ_HEAP_STAT(delta_nodes, +=, 1);
+        switch (rz_object_tag(later))
+        {
+        case RZ_TAG_LATER_APP:
+            later = rz_unbox_ptr(rz_object_get_field(later, 1));
+            break;
+        case RZ_TAG_LATER_SYNC:
+            if (!rz_heap_collect_clock(clock, rz_unbox_ptr(rz_object_get_field(later, 0))))
+                return false;
+            later = rz_unbox_ptr(rz_object_get_field(later, 1));
+            break;
+        case RZ_TAG_LATER_WAIT:
+            return rz_heap_append_trigger(clock,
+                (rz_heap_trigger_t){.key.channel = rz_unbox_int(rz_object_get_field(later, 0))});
+        case RZ_TAG_LATER_TAIL:
+        case RZ_TAG_LATER_WATCH:
+        {
+            rz_signal_t *source = (rz_signal_t *)rz_unbox_ptr(rz_object_get_field(later, 0));
+            unsigned mask = rz_object_tag(later) == RZ_TAG_LATER_TAIL ? RZ_DEP_TAIL : RZ_DEP_WATCH;
+            return rz_heap_append_trigger(clock, (rz_heap_trigger_t){.key.source = source, .mask = mask});
+        }
+        case RZ_TAG_LATER_NEVER:
+            return true;
+        default:
+            return false;
+        }
     }
 }
+
+static void rz_heap_normalize_clock(rz_heap_clock_t *clock)
+{
+    if (clock->count < 2)
+        return;
+
+    rz_heap_trigger_t *triggers = clock->triggers;
+    if (triggers == clock->inline_triggers)
+    {
+        for (size_t i = 1; i < clock->count; i++)
+        {
+            rz_heap_trigger_t trigger = triggers[i];
+            size_t j = i;
+            while (j > 0 && rz_heap_compare_triggers(trigger, triggers[j - 1]) < 0)
+            {
+                triggers[j] = triggers[j - 1];
+                j--;
+            }
+            triggers[j] = trigger;
+        }
+    }
+    else
+        qsort(triggers, clock->count, sizeof(*triggers), rz_heap_compare_trigger_slots);
+
+    size_t unique = 1;
+    for (size_t i = 1; i < clock->count; i++)
+    {
+        if (rz_heap_compare_triggers(triggers[unique - 1], triggers[i]) == 0)
+            triggers[unique - 1].mask |= triggers[i].mask;
+        else
+            triggers[unique++] = triggers[i];
+    }
+    clock->count = unique;
+}
+
+static void rz_heap_update_trigger_mask(rz_heap_edge_t *edge, unsigned mask)
+{
+    if (edge->trigger.mask == mask)
+        return;
+
+    /* Matching source keys share the physical edge across tail and watch. */
+#ifdef RZ_HEAP_STATS
+    unsigned adds = rz_heap_source_trigger_count(mask & ~edge->trigger.mask);
+    unsigned removes = rz_heap_source_trigger_count(edge->trigger.mask & ~mask);
+    RZ_HEAP_STAT(delta_mask_updates, +=, 1);
+    RZ_HEAP_STAT(delta_trigger_adds, +=, adds);
+    RZ_HEAP_STAT(delta_trigger_removes, +=, removes);
+    RZ_HEAP_STAT(delta_refresh_trigger_adds, +=, adds);
+    RZ_HEAP_STAT(delta_refresh_trigger_removes, +=, removes);
+#endif
+    edge->trigger.mask = mask;
+}
+
+static bool rz_heap_patch_clock(rz_signal_t *sig, const rz_heap_clock_t *clock, bool refresh)
+{
+    rz_heap_edge_t **link = &sig->subscriptions;
+    size_t i = 0;
+    while (*link != NULL || i < clock->count)
+    {
+        rz_heap_edge_t *edge = *link;
+        int cmp = edge == NULL ? 1 : i == clock->count ? -1
+                                : rz_heap_compare_triggers(edge->trigger, clock->triggers[i]);
+        if (cmp < 0)
+        {
+            rz_heap_unsubscribe(link, refresh);
+            continue;
+        }
+        if (cmp == 0)
+            rz_heap_update_trigger_mask(edge, clock->triggers[i].mask);
+        else if (!rz_heap_subscribe_at(sig, link, clock->triggers[i], refresh))
+            return false;
+
+        link = &(*link)->next_subscription;
+        i++;
+    }
+    return true;
+}
+#endif
 
 static void rz_heap_clear_index(void)
 {
     for (rz_signal_t *sig = rz_heap_head.next; sig != NULL && sig != &rz_heap_tail; sig = sig->next)
         rz_heap_detach(sig);
     rz_free(rz_heap_wait_buckets);
-    RZ_HEAP_STAT(index_bytes, -=, rz_heap_wait_capacity * sizeof(*rz_heap_wait_buckets));
+    rz_heap_account_index_memory(0, rz_heap_wait_capacity * sizeof(*rz_heap_wait_buckets), false);
     rz_heap_wait_buckets = NULL;
     rz_heap_wait_capacity = 0;
+}
+
+static void rz_heap_release_queue(void)
+{
+    rz_free(rz_heap_queue);
+    rz_heap_account_index_memory(0, rz_heap_queue_capacity * sizeof(*rz_heap_queue), false);
+    rz_heap_queue = NULL;
+    rz_heap_queue_capacity = 0;
 }
 
 static void rz_heap_index_init(void)
 {
     rz_heap_queue_clear();
     rz_heap_clear_index();
-    rz_free(rz_heap_queue);
-    rz_heap_queue = NULL;
-    rz_heap_queue_capacity = 0;
+    rz_heap_release_queue();
     rz_heap_using_candidates = false;
     rz_heap_index_available = true;
+#if RZ_HEAP_SCHEDULER == 3
+    rz_heap_transitioning = NULL;
+#endif
 }
 
 static void rz_heap_index_disable(void)
@@ -311,12 +567,47 @@ static void rz_heap_index_disable(void)
         rz_heap_fallback();
     rz_heap_index_available = false;
     rz_heap_clear_index();
+#if RZ_HEAP_SCHEDULER == 3
+    rz_heap_release_queue();
+#endif
 }
+
+#if RZ_HEAP_SCHEDULER == 3
+static void rz_heap_delta_update(rz_signal_t *sig, bool refresh)
+{
+    if (!rz_heap_index_available)
+        return;
+
+    RZ_HEAP_STAT(delta_attempts, +=, 1);
+    RZ_HEAP_STAT(delta_refreshes, +=, refresh);
+    rz_heap_clock_t clock;
+    clock.triggers = clock.inline_triggers;
+    clock.count = 0;
+    clock.capacity = sizeof(clock.inline_triggers) / sizeof(*clock.inline_triggers);
+    bool ok = rz_heap_collect_clock(&clock, rz_unbox_ptr(sig->tail));
+    if (ok)
+    {
+        rz_heap_normalize_clock(&clock);
+        ok = rz_heap_patch_clock(sig, &clock, refresh);
+    }
+    if (clock.triggers != clock.inline_triggers)
+    {
+        rz_free(clock.triggers);
+        RZ_HEAP_STAT(delta_scratch_bytes, -=, clock.capacity * sizeof(*clock.triggers));
+    }
+    if (!ok)
+        rz_heap_index_disable();
+}
+#endif
 
 static void rz_heap_attach(rz_signal_t *sig)
 {
+#if RZ_HEAP_SCHEDULER == 3
+    rz_heap_delta_update(sig, false);
+#else
     if (rz_heap_index_available && !rz_heap_index_later(sig, rz_unbox_ptr(sig->tail)))
         rz_heap_index_disable();
+#endif
 }
 
 static void rz_heap_seed(rz_channel_t channel)
@@ -338,7 +629,8 @@ static void rz_heap_seed(rz_channel_t channel)
     for (rz_heap_edge_t *edge = rz_heap_wait_buckets[slot];
          edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
     {
-        if (edge->key.channel == channel)
+        RZ_HEAP_STAT(wait_edge_visits, +=, 1);
+        if (edge->trigger.key.channel == channel)
             rz_heap_enqueue(edge->owner);
     }
 }
@@ -351,15 +643,16 @@ static void rz_heap_notify(rz_signal_t *source)
     for (rz_heap_edge_t *edge = source->dependents;
          edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
     {
+        RZ_HEAP_STAT(dependent_edge_visits, +=, 1);
         if (edge->owner->order <= source->order)
             continue;
-        if (edge->mask == RZ_DEP_WATCH && !checked_watch)
+        if (edge->trigger.mask == RZ_DEP_WATCH && !checked_watch)
         {
             checked_watch = true;
             if (rz_object_tag(rz_unbox_ptr(source->head)) == RZ_TAG_SOME)
                 mask |= RZ_DEP_WATCH;
         }
-        if ((edge->mask & mask) != 0)
+        if ((edge->trigger.mask & mask) != 0)
             rz_heap_enqueue(edge->owner);
     }
 }
