@@ -3,6 +3,8 @@ export const DETACHED = -2147483648;
 export const SIZES = [128, 1280];
 export const SCENARIOS = ["sparse", "dense", "switch", "churn", "diamond"];
 export const MAX_BATCH = 64;
+export const REPLAY_SEED = 0x9b3472a1;
+export const REPLAY_BATCH_COUNTS = { sparse: 64, dense: 12, switch: 32, churn: 32, diamond: 32 };
 
 const INPUT_MIN = -10000;
 const INPUT_MAX = 10000;

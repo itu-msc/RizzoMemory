@@ -25,6 +25,8 @@ Open `/nested.html` for the nested widget. Each instance has a Rizzo parent that
 
 Open `/todo.html` for the local to-do app, or `/todo.html?renderer=react` for the React view. Enter a task and press Enter to add it. Use its checkbox to complete or reactivate it. Edit opens an input with Enter to save and Escape to cancel. All, Active, and Completed change the visible rows. Reloading restores the tasks and selected filter in the same browser origin.
 
+Open `/spreadsheet.html` for the synthetic workbook. Edit inputs with Enter, choose a row's source, or attach a child formula. Select either engine and replay the same seeded scenarios in the shared grid. [Spreadsheet verification and results](bench/spreadsheet.md)
+
 To build the production bundle and test it in Chromium:
 
 ```sh

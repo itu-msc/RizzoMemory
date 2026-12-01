@@ -42,3 +42,5 @@ compile_rizzo todo
     -sEXPORTED_RUNTIME_METHODS=HEAPU8 \
     -sEXPORTED_FUNCTIONS=_todo_start,_todo_dispose,_todo_live_signals,_todo_input,_todo_step,_todo_summary,_todo_change_data,_todo_snapshot,_todo_snapshot_data \
     -o "$generated_dir/todo.mjs"
+
+bash web/build-spreadsheet.sh

@@ -6,19 +6,19 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { loadNodeWasm } from "../tests/spreadsheet-core.mjs";
 import { createWorkbook } from "../src/spreadsheet/store.js";
-import { createOracle, makeTrace, MAX_BATCH, SCENARIOS, SIZES, WIDTH } from "../src/spreadsheet/workbook.js";
+import {
+  createOracle, makeTrace, MAX_BATCH, REPLAY_BATCH_COUNTS, REPLAY_SEED, SCENARIOS, SIZES, WIDTH,
+} from "../src/spreadsheet/workbook.js";
 
 const self = fileURLToPath(import.meta.url);
 const tests = fileURLToPath(new URL("../tests/spreadsheet-core.mjs", import.meta.url));
 const engines = ["js", "wasm"];
 const phases = ["core", "bridge", "total"];
-const seed = 0x9b3472a1;
 const visibleRows = 12;
 const preconditionReplays = 3;
-const batchesByScenario = { sparse: 64, dense: 12, switch: 32, churn: 32, diamond: 32 };
 
 function buildTrace(rows, scenario) {
-  return makeTrace(rows, scenario, batchesByScenario[scenario], seed);
+  return makeTrace(rows, scenario, REPLAY_BATCH_COUNTS[scenario], REPLAY_SEED);
 }
 
 function resetBatches(rows, trace) {
@@ -220,7 +220,7 @@ async function main() {
   const warmSamples = sampleCount(values["warm-samples"], 21, 21, "--warm-samples");
   const coldSamples = sampleCount(values["cold-samples"], 7, 1, "--cold-samples");
   const startedAt = new Date().toISOString();
-  const verification = runNode(tests, JSON.stringify({ traceSeed: seed, traceBatches: batchesByScenario }));
+  const verification = runNode(tests, JSON.stringify({ traceSeed: REPLAY_SEED, traceBatches: REPLAY_BATCH_COUNTS }));
   console.error(verification);
 
   const createProduction = {};
@@ -261,13 +261,13 @@ async function main() {
     physicalMemoryBytes: totalmem(),
     artifactSha256,
     verification,
-    seed,
+    seed: REPLAY_SEED,
     visibleRows,
     visibleCells: visibleRows * WIDTH,
     warmSamples,
     coldSamples,
     preconditionReplays,
-    batchesByScenario,
+    batchesByScenario: REPLAY_BATCH_COUNTS,
     units: "milliseconds",
     sampler: "Serial paired samples. The first engine alternates across samples and cases.",
     aggregation: "Median averages the middle pair where applicable. p95 uses nearest rank; for seven cold samples it is the maximum.",

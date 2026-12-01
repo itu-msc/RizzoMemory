@@ -7,10 +7,11 @@
     "build": "npm run build:wasm && vite build",
     "dev": "npm run build:wasm && vite --host 127.0.0.1",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "npm run build && node tests/wasm-smoke.mjs && playwright test",
+    "test": "npm run build && node tests/wasm-smoke.mjs && node tests/spreadsheet-core.mjs && playwright test",
     "build:spreadsheet": "bash ./build-spreadsheet.sh",
     "test:spreadsheet-core": "npm run build:spreadsheet && node tests/spreadsheet-core.mjs",
-    "bench:spreadsheet": "node bench/spreadsheet-node.mjs"
+    "bench:spreadsheet": "node bench/spreadsheet-node.mjs",
+    "bench:spreadsheet-browser": "node bench/spreadsheet-browser.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

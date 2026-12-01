@@ -1,5 +1,7 @@
+import { isValidProjection } from "./workbook.js";
+
 export function createWorkbook(engine, rows, { start = 0, count = Math.min(rows, 12) } = {}) {
-  const snapshot = engine.collect(start, count).slice();
+  let snapshot = engine.collect(start, count).slice();
   const subscribers = new Set();
 
   function publish() {
@@ -37,6 +39,16 @@ export function createWorkbook(engine, rows, { start = 0, count = Math.min(rows,
   return {
     apply,
     measure,
+    setWindow(nextStart, nextCount) {
+      if (!isValidProjection(rows, nextStart, nextCount)) {
+        throw new RangeError("Invalid spreadsheet window.");
+      }
+      if (start === nextStart && count === nextCount) return;
+      snapshot = engine.collect(nextStart, nextCount).slice();
+      start = nextStart;
+      count = nextCount;
+      for (const subscriber of subscribers) subscriber(snapshot);
+    },
     // Snapshot storage is reused across batches. Copy it when retaining a history.
     snapshot: () => snapshot,
     subscribe(subscriber) {
