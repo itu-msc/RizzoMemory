@@ -17,6 +17,7 @@ compile_rizzo() {
 
 compile_rizzo model
 compile_rizzo nested
+compile_rizzo todo
 
 # The generated list reverse uses one C stack frame per cons node.
 "${EMCC:-emcc}" -O2 --no-entry \
@@ -33,3 +34,11 @@ compile_rizzo nested
     -sALLOW_MEMORY_GROWTH=1 -sABORTING_MALLOC=0 \
     -sEXPORTED_FUNCTIONS=_nested_start,_nested_dispose,_nested_parent,_nested_toggle_children,_nested_row,_nested_edit,_nested_toggle,_nested_live_signals \
     -o "$generated_dir/nested.mjs"
+
+"${EMCC:-emcc}" -O2 --no-entry \
+    -I src/runtime -I "$build_dir" web/todo-host.c \
+    -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web \
+    -sSTACK_SIZE=1048576 -sALLOW_MEMORY_GROWTH=1 -sABORTING_MALLOC=0 \
+    -sEXPORTED_RUNTIME_METHODS=HEAPU8 \
+    -sEXPORTED_FUNCTIONS=_todo_start,_todo_dispose,_todo_live_signals,_todo_input,_todo_step,_todo_summary,_todo_change_data,_todo_snapshot,_todo_snapshot_data \
+    -o "$generated_dir/todo.mjs"

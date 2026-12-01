@@ -23,6 +23,8 @@ Open `/?renderer=dom` to run the direct DOM view without downloading React.
 
 Open `/nested.html` for the nested widget. Each instance has a Rizzo parent that tracks row visibility and counts, and each mounted row has its own Rizzo signal graph. Edit a number and press Enter, or toggle a row's completion. Hiding the rows releases their subscriptions and graphs. Showing them creates fresh rows with their initial values.
 
+Open `/todo.html` for the local to-do app, or `/todo.html?renderer=react` for the React view. Enter a task and press Enter to add it. Use its checkbox to complete or reactivate it. Edit opens an input with Enter to save and Escape to cancel. All, Active, and Completed change the visible rows. Reloading restores the tasks and selected filter in the same browser origin.
+
 To build the production bundle and test it in Chromium:
 
 ```sh
@@ -57,6 +59,12 @@ The keyed-list tests cover `/` and `/?renderer=dom`. Both renderers keep the sam
 The Node smoke test checks 20,480 signed counter updates and 190 list steps across 10 model lifetimes. It checks ordered keys, key allocation, empty and inactive snapshots, independent channels, and live signal counts. A separate lifecycle grows the snapshot to 1,027 keys, reverses and removes keys, and checks reuse and disposal. [Wasm smoke test](tests/wasm-smoke.mjs)
 
 The serial Chromium benchmark compares the old and new exports at 100, 1,000, and 5,000 rows. It times the Wasm update, snapshot transfer, and renderer commit for each action. [Benchmark commands and results](bench/README.md)
+
+## To-do app ownership
+
+Rizzo owns the task list, UTF-8 titles, completion, monotonic IDs, filter and counts. The C host marshals actions and reads a changed row or an ordered snapshot from Wasm. JavaScript encodes and decodes UTF-8, caches the derived snapshots that feed the two views, and stores versioned JSON in `localStorage`. On reload it restores the saved rows, next ID and filter through Rizzo actions. Unsubmitted input stays in the view.
+
+Each visible row has a keyed subscription. Editing or toggling a row with unchanged filter membership keeps the other row nodes and subscriptions in place. A filter unmounts rows outside its selection and releases their view subscriptions. Rizzo retains the tasks so switching filters can show them again. Disposing the app also releases the Wasm model's root signal.
 
 ## What runs where
 

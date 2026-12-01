@@ -7,6 +7,7 @@ export default defineConfig({
       input: {
         index: fileURLToPath(new URL("./index.html", import.meta.url)),
         nested: fileURLToPath(new URL("./nested.html", import.meta.url)),
+        todo: fileURLToPath(new URL("./todo.html", import.meta.url)),
       },
     },
   },
