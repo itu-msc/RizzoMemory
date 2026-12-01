@@ -57,8 +57,7 @@ and lower_expr (e : typed expr) : parsed expr =
       ECase (lower_expr scrutinee, List.map lower_case_branch branches, parsed_ann ann)
   | EIfe (cond, if_true, if_false, ann) ->
       EIfe (lower_expr cond, lower_expr if_true, lower_expr if_false, parsed_ann ann)
-  | EAnno (e1, typ, ann) ->
-      EAnno (lower_expr e1, typ, parsed_ann ann)
+  | EAnno (e1, _, _) -> lower_expr e1
 
 and lower_case_branch (pattern, body, ann) =
   (lower_pattern pattern, lower_expr body, parsed_ann ann)

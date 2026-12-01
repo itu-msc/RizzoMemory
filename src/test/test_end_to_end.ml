@@ -626,6 +626,47 @@ let test_global_closure_application () =
     | Unix.WSIGNALED signal -> Alcotest.failf "Process was terminated by signal %d" signal
     | Unix.WSTOPPED signal -> Alcotest.failf "Process was stopped by signal %d" signal)
 
+let test_annotated_local_closure_application () =
+  let program =
+    {|
+      fun entry _ =
+        let offset = 4 in
+        let local = fun x -> x + offset in
+        let result = (local : Int -> Int) 3 in
+        let _out = console_out_signal (string_of_int result :: never) in
+        start_event_loop ()
+    |}
+  in
+  let outputs, process_status = run_console_program ~program ~input:"trigger" () in
+  Alcotest.(check bool) "annotated local closure result" true (List.mem "7" outputs);
+  Alcotest.(check int) "process exit code" 0
+    (match process_status with
+    | Unix.WEXITED code -> code
+    | Unix.WSIGNALED signal -> Alcotest.failf "Process was terminated by signal %d" signal
+    | Unix.WSTOPPED signal -> Alcotest.failf "Process was stopped by signal %d" signal)
+
+let test_annotated_global_callable_application () =
+  let program =
+    {|
+      fun double x : Int -> Int = x + x
+      fun make_adder offset = fun x -> add x offset
+      let global = make_adder 5
+      let initialized = (double : Int -> Int) 4
+      fun entry _ =
+        let applied = (global : Int -> Int) initialized in
+        let output = string_of_int initialized + ":" + string_of_int applied in
+        let _out = console_out_signal (output :: never) in
+        start_event_loop ()
+    |}
+  in
+  let outputs, process_status = run_console_program ~program ~input:"trigger" () in
+  Alcotest.(check bool) "annotated global callable results" true (List.mem "8:13" outputs);
+  Alcotest.(check int) "process exit code" 0
+    (match process_status with
+    | Unix.WEXITED code -> code
+    | Unix.WSIGNALED signal -> Alcotest.failf "Process was terminated by signal %d" signal
+    | Unix.WSTOPPED signal -> Alcotest.failf "Process was stopped by signal %d" signal)
+
 let test_reset_preserves_global_tuple () =
   let program =
     {|
@@ -693,6 +734,8 @@ let end_to_end_tests = [
   "Console signal input string is freed", `Quick, test_console_signal_input_string_is_freed;
   "Clock signal outputs ticks", `Quick, test_clock_signal_outputs_ticks;
   "global closure application", `Quick, test_global_closure_application;
+  "annotated local closure application", `Quick, test_annotated_local_closure_application;
+  "annotated global callable application", `Quick, test_annotated_global_callable_application;
   "reset preserves global tuple", `Quick, test_reset_preserves_global_tuple;
   "reset preserves projected tuple", `Quick, test_reset_preserves_projected_tuple;
 ]
