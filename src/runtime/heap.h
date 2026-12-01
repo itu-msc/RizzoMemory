@@ -135,8 +135,15 @@ static inline void rz_remove_signal_node(rz_signal_t *sig)
         return;
 
 #if RZ_HEAP_SCHEDULER != 0
-    rz_heap_queue_remove(sig);
-    rz_heap_detach(sig);
+#if RZ_HEAP_SCHEDULER == 3
+    if (sig->queue_pos == RZ_HEAP_UNINDEXED)
+        sig->queue_pos = 0;
+    else
+#endif
+    {
+        rz_heap_queue_remove(sig);
+        rz_heap_detach(sig);
+    }
 #if RZ_HEAP_SCHEDULER == 3
     rz_heap_retire_source(sig);
 #endif
@@ -167,6 +174,13 @@ static inline void rz_insert_signal_node(rz_signal_t *sig)
     prev->next = sig;
     rz_heap_size++;
 #if RZ_HEAP_SCHEDULER != 0
+#if RZ_HEAP_SCHEDULER == 3
+    if (rz_heap_transitioning != NULL && rz_heap_index_available)
+    {
+        sig->queue_pos = RZ_HEAP_UNINDEXED;
+        return;
+    }
+#endif
     rz_heap_attach(sig);
 #endif
 }
@@ -299,6 +313,9 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
 #endif
 #if RZ_HEAP_SCHEDULER != 0
     rz_heap_notify(sig);
+#endif
+#if RZ_HEAP_SCHEDULER == 3
+    rz_heap_attach_survivors(sig);
 #endif
 }
 

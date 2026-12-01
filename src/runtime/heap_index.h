@@ -32,6 +32,8 @@ static bool rz_heap_using_candidates;
 static size_t rz_heap_pending_limit;
 #elif RZ_HEAP_SCHEDULER == 3
 static rz_signal_t *rz_heap_transitioning;
+/* Geometric queue growth cannot assign this position. */
+#define RZ_HEAP_UNINDEXED UINT32_MAX
 #endif
 
 #ifdef RZ_HEAP_STATS
@@ -609,6 +611,19 @@ static void rz_heap_attach(rz_signal_t *sig)
         rz_heap_index_disable();
 #endif
 }
+
+#if RZ_HEAP_SCHEDULER == 3
+static void rz_heap_attach_survivors(rz_signal_t *current)
+{
+    /* Advance inserts immediately before current. Surviving insertions form
+       a contiguous range in that prefix after the result is released. */
+    for (rz_signal_t *sig = current->prev; sig->queue_pos == RZ_HEAP_UNINDEXED; sig = sig->prev)
+    {
+        sig->queue_pos = 0;
+        rz_heap_attach(sig);
+    }
+}
+#endif
 
 static void rz_heap_seed(rz_channel_t channel)
 {
