@@ -169,3 +169,46 @@ environment. Each of the three reuse policies removes exactly 14
 emitted RC operations in the nine positive functions and retains all RC
 operations in the ten negative functions. All six fixture executables
 compile and exit successfully.
+
+## Counted comparison
+
+[counts.json](counts.json) compares the four Perceus modes under eager
+and drop-guided reuse, scheduler 4, destination disabled. All 160
+case-policy pairs match the independent value oracles. All 40 off
+profiles match the pinned pre-edit baseline, including generated C
+and executed counters. Instrumented runs count the runtime helper's
+actual unique and shared paths separately, not a predicted hit count.
+
+Selected drop-guided results, event phase for reactive cases:
+
+| Workload | Raw pointer RC calls, off | Raw pointer RC calls, drop | Generated immediate RC, off | Generated immediate RC, immediate |
+|---|---:|---:|---:|---:|
+| Unique map strings | 450 | 194 | 0 | 0 |
+| Shared map strings | 386 | 386 | 0 | 0 |
+| Unique map Int | 258 | 130 | 128 | 128 |
+| Unique append | 258 | 2 | 0 | 0 |
+| Unique reverse | 387 | 131 | 0 | 0 |
+| Unique tree | 220 | 32 | 0 | 0 |
+| mk signal | 68,096 | 68,096 | 10,752 | 10,752 |
+| map signal | 146,944 | 146,944 | 25,088 | 21,504 |
+| list-heavy signal | 670,208 | 670,208 | 175,616 | 175,616 |
+| mixed | 256,640 | 248,192 | 27,744 | 26,528 |
+
+The mixed run takes 3,200 unique paths, transfers 3,968 pointer slots
+and eliminates 8,448 raw pointer RC operations (7,936 paired child
+operations and 512 parent decrements replaced by direct frees).
+The shared list-heavy run takes 57,344 shared fallbacks and no unique
+paths. The combined mode reduces the integer map's generated immediate
+calls by 64 through the drop helper, not through static type elimination.
+The static immediate pass removes 3,584 generated no-op calls in
+map-signal and 1,216 in mixed. It cannot make the polymorphic list
+function monomorphic, and the known immediate calls observed in the
+mk and list-heavy cases remain. The dynamic baseline's count of
+immediate calls was an upper bound, not an estimate of what this
+limited type analysis could remove.
+
+Run the counted comparison in an active toolchain:
+
+```bash
+python3 experiments/perceus/bench.py --output /tmp/perceus-counts.json
+```
