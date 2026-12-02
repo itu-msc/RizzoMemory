@@ -1,0 +1,196 @@
+{
+  "git_head": "2d910dde329f9dd823513ee89e4de9ba0b2f3c19",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-O1",
+    "-g",
+    "-std=c11",
+    "-fno-omit-frame-pointer",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-fno-pie",
+    "-no-pie"
+  ],
+  "runtime_sha256": {
+    "allocation.h": "e2019201ac43334f46ab627d004963feed9b8b2cb8ff7f6177a0c6ddd20f04e5",
+    "builtins.h": "27c198d6d6ce384d54df25780f761811630e6067150782b6b941900a88010163",
+    "channel.h": "274bf9927dcdf2ed8d177f6440160eb88f98112f14e202f8b9d36f96085cbd5e",
+    "core.h": "1af473f23869384aff8b9889ff0d9d851b00dd15a766eae7e2559e2b0ed4984a",
+    "heap.h": "d769fd1382eb43a1e0bac6f6349be1c388f082a274a14d51119cef30b2496f4e",
+    "heap_blocks.h": "4e089e091dbe82e9bd1f0792ab85fdca5fd5d0b245428f11d7c9a09beb7bead0",
+    "heap_index.h": "6d8b61aa21810247a9b37085e5c240204022729e4ae6b68a383918175ec1b5ce",
+    "later.h": "c8baba4a9e734b541633b45aefdf74853b0ffe3df0fb43978aba89e4141d60e7",
+    "os.h": "00895b3fd4e1e7516f22575d4aae6af3150b49ef37cd5b0dfddc064964447c02",
+    "print.h": "45d62925bc79139d7f26062181d95543be3f0265f2b1af0da0c3a269eca9458a",
+    "rizzo.h": "ce3401c6c3099b2fc99045d3745e1d31720c07391168dbc0d578cc5cbf7f5656",
+    "tcp.h": "faef5b9f1b42bbc117b590bd9acf9ca73e9d8fd02dba46baa531e7d70be10ddd",
+    "timer.h": "c30b02edba8d2413cd91560f3a436e2afa811eaee45f311acab04d2dcd4b5438"
+  },
+  "profiler_sha256": {
+    "profile.py": "5fd3a0206d983f881e512a8ee6db1607cd9eff2f916a33d684fb0686451edbfd",
+    "profile.h": "a5687777d849bb4fdbed94fbd70a443597f306f3fe13499a455f83c5e1a4f14c",
+    "driver.c": "36e06ed027140f1e7f6118ec10841f9dd133467e3dbba21fa967df8464f3ac96"
+  },
+  "generated_sha256": "d4618b020f0dce30723fe2495fda20db1d991ce6c93f71aae48474c21821f4ec",
+  "combined_source_sha256": "e649cb123143db2f0d739ae6a2ec300c69bceae8d23bb3eece9988bb43a3f84c",
+  "mode_flags": {
+    "0": [
+      "-DRZ_HEAP_SCHEDULER=0"
+    ],
+    "0-dest": [
+      "-DRZ_HEAP_SCHEDULER=0",
+      "-DRZ_HEAP_DESTINATION=1"
+    ],
+    "4": [
+      "-DRZ_HEAP_SCHEDULER=4"
+    ],
+    "4-dest": [
+      "-DRZ_HEAP_SCHEDULER=4",
+      "-DRZ_HEAP_DESTINATION=1"
+    ]
+  },
+  "invocation": [
+    "/usr/bin/python3",
+    "experiments/destination-passing/profile.py",
+    "--sanitize",
+    "--cpu",
+    "4",
+    "--output",
+    "/tmp/rizzo-dp-final-sanitize.json"
+  ],
+  "checks": "ASan/UBSan passed all 24 counted and uncounted workload/mode combinations",
+  "cases": {
+    "mk-sparse": {
+      "0": {
+        "digest": "f83b79a769661d65",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "0-dest": {
+        "digest": "f83b79a769661d65",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4": {
+        "digest": "f83b79a769661d65",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4-dest": {
+        "digest": "f83b79a769661d65",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      }
+    },
+    "mk-dense": {
+      "0": {
+        "digest": "951355124a994d25",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "0-dest": {
+        "digest": "951355124a994d25",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4": {
+        "digest": "951355124a994d25",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4-dest": {
+        "digest": "951355124a994d25",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      }
+    },
+    "map-sparse": {
+      "0": {
+        "digest": "68add4845c7ce125",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "0-dest": {
+        "digest": "68add4845c7ce125",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4": {
+        "digest": "68add4845c7ce125",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4-dest": {
+        "digest": "68add4845c7ce125",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      }
+    },
+    "map-dense": {
+      "0": {
+        "digest": "0bc8eb9637631d25",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "0-dest": {
+        "digest": "0bc8eb9637631d25",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4": {
+        "digest": "0bc8eb9637631d25",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4-dest": {
+        "digest": "0bc8eb9637631d25",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      }
+    },
+    "mixed": {
+      "0": {
+        "digest": "89da31ba175a8275",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "0-dest": {
+        "digest": "89da31ba175a8275",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4": {
+        "digest": "89da31ba175a8275",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4-dest": {
+        "digest": "89da31ba175a8275",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      }
+    },
+    "list-heavy": {
+      "0": {
+        "digest": "70fe8141c78de725",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "0-dest": {
+        "digest": "70fe8141c78de725",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4": {
+        "digest": "70fe8141c78de725",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      },
+      "4-dest": {
+        "digest": "70fe8141c78de725",
+        "event_counters_match_timing_run": true,
+        "survivor_counts_match": true
+      }
+    }
+  }
+}

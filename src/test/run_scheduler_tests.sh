@@ -9,7 +9,9 @@ usage() {
 flags=(-g -O2)
 stats=(-DRZ_HEAP_STATS)
 churn_name=ASan/UBSan
-modes=(0 1 2 3 4 4-heads 3-stable 4-stable 4-defer 4-defer-stable 3-single 4-single 4-defer-single 4-heads-stable 4-heads-defer-single)
+modes=(0 1 2 3 4 4-heads 3-stable 4-stable 4-defer 4-defer-stable 3-single 4-single 4-defer-single 4-heads-stable 4-heads-defer-single
+       0-dest 1-dest 2-dest 3-dest 4-dest 3-single-dest 4-stable-dest 4-single-dest
+       4-defer-dest 4-defer-stable-dest 4-defer-single-dest 4-heads-defer-single-dest)
 seeds=()
 steps=20000
 if [[ $# == 1 && $1 == --production ]]; then
@@ -43,22 +45,38 @@ trap 'rm -rf -- "$tmp"' EXIT
 ln -s -- "$PWD/src" "$tmp/src"
 dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
     src/test/scheduler_model.rizz -o "$tmp/scheduler_model"
-for mode in "${modes[@]}"; do
+mode_defines() {
+    local mode=$1
     defines=(-DRZ_HEAP_SCHEDULER="${mode%%-*}")
-    if [[ $mode == 4-heads* ]]; then
-        defines+=(-DRZ_HEAP_CHANNEL_HEADS=1)
-    fi
-    if [[ $mode == *-stable ]]; then
-        defines+=(-DRZ_HEAP_STABLE_TAIL=1)
-    elif [[ $mode == *-single ]]; then
-        defines+=(-DRZ_HEAP_STABLE_TAIL=2)
-    fi
-    if [[ $mode == *-defer* ]]; then
-        defines+=(-DRZ_HEAP_DEFER_BLOCKS=1)
-    fi
+    if [[ $mode == *-heads* ]]; then defines+=(-DRZ_HEAP_CHANNEL_HEADS=1); fi
+    if [[ $mode == *-stable* ]]; then defines+=(-DRZ_HEAP_STABLE_TAIL=1); fi
+    if [[ $mode == *-single* ]]; then defines+=(-DRZ_HEAP_STABLE_TAIL=2); fi
+    if [[ $mode == *-defer* ]]; then defines+=(-DRZ_HEAP_DEFER_BLOCKS=1); fi
+    if [[ $mode == *-dest ]]; then defines+=(-DRZ_HEAP_DESTINATION=1); fi
+}
+for mode in "${modes[@]}"; do
+    mode_defines "$mode"
     "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" "${stats[@]}" "${defines[@]}" \
         src/test/scheduler_native.c -o "$tmp/test-$mode" -lm
 done
+dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
+    experiments/destination-passing/destination-test.rizz -o "$tmp/destination-test-generated"
+destination_modes=("${modes[@]}")
+# The seeded effectful map writes a cursor position for each invocation.
+printf '\033[2;589008H\033[7;977905H\033[7;316867H\033[8;306759H\033[8;125761H' > "$tmp/expected-effect"
+for mode in "${destination_modes[@]}"; do
+    mode_defines "$mode"
+    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
+        experiments/destination-passing/destination-test.c -o "$tmp/destination-test-$mode" -lm
+    "$tmp/destination-test-$mode" > "$tmp/effect-$mode"
+    if ! cmp -s "$tmp/expected-effect" "$tmp/effect-$mode"; then
+        echo "Effect output diverged in destination mode $mode" >&2
+        cmp "$tmp/expected-effect" "$tmp/effect-$mode" >&2 || true
+        exit 1
+    fi
+done
+echo "Destination passing and effect output checks passed in modes ${destination_modes[*]}."
+
 "${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_CHANNEL_HEADS=1 \
     experiments/channel-heads/channel-head-probe.c -o "$tmp/channel-head-probe" -lm
 "$tmp/channel-head-probe"

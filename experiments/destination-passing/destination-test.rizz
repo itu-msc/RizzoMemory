@@ -1,0 +1,72 @@
+type DestinationFields = DestinationFields (Int, Int, Int, Int, Int)
+
+fun destination_fields x = DestinationFields (x, x + 1, x + 2, x + 3, x + 4)
+
+fun destination_nested_value channel x = (init_signal channel x) :: never
+
+fun destination_nested trigger inner =
+    init_signal inner 0 :: (destination_nested_value inner |> wait trigger)
+
+fun destination_wrap s = s :: never
+
+fun destination_nested_arg trigger inner =
+    init_signal inner 0 :: (destination_wrap |> (init_signal inner |> wait trigger))
+
+fun destination_payload channel fields =
+    match fields with
+    | DestinationFields (a, b, c, d, e) -> (a + b + c + d + e) :: mk_sig_of_channel channel
+
+fun destination_unique trigger output =
+    0 :: (destination_payload output |> (destination_fields |> wait trigger))
+
+fun destination_shared trigger output =
+    0 :: (destination_payload output |> wait trigger)
+
+fun destination_strings x = [string_of_int x, string_of_int (x + 1)]
+
+fun destination_boxed_value x = destination_strings x :: never
+
+fun destination_boxed channel =
+    destination_strings 0 :: (destination_boxed_value |> wait channel)
+
+fun destination_switch trigger old_channel new_channel =
+    let old = init_signal old_channel 1 in
+    let replacement = init_signal new_channel 2 in
+    (replacement, switch old ((fun _ -> replacement) |> wait trigger))
+
+fun destination_countdown n =
+    if n == 0 then 17 :: never else destination_countdown (n - 1)
+
+fun destination_nonterminal n =
+    if n == 0 then 17 :: never
+    else (head (destination_nonterminal (n - 1)) + 1) :: never
+
+fun destination_recursive trigger = 0 :: (destination_countdown |> wait trigger)
+
+fun destination_recursive_nonterminal trigger = 0 :: (destination_nonterminal |> wait trigger)
+
+fun destination_dynamic f n =
+    if n == 0 then 17 :: never
+    else (head (f (n - 1)) + 1) :: never
+
+fun destination_dynamic_callback n = destination_dynamic destination_countdown n
+
+fun destination_recursive_dynamic trigger =
+    0 :: (destination_dynamic destination_dynamic_callback |> wait trigger)
+
+fun destination_finish s = head s :: never
+
+fun destination_retire trigger = 0 :: (destination_finish |> tail (init_signal trigger 0))
+
+fun destination_effect x =
+    let draw = random_int 1000000 + 1 in
+    let _move = move_cursor x draw in
+    draw
+
+fun destination_effect_switch trigger old_channel new_channel =
+    let old = init_signal old_channel 1 in
+    let replacement = map destination_effect (init_signal new_channel 2) in
+    (replacement, switch old ((fun _ -> replacement) |> wait trigger))
+
+@effectful fun retain_destination_test _ = 0
+fun entry _ = retain_destination_test (destination_nested, destination_nested_arg, destination_unique, destination_shared, destination_fields, destination_boxed, destination_boxed_value, destination_switch, destination_recursive, destination_recursive_nonterminal, destination_recursive_dynamic, destination_retire, destination_effect_switch)
