@@ -1,0 +1,9 @@
+Compilation successful! Executable generated at: /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/tmp.Q7mnZdh8A5/eager-off
+Compilation successful! Executable generated at: /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/tmp.Q7mnZdh8A5/eager-immediate
+Compilation successful! Executable generated at: /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/tmp.Q7mnZdh8A5/drop-guided-off
+Compilation successful! Executable generated at: /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/tmp.Q7mnZdh8A5/drop-guided-immediate
+Compilation successful! Executable generated at: /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/tmp.Q7mnZdh8A5/disabled-off
+Compilation successful! Executable generated at: /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/tmp.Q7mnZdh8A5/disabled-immediate
+eager 14 proven RC calls omitted; all negative controls preserved
+drop-guided 14 proven RC calls omitted; all negative controls preserved
+disabled 14 proven RC calls omitted; all negative controls preserved
