@@ -371,6 +371,10 @@ static void print_stats(const char *phase)
     STAT(wait_rehash_heads);
 #endif
 #ifdef RZ_BENCH_STABLE_TAIL_STATS
+#ifdef RZ_BENCH_DESTINATION_STATS
+    STAT(destination_attempts);
+    STAT(destination_hits);
+#endif
     STAT(stable_tail_checks);
     STAT(stable_tail_skips);
     STAT(stable_tail_nodes);

@@ -32,6 +32,8 @@ MODE_NAMES = {
     "4-defer-stable": "deferred block registration and stable tails",
     "4-heads-stable": "channel heads and stable tails",
     "4-heads-defer-single": "channel heads, deferred blocks and singleton refresh",
+    "4-dest": "ready blocks with destination passing",
+    "4-defer-single-dest": "deferred blocks, singleton refresh and destination passing",
 }
 MODE_FLAGS = {
     mode: [f"-DRZ_HEAP_SCHEDULER={mode}"] for mode in DEFAULT_MODES
@@ -46,6 +48,8 @@ MODE_FLAGS = {
     "4-defer-stable": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_DEFER_BLOCKS=1", "-DRZ_HEAP_STABLE_TAIL=1"],
     "4-heads-stable": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_CHANNEL_HEADS=1", "-DRZ_HEAP_STABLE_TAIL=1"],
     "4-heads-defer-single": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_CHANNEL_HEADS=1", "-DRZ_HEAP_DEFER_BLOCKS=1", "-DRZ_HEAP_STABLE_TAIL=2"],
+    "4-dest": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_DESTINATION=1"],
+    "4-defer-single-dest": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_DESTINATION=1", "-DRZ_HEAP_DEFER_BLOCKS=1", "-DRZ_HEAP_STABLE_TAIL=2"],
 }
 
 
@@ -113,8 +117,10 @@ def build(directory, modes, counted_only, sanitize, compiled_model=False, cpu_cl
     if all(re.search(rf"\b{field}\b", heap_header) for field in
            ("stable_tail_checks", "stable_tail_skips", "stable_tail_nodes")):
         stats_flags.append("-DRZ_BENCH_STABLE_TAIL_STATS")
+    if all(re.search(rf"\b{field}\b", heap_header) for field in ("destination_attempts", "destination_hits")):
+        stats_flags.append("-DRZ_BENCH_DESTINATION_STATS")
     runtime_headers = "\n".join(path.read_text() for path in RUNTIME.glob("*.h"))
-    for feature in ("RZ_HEAP_CHANNEL_HEADS", "RZ_HEAP_STABLE_TAIL", "RZ_HEAP_DEFER_BLOCKS"):
+    for feature in ("RZ_HEAP_CHANNEL_HEADS", "RZ_HEAP_STABLE_TAIL", "RZ_HEAP_DEFER_BLOCKS", "RZ_HEAP_DESTINATION"):
         if any(flag.startswith(f"-D{feature}=") and not flag.endswith("=0")
                for mode in modes for flag in MODE_FLAGS[mode]) and feature not in runtime_headers:
             raise RuntimeError(f"The runtime does not support {feature}")
@@ -146,6 +152,7 @@ def build(directory, modes, counted_only, sanitize, compiled_model=False, cpu_cl
     return binaries, {
         "command": compiler, "version": compiler_version, "flags": flags, "stats_flags": stats_flags,
         "mode_flags": {mode: MODE_FLAGS[mode] for mode in modes},
+        "generated_sha256": hashlib.sha256((directory / "stable_model.c").read_bytes()).hexdigest() if compiled_model else None,
     }
 
 
