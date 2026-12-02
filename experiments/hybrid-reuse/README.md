@@ -241,3 +241,48 @@ the original decrement. It does not change the singleton representation.
 The guided fill must retain its original drop location and capacity
 constraints. These obligations are design arguments and empirical
 checks, not a machine-checked semantic refinement proof.
+
+## Serial timing
+
+The native O3 timing run used 12 paired repetitions on CPU 4 after
+all local correctness builds and the companion lane had finished.
+Each of the 80 variants ran once per repetition, with rotated and
+reversed order. The timed builds contain no allocation counters.
+All counted results and generated C hashes match the earlier
+count-only run exactly. Ratios compare the paired run mean per event;
+less than 1 is faster. The nearest-rank p95 with 12 samples is the
+largest observed ratio.
+
+| Workload | Scheduler 4 hybrid/eager median (p95) | Combined hybrid/eager median (p95) | Combined hybrid/guided median | Combined hybrid/disabled median |
+|---|---:|---:|---:|---:|
+| mk-sparse | 0.971 (1.131) | 1.088 (1.332) | 1.007 | 0.989 |
+| mk-dense | 0.987 (1.269) | 0.998 (1.023) | 0.993 | 1.004 |
+| map-sparse | 0.975 (1.209) | 0.988 (1.245) | 1.001 | 1.000 |
+| map-dense | 0.967 (0.989) | 1.001 (1.008) | 1.005 | 1.008 |
+| mixed | 0.996 (1.090) | 1.017 (1.074) | 1.017 | 1.005 |
+| list-heavy | 0.979 (1.050) | 0.980 (1.067) | 1.010 | 1.023 |
+| dashboard-sparse | 1.004 (1.079) | 1.020 (1.035) | 1.004 | 1.010 |
+| dashboard-dense | 1.005 (1.099) | 0.982 (1.119) | 1.010 | 0.973 |
+| todo | 0.978 (1.649) | 1.016 (2.452) | 0.998 | 1.024 |
+| web-frp | 0.996 (1.655) | 1.033 (1.447) | 1.076 | 1.005 |
+
+The dense dashboard combined median is 1.8% lower than eager, but
+the p95 is 11.9% higher. Sparse dashboard is 2.0% slower at the
+median. Dense map improves 3.3% in scheduler 4, but the combined
+median is unchanged. Mixed and list-heavy results have overlapping
+ratios. Even the allocation-identical mk controls show run-to-run
+variation. The small Todo and FRP cases have particularly noisy
+tails. No consistent elapsed-time advantage is established.
+
+The result is positive for allocation preservation and static
+avoidance of unnecessary reset/RC operations, not for demonstrated
+general speedup. Keep eager as the default and hybrid as a research
+mode. The FRP and shared-list results show why the compiler cannot
+select a universally superior policy from these measurements.
+
+The raw samples are in [timing.json.gz](timing.json.gz). Reproduce
+serially with an otherwise quiet machine:
+
+```sh
+python3 experiments/hybrid-reuse/bench.py --output /tmp/hybrid-timing.json --repetitions 12 --cpu 4
+```
