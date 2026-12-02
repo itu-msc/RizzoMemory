@@ -49,3 +49,25 @@ with the companion lane idle. Generated C metadata and all 80
 profiles match the revised counts exactly. Median combined dense
 dashboard hybrid/eager is 0.991 and the maximum is 1.009. The
 result still does not establish a general timing advantage.
+
+## Final review
+
+Astra and Sol independently approved `24e7c08`, both at 9.6/10.
+Both confirmed resolution of the Boolean rule and regression source
+provenance findings. Astra matched the 60 historical profiles,
+80 revised count/timing profiles, source hashes and paired timing
+arithmetic. Sol independently checked the same revised profile
+and verification records. Neither performed fresh builds or timings.
+
+Both reviewers noted that the detailed hybrid-specific RC assertions
+are in the standalone experiment runner rather than the ordinary
+native suite. This remains an accepted low-severity limitation for
+an opt-in experiment. The two native sanitizer matrices execute
+the final regression, and the ordinary test suite remains unchanged
+except for exercising the new mode in its projection regression.
+Neither review establishes universal semantic equivalence or a
+general performance advantage.
+
+The 9.0 Council target is met by both reviewers, with no remaining
+material finding. Eager remains the default. Hybrid remains an
+opt-in compiler research mode.
