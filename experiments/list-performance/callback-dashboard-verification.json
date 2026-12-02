@@ -1,0 +1,143 @@
+{
+  "archive_sha256": "33495c5f3bc0f252591ffdb29b2e5854cb40e6f4f05bc650642623dd1eeb3545",
+  "cc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-O3",
+    "-std=c11",
+    "-DRZ_HEAP_SCHEDULER=4",
+    "-DRZ_HEAP_DESTINATION=0",
+    "-DRZ_HEAP_DEFER_BLOCKS=0",
+    "-DRZ_HEAP_STABLE_TAIL=0",
+    "-DRZ_HEAP_CHANNEL_HEADS=0",
+    "-DRZ_HEAP_DESTINATION_HO=0"
+  ],
+  "cases": {
+    "list-heavy": {
+      "digest": "70fe8141c78de725",
+      "baseline": {
+        "allocs": 1404928,
+        "bytes": 52985856,
+        "frees": 1404928,
+        "paps": 458752,
+        "pap_bytes": 14680064,
+        "pap_inc": 888832,
+        "pap_dec": 1347584
+      },
+      "retained": {
+        "allocs": 1175552,
+        "bytes": 45645824,
+        "frees": 1175552,
+        "paps": 229376,
+        "pap_bytes": 7340032,
+        "pap_inc": 430080,
+        "pap_dec": 659456
+      },
+      "removed": {
+        "allocs": 229376,
+        "bytes": 7340032,
+        "frees": 229376,
+        "paps": 229376,
+        "pap_bytes": 7340032,
+        "pap_inc": 458752,
+        "pap_dec": 688128
+      }
+    },
+    "dashboard-sparse": {
+      "digest": "988c17af138af005",
+      "baseline": {
+        "allocs": 158752,
+        "bytes": 5892864,
+        "frees": 156704,
+        "paps": 76224,
+        "pap_bytes": 2668544,
+        "pap_inc": 93088,
+        "pap_dec": 169312
+      },
+      "retained": {
+        "allocs": 128672,
+        "bytes": 4930304,
+        "frees": 126624,
+        "paps": 46144,
+        "pap_bytes": 1705984,
+        "pap_inc": 59424,
+        "pap_dec": 105568
+      },
+      "removed": {
+        "allocs": 30080,
+        "bytes": 962560,
+        "frees": 30080,
+        "paps": 30080,
+        "pap_bytes": 962560,
+        "pap_inc": 33664,
+        "pap_dec": 63744
+      }
+    },
+    "dashboard-dense": {
+      "digest": "16659bbf4ae12e79",
+      "baseline": {
+        "allocs": 2209184,
+        "bytes": 77372160,
+        "frees": 2205600,
+        "paps": 779584,
+        "pap_bytes": 28223488,
+        "pap_inc": 1208352,
+        "pap_dec": 1987936
+      },
+      "retained": {
+        "allocs": 1888416,
+        "bytes": 67107584,
+        "frees": 1884832,
+        "paps": 458816,
+        "pap_bytes": 17958912,
+        "pap_inc": 630816,
+        "pap_dec": 1089632
+      },
+      "removed": {
+        "allocs": 320768,
+        "bytes": 10264576,
+        "frees": 320768,
+        "paps": 320768,
+        "pap_bytes": 10264576,
+        "pap_inc": 577536,
+        "pap_dec": 898304
+      }
+    }
+  },
+  "timed": false,
+  "evidence": {
+    "list_map": {
+      "c_line": 1378,
+      "c": "        rz_refcount_inc_box(rizz_f);\n        rz_box_t rizz_var258 = rz_apply1(rz_unbox_ptr(rizz_f), rizz_ctor_field147);",
+      "rc_line": 763,
+      "rc": "       inc f;\n       let var258 = f ctor_field147 in\n",
+      "replacement": "        rz_box_t rizz_var258 = rz_apply1_retained(rizz_f, rizz_ctor_field147);"
+    },
+    "list_fold": {
+      "c_line": 1261,
+      "c": "        rz_refcount_inc_box(rizz_f);\n        rz_box_t rizz_f587 = rz_apply1(rz_unbox_ptr(rizz_f), rizz_acc);\n        rz_box_t rizz_var254 = rz_apply1(rz_unbox_ptr(rizz_f587), rizz_ctor_field138);",
+      "rc_line": 695,
+      "rc": "       inc f;\n       let f587 = f acc in\n       let var254 = f587 ctor_field138 in\n",
+      "replacement": "        rz_box_t rizz_var254 = rz_apply2_retained(rizz_f, rizz_acc, rizz_ctor_field138);"
+    }
+  },
+  "baseline_source_sha256": "4563a81376cd9c86bec737bda13f90d0baa82ca005bc235a081ece96384e70b9",
+  "rc_sha256": "1017f6f5782ba6796a9372f69dbf849468f299e4eaa3c9d5242826a8d67f38be",
+  "patched_sha256": "d8525b018eba40ff624f0cbf052a77c3e8a7ad12c5bb080b86ea3f27513a5424",
+  "helper_sha256": "823e8981867ee8490a7989c5d90d2f4dad8eb5800b79ac50769502f468934adf",
+  "runtime_hashes": {
+    "src/runtime/allocation.h": "e2019201ac43334f46ab627d004963feed9b8b2cb8ff7f6177a0c6ddd20f04e5",
+    "src/runtime/builtins.h": "27c198d6d6ce384d54df25780f761811630e6067150782b6b941900a88010163",
+    "src/runtime/channel.h": "274bf9927dcdf2ed8d177f6440160eb88f98112f14e202f8b9d36f96085cbd5e",
+    "src/runtime/core.h": "0314f8246ffa9a5a0ab32512def3be2a32424f900c66d58829eb7f6e8e7cba70",
+    "src/runtime/heap.h": "0d996fe784086dd7e6cdc042f12cf0a0d266d088261c5a67ea2d5de0cfe01f7e",
+    "src/runtime/heap_blocks.h": "4e089e091dbe82e9bd1f0792ab85fdca5fd5d0b245428f11d7c9a09beb7bead0",
+    "src/runtime/heap_index.h": "6d8b61aa21810247a9b37085e5c240204022729e4ae6b68a383918175ec1b5ce",
+    "src/runtime/later.h": "c8baba4a9e734b541633b45aefdf74853b0ffe3df0fb43978aba89e4141d60e7",
+    "src/runtime/os.h": "00895b3fd4e1e7516f22575d4aae6af3150b49ef37cd5b0dfddc064964447c02",
+    "src/runtime/print.h": "45d62925bc79139d7f26062181d95543be3f0265f2b1af0da0c3a269eca9458a",
+    "src/runtime/rizzo.h": "ce3401c6c3099b2fc99045d3745e1d31720c07391168dbc0d578cc5cbf7f5656",
+    "src/runtime/tcp.h": "faef5b9f1b42bbc117b590bd9acf9ca73e9d8fd02dba46baa531e7d70be10ddd",
+    "src/runtime/timer.h": "c30b02edba8d2413cd91560f3a436e2afa811eaee45f311acab04d2dcd4b5438"
+  },
+  "driver_sha256": "6a5902785d681a02a2461600d1da4d360fa9dcf480a794b7e023947b9bde430a"
+}

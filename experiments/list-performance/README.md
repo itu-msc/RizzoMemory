@@ -152,3 +152,97 @@ this single feasibility run.
 ```sh
 python3 experiments/list-performance/feasibility.py --cpu 4 --pairs 12 --iterations 2048 --output /tmp/list-feasibility.json
 ```
+
+## Controlled transfer alternatives and decision
+
+The second timing run uses the exact linked Perceus and
+Perceus-stores fixture compositions, with 12 serial rotated
+pairs, 2,048 transformations per sample and CPU 4. The
+[variant details](second-feasibility.md) distinguish checked
+projection retention and branch fusion:
+
+- A removes the generic layout/mask guard under a shape proof.
+- B checks the shared ordinary two-field case first, then
+  retains the original generic helper and fallback.
+- C keeps checked projections and a full positive-count layout
+  guard. It fuses both unique and shared paths, with ordinary
+  acquire/consume fallback rather than checking the mask again.
+
+The original Int-map regression reproduces in both linked
+fixtures. The following medians compare each variant to
+Perceus off at the same eager reuse policy.
+
+| Fixture | Workload | Drop | Both-stores | A | B | C |
+|---|---|---:|---:|---:|---:|---:|
+| perceus | append unique | 0.828 | 0.829 | 0.721 | 0.851 | 0.748 |
+| perceus | append shared | 1.074 | 1.152 | 0.912 | 0.958 | 0.945 |
+| perceus | reverse unique | 0.902 | 0.745 | 0.659 | 0.750 | 0.697 |
+| perceus | reverse shared | 0.997 | 1.067 | 0.944 | 0.985 | 0.977 |
+| perceus | map-int unique | 1.163 | 1.172 | 1.031 | 0.917 | 0.755 |
+| perceus | map-int shared | 1.069 | 1.102 | 0.910 | 0.988 | 0.939 |
+| perceus | map unique | 1.028 | 1.035 | 0.999 | 0.904 | 0.860 |
+| perceus | map shared | 1.025 | 1.039 | 0.959 | 0.987 | 0.961 |
+| perceus-stores | append unique | 0.832 | 0.782 | 0.682 | 0.793 | 0.700 |
+| perceus-stores | append shared | 1.075 | 1.057 | 0.894 | 0.926 | 0.892 |
+| perceus-stores | reverse unique | 0.714 | 0.704 | 0.656 | 0.707 | 0.741 |
+| perceus-stores | reverse shared | 1.093 | 1.100 | 0.981 | 0.990 | 1.004 |
+| perceus-stores | map-int unique | 1.245 | 1.238 | 1.042 | 0.922 | 0.736 |
+| perceus-stores | map-int shared | 1.126 | 1.120 | 0.922 | 0.969 | 0.952 |
+| perceus-stores | map unique | 1.071 | 1.067 | 1.037 | 0.969 | 0.919 |
+| perceus-stores | map shared | 1.021 | 1.012 | 0.947 | 0.969 | 0.951 |
+
+C corrects the observed unique integer-map regression in both
+fixture compositions. It also reduces overhead for shared
+maps and append. A reverse control is slightly slower than
+both-stores in one fixture, but remains faster than off.
+C is the narrowest measured candidate that keeps a runtime
+layout check, checked projections and ordinary fallback.
+No unchecked projection or global uniqueness assumption is
+justified. [Raw samples](second-timing.json) and
+[verification](second-feasibility-verification.json) are retained.
+
+## Retained traversal and callback application
+
+A four-site manual borrowed-traversal variant proves retention
+of the source list through known capture-free integer arithmetic
+callbacks. It removes two list-node RC operations per Cons:
+917,504 in list-heavy, 67,328 in sparse dashboard and 1,155,072
+in dense dashboard. The proof is specific to those call sites.
+The manual variant pins the incoming root until traversal
+returns. A general clone would require interprocedural owner
+liveness and callback effect/retirement analysis. The counted
+and sanitized evidence is in
+[borrowed-feasibility.tar.gz](baseline/borrowed-feasibility.tar.gz).
+
+The repeatable timing results below compare manual variants
+to the same eager both baseline. The retained-traversal
+variant's gain is small. It does not justify a new compiler
+ownership convention or a general assumption about shared
+roots and suffixes.
+
+A separate exact callback application fusion matches adjacent
+retained applications in final RC. A zero-capture unary PAP
+uses its exact all-owned function pointer without an inc/dec
+pair on the retained closure. Two adjacent applications of
+a zero-capture binary PAP may instead invoke the same exact
+function pointer directly, passing both owned arguments.
+The intermediate PAP must have no other use. Captured,
+curried or unsaturated cases keep their ordinary path.
+This optimization requires no callback purity assumption.
+See the [proof and counts](callback-feasibility.md).
+
+| Workload | Retained traversal ratio | Callback fusion ratio | Callback PAP allocations removed |
+|---|---:|---:|---:|
+| list-heavy | 0.962 | 0.872 | 229,376 |
+| dashboard-sparse | 0.992 | 0.887 | 30,080 |
+| dashboard-dense | 0.987 | 0.889 | 320,768 |
+
+Each of the 12 callback pairs is faster on all three workloads.
+The removed PAP allocation is distinct from the removed
+temporary signal in the HO destination experiment.
+These results justify a conservative compiler prototype for
+guarded transfer fusion and retained exact callback fusion.
+The retained-traversal clone remains feasibility evidence only.
+
+[Borrowed timing samples](borrowed-timing.json) and
+[callback timing samples](callback-timing.json) are preserved.

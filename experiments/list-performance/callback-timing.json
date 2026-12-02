@@ -1,0 +1,347 @@
+{
+  "archive_sha256": "33495c5f3bc0f252591ffdb29b2e5854cb40e6f4f05bc650642623dd1eeb3545",
+  "cc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-O3",
+    "-std=c11",
+    "-DRZ_HEAP_SCHEDULER=4",
+    "-DRZ_HEAP_DESTINATION=0",
+    "-DRZ_HEAP_DEFER_BLOCKS=0",
+    "-DRZ_HEAP_STABLE_TAIL=0",
+    "-DRZ_HEAP_CHANNEL_HEADS=0",
+    "-DRZ_HEAP_DESTINATION_HO=0"
+  ],
+  "cases": {
+    "list-heavy": {
+      "digest": "70fe8141c78de725",
+      "samples_ns": {
+        "baseline": [
+          26909489,
+          26679714,
+          26393965,
+          26566527,
+          28295419,
+          26261371,
+          26289044,
+          26623934,
+          26380630,
+          26677255,
+          26563223,
+          26907431
+        ],
+        "retained": [
+          23723758,
+          23231901,
+          23096243,
+          22991443,
+          24786673,
+          24041408,
+          23667674,
+          23097391,
+          22922744,
+          22948244,
+          23066108,
+          23485861
+        ]
+      },
+      "orders": [
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ]
+      ],
+      "ratios": [
+        0.8816130993791819,
+        0.8707702413901438,
+        0.8750577262643183,
+        0.8654290039492177,
+        0.8759959695242541,
+        0.9154665992114426,
+        0.900286598478058,
+        0.8675423774713383,
+        0.8689232971312664,
+        0.8602175898532289,
+        0.8683474893088087,
+        0.8728392167947955
+      ],
+      "median_ratio": 0.8718047290924696
+    },
+    "dashboard-sparse": {
+      "digest": "988c17af138af005",
+      "samples_ns": {
+        "baseline": [
+          3884775,
+          3735316,
+          3814172,
+          3894141,
+          3822905,
+          3886001,
+          3763181,
+          3954385,
+          3795887,
+          3722824,
+          3879710,
+          4088481
+        ],
+        "retained": [
+          3446747,
+          3359576,
+          3416135,
+          3356078,
+          3297051,
+          3393582,
+          3492502,
+          3544338,
+          3368058,
+          3303473,
+          3424659,
+          3384896
+        ]
+      },
+      "orders": [
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ]
+      ],
+      "ratios": [
+        0.8872449498362196,
+        0.8994087782666847,
+        0.8956426191582341,
+        0.8618275506716372,
+        0.8624464902999159,
+        0.8732838720319424,
+        0.928071756314671,
+        0.8963057466584564,
+        0.8872914288544417,
+        0.8873567485328342,
+        0.8827100479159525,
+        0.827910414650331
+      ],
+      "median_ratio": 0.8872681893453307
+    },
+    "dashboard-dense": {
+      "digest": "16659bbf4ae12e79",
+      "samples_ns": {
+        "baseline": [
+          53575636,
+          49191554,
+          49232084,
+          48881297,
+          49425731,
+          50365685,
+          50714423,
+          49061244,
+          49091450,
+          50969258,
+          49996314,
+          49223014
+        ],
+        "retained": [
+          44319893,
+          43712169,
+          43754455,
+          44237631,
+          43852536,
+          44203726,
+          44099014,
+          43842282,
+          44205808,
+          47632305,
+          43669752,
+          44542154
+        ]
+      },
+      "orders": [
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ],
+        [
+          "baseline",
+          "retained"
+        ],
+        [
+          "retained",
+          "baseline"
+        ]
+      ],
+      "ratios": [
+        0.8272396990303578,
+        0.888611264445925,
+        0.8887386323114008,
+        0.9050011704885818,
+        0.8872410202693816,
+        0.877655610163944,
+        0.8695556686112745,
+        0.8936235289916415,
+        0.900478759539594,
+        0.9345300847816933,
+        0.873459431429285,
+        0.9049050511210062
+      ],
+      "median_ratio": 0.8886749483786629
+    }
+  },
+  "timed": true,
+  "evidence": {
+    "list_map": {
+      "c_line": 1378,
+      "c": "        rz_refcount_inc_box(rizz_f);\n        rz_box_t rizz_var258 = rz_apply1(rz_unbox_ptr(rizz_f), rizz_ctor_field147);",
+      "rc_line": 763,
+      "rc": "       inc f;\n       let var258 = f ctor_field147 in\n",
+      "replacement": "        rz_box_t rizz_var258 = rz_apply1_retained(rizz_f, rizz_ctor_field147);"
+    },
+    "list_fold": {
+      "c_line": 1261,
+      "c": "        rz_refcount_inc_box(rizz_f);\n        rz_box_t rizz_f587 = rz_apply1(rz_unbox_ptr(rizz_f), rizz_acc);\n        rz_box_t rizz_var254 = rz_apply1(rz_unbox_ptr(rizz_f587), rizz_ctor_field138);",
+      "rc_line": 695,
+      "rc": "       inc f;\n       let f587 = f acc in\n       let var254 = f587 ctor_field138 in\n",
+      "replacement": "        rz_box_t rizz_var254 = rz_apply2_retained(rizz_f, rizz_acc, rizz_ctor_field138);"
+    }
+  },
+  "baseline_source_sha256": "4563a81376cd9c86bec737bda13f90d0baa82ca005bc235a081ece96384e70b9",
+  "rc_sha256": "1017f6f5782ba6796a9372f69dbf849468f299e4eaa3c9d5242826a8d67f38be",
+  "patched_sha256": "d8525b018eba40ff624f0cbf052a77c3e8a7ad12c5bb080b86ea3f27513a5424",
+  "helper_sha256": "823e8981867ee8490a7989c5d90d2f4dad8eb5800b79ac50769502f468934adf",
+  "runtime_hashes": {
+    "src/runtime/allocation.h": "e2019201ac43334f46ab627d004963feed9b8b2cb8ff7f6177a0c6ddd20f04e5",
+    "src/runtime/builtins.h": "27c198d6d6ce384d54df25780f761811630e6067150782b6b941900a88010163",
+    "src/runtime/channel.h": "274bf9927dcdf2ed8d177f6440160eb88f98112f14e202f8b9d36f96085cbd5e",
+    "src/runtime/core.h": "0314f8246ffa9a5a0ab32512def3be2a32424f900c66d58829eb7f6e8e7cba70",
+    "src/runtime/heap.h": "0d996fe784086dd7e6cdc042f12cf0a0d266d088261c5a67ea2d5de0cfe01f7e",
+    "src/runtime/heap_blocks.h": "4e089e091dbe82e9bd1f0792ab85fdca5fd5d0b245428f11d7c9a09beb7bead0",
+    "src/runtime/heap_index.h": "6d8b61aa21810247a9b37085e5c240204022729e4ae6b68a383918175ec1b5ce",
+    "src/runtime/later.h": "c8baba4a9e734b541633b45aefdf74853b0ffe3df0fb43978aba89e4141d60e7",
+    "src/runtime/os.h": "00895b3fd4e1e7516f22575d4aae6af3150b49ef37cd5b0dfddc064964447c02",
+    "src/runtime/print.h": "45d62925bc79139d7f26062181d95543be3f0265f2b1af0da0c3a269eca9458a",
+    "src/runtime/rizzo.h": "ce3401c6c3099b2fc99045d3745e1d31720c07391168dbc0d578cc5cbf7f5656",
+    "src/runtime/tcp.h": "faef5b9f1b42bbc117b590bd9acf9ca73e9d8fd02dba46baa531e7d70be10ddd",
+    "src/runtime/timer.h": "c30b02edba8d2413cd91560f3a436e2afa811eaee45f311acab04d2dcd4b5438"
+  },
+  "driver_sha256": "6a5902785d681a02a2461600d1da4d360fa9dcf480a794b7e023947b9bde430a"
+}
