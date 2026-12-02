@@ -7,7 +7,7 @@ usage() {
 }
 
 flags=(-g -O2)
-modes=(0 1 2 3 4)
+modes=(0 1 2 3 4 4-heads)
 seeds=()
 steps=20000
 if [[ $# != 0 ]]; then
@@ -37,9 +37,16 @@ ln -s -- "$PWD/src" "$tmp/src"
 dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
     src/test/scheduler_model.rizz -o "$tmp/scheduler_model"
 for mode in "${modes[@]}"; do
-    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS -DRZ_HEAP_SCHEDULER="$mode" \
+    defines=(-DRZ_HEAP_SCHEDULER="${mode%%-*}")
+    if [[ $mode == 4-heads ]]; then
+        defines+=(-DRZ_HEAP_CHANNEL_HEADS=1)
+    fi
+    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
         src/test/scheduler_native.c -o "$tmp/test-$mode" -lm
 done
+"${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_CHANNEL_HEADS=1 \
+    experiments/channel-heads/channel-head-probe.c -o "$tmp/channel-head-probe" -lm
+"$tmp/channel-head-probe"
 
 compare_traces() {
     local mode

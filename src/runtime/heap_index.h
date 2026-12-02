@@ -22,7 +22,20 @@ struct rz_heap_edge
     rz_heap_trigger_t trigger;
 };
 
-static rz_heap_edge_t **rz_heap_wait_buckets;
+#if RZ_HEAP_CHANNEL_HEADS
+typedef struct rz_heap_wait_head
+{
+    rz_channel_t channel;
+    rz_heap_edge_t *edges;
+    struct rz_heap_wait_head *next;
+} rz_heap_wait_head_t;
+typedef rz_heap_wait_head_t rz_heap_wait_entry_t;
+#else
+typedef rz_heap_edge_t rz_heap_wait_entry_t;
+#endif
+
+static rz_heap_wait_entry_t **rz_heap_wait_buckets;
+/* Count distinct live channels with heads, or wait edges otherwise. */
 static size_t rz_heap_wait_capacity, rz_heap_wait_count;
 #if RZ_HEAP_SCHEDULER != 4
 static rz_signal_t **rz_heap_queue;
@@ -44,10 +57,10 @@ static rz_signal_t *rz_heap_transitioning;
 #endif
 
 #ifdef RZ_HEAP_STATS
-static void rz_heap_account_index_memory(size_t allocated, size_t released, bool edges)
+static void rz_heap_account_index_memory(size_t allocated, size_t released, bool live)
 {
-    uint64_t *bytes = edges ? &rz_heap_stats.index_live_bytes : &rz_heap_stats.index_reserved_bytes;
-    uint64_t *peak = edges ? &rz_heap_stats.index_peak_live_bytes : &rz_heap_stats.index_peak_reserved_bytes;
+    uint64_t *bytes = live ? &rz_heap_stats.index_live_bytes : &rz_heap_stats.index_reserved_bytes;
+    uint64_t *peak = live ? &rz_heap_stats.index_peak_live_bytes : &rz_heap_stats.index_peak_reserved_bytes;
     /* A buffer and its replacement coexist during growth. */
     *bytes += allocated;
     rz_heap_stats.index_bytes += allocated;
@@ -59,7 +72,7 @@ static void rz_heap_account_index_memory(size_t allocated, size_t released, bool
     rz_heap_stats.index_bytes -= released;
 }
 #else
-#define rz_heap_account_index_memory(allocated, released, edges) ((void)0)
+#define rz_heap_account_index_memory(allocated, released, live) ((void)0)
 #endif
 
 #if RZ_HEAP_SCHEDULER >= 3 && defined(RZ_HEAP_STATS)
@@ -249,6 +262,23 @@ static size_t rz_heap_wait_slot(rz_channel_t channel, size_t capacity)
     return (size_t)(key ^ (key >> 31)) & (capacity - 1);
 }
 
+#if RZ_HEAP_CHANNEL_HEADS
+/* Return the link to a matching head or to the end of its bucket chain.
+   Count head comparisons during seeding, subscription, and removal. */
+static rz_heap_wait_head_t **rz_heap_find_wait_head(rz_channel_t channel)
+{
+    rz_heap_wait_head_t **link = &rz_heap_wait_buckets[rz_heap_wait_slot(channel, rz_heap_wait_capacity)];
+    while (*link != NULL)
+    {
+        RZ_HEAP_STAT(wait_head_visits, +=, 1);
+        if ((*link)->channel == channel)
+            break;
+        link = &(*link)->next;
+    }
+    return link;
+}
+#endif
+
 static void rz_heap_link_target(rz_heap_edge_t *edge, rz_heap_edge_t **list)
 {
     edge->next_target = *list;
@@ -264,7 +294,7 @@ static bool rz_heap_grow_wait_buckets(void)
     if (capacity <= rz_heap_wait_capacity || capacity > SIZE_MAX / sizeof(*rz_heap_wait_buckets))
         return false;
 
-    rz_heap_edge_t **buckets = rz_malloc(capacity * sizeof(*buckets));
+    rz_heap_wait_entry_t **buckets = rz_malloc(capacity * sizeof(*buckets));
     if (buckets == NULL)
         return false;
     memset(buckets, 0, capacity * sizeof(*buckets));
@@ -272,6 +302,19 @@ static bool rz_heap_grow_wait_buckets(void)
     RZ_HEAP_STAT(wait_rehash_slots, +=, rz_heap_wait_capacity);
     for (size_t i = 0; i < rz_heap_wait_capacity; i++)
     {
+#if RZ_HEAP_CHANNEL_HEADS
+        /* Head addresses stay fixed, including the first edge's target link. */
+        rz_heap_wait_head_t *head = rz_heap_wait_buckets[i];
+        while (head != NULL)
+        {
+            RZ_HEAP_STAT(wait_rehash_heads, +=, 1);
+            rz_heap_wait_head_t *next = head->next;
+            size_t slot = rz_heap_wait_slot(head->channel, capacity);
+            head->next = buckets[slot];
+            buckets[slot] = head;
+            head = next;
+        }
+#else
         rz_heap_edge_t *edge = rz_heap_wait_buckets[i];
         while (edge != NULL)
         {
@@ -281,24 +324,58 @@ static bool rz_heap_grow_wait_buckets(void)
             rz_heap_link_target(edge, &buckets[slot]);
             edge = next;
         }
+#endif
     }
     rz_free(rz_heap_wait_buckets);
     rz_heap_account_index_memory(capacity * sizeof(*buckets), rz_heap_wait_capacity * sizeof(*buckets), false);
     rz_heap_wait_buckets = buckets;
     rz_heap_wait_capacity = capacity;
+    RZ_HEAP_STAT(wait_bucket_bytes, =, capacity * sizeof(*buckets));
     return true;
 }
 
 static bool rz_heap_subscribe_at(rz_signal_t *sig, rz_heap_edge_t **link, rz_heap_trigger_t trigger, bool refresh)
 {
     (void)refresh;
+#if RZ_HEAP_CHANNEL_HEADS
+    rz_heap_wait_head_t *head = NULL;
+    if (trigger.mask == 0)
+    {
+        if (rz_heap_wait_capacity != 0)
+            head = *rz_heap_find_wait_head(trigger.key.channel);
+        if (head == NULL && rz_heap_wait_count >= rz_heap_wait_capacity - rz_heap_wait_capacity / 4
+            && !rz_heap_grow_wait_buckets())
+            return false;
+    }
+#else
     if (trigger.mask == 0 && rz_heap_wait_count >= rz_heap_wait_capacity - rz_heap_wait_capacity / 4
         && !rz_heap_grow_wait_buckets())
         return false;
+#endif
 
     rz_heap_edge_t *edge = rz_malloc(sizeof(*edge));
     if (edge == NULL)
         return false;
+
+#if RZ_HEAP_CHANNEL_HEADS
+    if (trigger.mask == 0 && head == NULL)
+    {
+        head = rz_malloc(sizeof(*head));
+        if (head == NULL)
+        {
+            rz_free(edge);
+            return false;
+        }
+        size_t slot = rz_heap_wait_slot(trigger.key.channel, rz_heap_wait_capacity);
+        *head = (rz_heap_wait_head_t){.channel = trigger.key.channel, .next = rz_heap_wait_buckets[slot]};
+        rz_heap_wait_buckets[slot] = head;
+        rz_heap_wait_count++;
+        RZ_HEAP_STAT(wait_head_links, +=, 1);
+        RZ_HEAP_STAT(live_wait_heads, +=, 1);
+        RZ_HEAP_STAT(wait_head_bytes, +=, sizeof(*head));
+        rz_heap_account_index_memory(sizeof(*head), 0, true);
+    }
+#endif
 
     edge->owner = sig;
     edge->next_subscription = *link;
@@ -306,9 +383,13 @@ static bool rz_heap_subscribe_at(rz_signal_t *sig, rz_heap_edge_t **link, rz_hea
     *link = edge;
     if (trigger.mask == 0)
     {
+#if RZ_HEAP_CHANNEL_HEADS
+        rz_heap_link_target(edge, &head->edges);
+#else
         size_t slot = rz_heap_wait_slot(trigger.key.channel, rz_heap_wait_capacity);
         rz_heap_link_target(edge, &rz_heap_wait_buckets[slot]);
         rz_heap_wait_count++;
+#endif
     }
     else
     {
@@ -375,8 +456,27 @@ static void rz_heap_unsubscribe(rz_heap_edge_t **link, bool refresh)
     *edge->target_link = edge->next_target;
     if (edge->next_target != NULL)
         edge->next_target->target_link = edge->target_link;
+#if RZ_HEAP_CHANNEL_HEADS
+    else if (edge->trigger.mask == 0)
+    {
+        /* Only removal of a final edge can leave its channel head empty. */
+        rz_heap_wait_head_t **head_link = rz_heap_find_wait_head(edge->trigger.key.channel);
+        rz_heap_wait_head_t *head = *head_link;
+        if (head->edges == NULL)
+        {
+            *head_link = head->next;
+            rz_free(head);
+            rz_heap_wait_count--;
+            RZ_HEAP_STAT(wait_head_unlinks, +=, 1);
+            RZ_HEAP_STAT(live_wait_heads, -=, 1);
+            RZ_HEAP_STAT(wait_head_bytes, -=, sizeof(*head));
+            rz_heap_account_index_memory(0, sizeof(*head), true);
+        }
+    }
+#else
     if (edge->trigger.mask == 0)
         rz_heap_wait_count--;
+#endif
 #if RZ_HEAP_SCHEDULER >= 3
     RZ_HEAP_STAT(delta_trigger_removes, +=, rz_heap_edge_trigger_count(edge->trigger.mask));
     RZ_HEAP_STAT(delta_refresh_trigger_removes, +=, refresh ? rz_heap_edge_trigger_count(edge->trigger.mask) : 0);
@@ -589,6 +689,7 @@ static void rz_heap_clear_index(void)
     rz_heap_account_index_memory(0, rz_heap_wait_capacity * sizeof(*rz_heap_wait_buckets), false);
     rz_heap_wait_buckets = NULL;
     rz_heap_wait_capacity = 0;
+    RZ_HEAP_STAT(wait_bucket_bytes, =, 0);
 }
 
 static void rz_heap_index_init(void)
@@ -680,6 +781,17 @@ static void rz_heap_seed(rz_channel_t channel)
 #endif
     if (rz_heap_wait_capacity == 0)
         return;
+#if RZ_HEAP_CHANNEL_HEADS
+    rz_heap_wait_head_t *head = *rz_heap_find_wait_head(channel);
+    if (head == NULL)
+        return;
+    for (rz_heap_edge_t *edge = head->edges;
+         edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
+    {
+        RZ_HEAP_STAT(wait_edge_visits, +=, 1);
+        rz_heap_enqueue(edge->owner);
+    }
+#else
     size_t slot = rz_heap_wait_slot(channel, rz_heap_wait_capacity);
     for (rz_heap_edge_t *edge = rz_heap_wait_buckets[slot];
          edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
@@ -688,6 +800,7 @@ static void rz_heap_seed(rz_channel_t channel)
         if (edge->trigger.key.channel == channel)
             rz_heap_enqueue(edge->owner);
     }
+#endif
 }
 
 static void rz_heap_notify(rz_signal_t *source)

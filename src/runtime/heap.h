@@ -13,6 +13,10 @@
 #define RZ_HEAP_SCHEDULER 0
 #endif
 
+#ifndef RZ_HEAP_CHANNEL_HEADS
+#define RZ_HEAP_CHANNEL_HEADS 0
+#endif
+
 #if RZ_HEAP_SCHEDULER < 0 || RZ_HEAP_SCHEDULER > 4
 #error "RZ_HEAP_SCHEDULER must be 0, 1, 2, 3, or 4"
 #endif
@@ -98,6 +102,8 @@ static struct
     uint64_t edge_links, edge_unlinks, enqueues, fallbacks, relabels;
     uint64_t relabel_visits, epoch_reset_visits, index_clear_visits, queue_moves;
     uint64_t wait_rehashes, wait_rehash_slots, wait_rehash_edges;
+    uint64_t wait_head_visits, wait_head_links, wait_head_unlinks, live_wait_heads;
+    uint64_t wait_rehash_heads, wait_bucket_bytes, wait_head_bytes;
     uint64_t block_visits, order_steps, tree_steps, block_splits, block_merges;
     uint64_t block_redistributions, block_moves, block_activations;
     uint64_t block_count, block_bytes, block_peak_bytes;

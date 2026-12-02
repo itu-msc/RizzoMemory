@@ -8,9 +8,11 @@
 #include <errno.h>
 #include <time.h>
 
-enum workload_kind { FIXED, CLUSTERED, SCATTERED, DENSE, MIXED, REWIRE, GAP, GROW_SHRINK };
+enum workload_kind { FIXED, CLUSTERED, SCATTERED, DENSE, MIXED, REWIRE, GAP, GROW_SHRINK,
+                     FEW_CHANNELS, MANY_CHANNELS };
 static const char *const workload_names[] = {
     "fixed", "clustered", "scattered", "dense", "mixed", "rewire", "gap", "grow-shrink",
+    "few-channels", "many-channels",
 };
 
 struct event {
@@ -21,7 +23,7 @@ struct event {
 struct workload {
     enum workload_kind kind;
     size_t idle_count, active_count, batch;
-    rz_channel_t primary, secondary, dormant;
+    rz_channel_t primary, secondary, dormant, absent;
     rz_box_t *idle, *active, *survivors;
     size_t survivor_first, survivor_end, survivor_capacity;
 };
@@ -31,6 +33,11 @@ static struct workload work;
 static bool is_churn(void)
 {
     return work.kind == GAP || work.kind == GROW_SHRINK;
+}
+
+static bool is_channel_case(void)
+{
+    return work.kind == FEW_CHANNELS || work.kind == MANY_CHANNELS;
 }
 
 static rz_signal_t *signal(rz_box_t box)
@@ -147,7 +154,10 @@ static void *allocate(size_t count, size_t item_size)
 static void insert_idle_until(size_t *next_idle, size_t limit)
 {
     while (*next_idle < limit) {
-        work.idle[*next_idle] = rz_builtin_make_channel_signal(work.dormant, rz_make_int(-1));
+        rz_channel_t channel = work.dormant;
+        if (work.kind == MANY_CHANNELS && *next_idle != 0)
+            channel = rz_channel_alloc();
+        work.idle[*next_idle] = rz_builtin_make_channel_signal(channel, rz_make_int(-1));
         ++*next_idle;
     }
 }
@@ -158,6 +168,9 @@ static void setup(void)
     work.primary = rz_channel_alloc();
     work.secondary = rz_channel_alloc();
     work.dormant = rz_channel_alloc();
+    /* Channel 200931 is absent and hashes to the same slot as channel 4
+       (dormant) in the baseline's 65536-slot table for 32768 edges. */
+    work.absent = 200931;
     work.idle = allocate(work.idle_count, sizeof(*work.idle));
     work.active = allocate(work.active_count, sizeof(*work.active));
     work.survivors = allocate(work.survivor_capacity, sizeof(*work.survivors));
@@ -174,6 +187,14 @@ static void setup(void)
             work.active[i] = wait_output(i, -1, work.primary);
     }
     insert_idle_until(&next_idle, work.idle_count);
+#if defined(RZ_HEAP_STATS) && RZ_HEAP_SCHEDULER != 0
+    if (is_channel_case()) {
+        assert(rz_heap_stats.live_edges == work.idle_count + work.active_count);
+#if defined(RZ_BENCH_CHANNEL_HEAD_STATS) && RZ_HEAP_CHANNEL_HEADS
+        assert(rz_heap_stats.live_wait_heads == (work.kind == FEW_CHANNELS ? 2 : work.idle_count + 1));
+#endif
+    }
+#endif
 }
 
 static struct event next_event(size_t number)
@@ -183,6 +204,9 @@ static struct event next_event(size_t number)
     switch (work.kind) {
     case REWIRE:
         return (struct event){number % 2 == 0 ? work.primary : work.secondary, value};
+    case FEW_CHANNELS:
+    case MANY_CHANNELS:
+        return (struct event){number % 2 == 0 ? work.primary : work.absent, value};
     case GAP:
         if (number % 24 == 23)
             return (struct event){work.secondary, value};
@@ -216,6 +240,7 @@ static void check_output(size_t event_number, size_t id, int64_t head, rz_box_t 
 static void check_trace(size_t number, struct event event, size_t first_before, size_t end_before)
 {
     bool probe = is_churn() && event.channel == work.secondary;
+    bool miss = is_channel_case() && event.channel == work.absent;
     size_t first = first_before;
     size_t end = end_before;
     if (is_churn() && !probe) {
@@ -225,7 +250,7 @@ static void check_trace(size_t number, struct event event, size_t first_before, 
             first += (size_t)-event.value;
     }
     assert(work.survivor_first == first && work.survivor_end == end);
-    size_t count = probe ? end - first : work.active_count;
+    size_t count = miss ? 0 : probe ? end - first : work.active_count;
     if (trace_size != count) {
         fprintf(stderr, "Event %zu: observed %zu updates, expected %zu\n", number, trace_size, count);
         exit(EXIT_FAILURE);
@@ -263,6 +288,10 @@ static void check_trace(size_t number, struct event event, size_t first_before, 
             assert(!rz_signal_updated(signal(work.active[i])));
         }
     }
+    if (miss) {
+        for (size_t i = 0; i < work.active_count; ++i)
+            check_output(number, i, event.value - 1, work.active[i], false);
+    }
     assert(rz_heap_size == work.idle_count + work.active_count + work.survivor_end - work.survivor_first);
 }
 
@@ -285,6 +314,15 @@ static void print_stats(const char *phase)
     STAT(wait_rehashes);
     STAT(wait_rehash_slots);
     STAT(wait_rehash_edges);
+#endif
+#ifdef RZ_BENCH_CHANNEL_HEAD_STATS
+    STAT(live_wait_heads);
+    STAT(wait_bucket_bytes);
+    STAT(wait_head_bytes);
+    STAT(wait_head_visits);
+    STAT(wait_head_links);
+    STAT(wait_head_unlinks);
+    STAT(wait_rehash_heads);
 #endif
     STAT(live_edges);
     STAT(index_bytes);
@@ -363,6 +401,8 @@ static void step(size_t number, uint64_t *elapsed)
 static const char *event_kind(size_t number)
 {
     struct event event = next_event(number);
+    if (is_channel_case())
+        return event.channel == work.absent ? "miss" : "hit";
     if (event.channel == work.secondary)
         return "probe";
     return event.value > 0 ? "grow" : "remove";
@@ -384,6 +424,9 @@ static void teardown(void)
     assert(rz_heap_size == 0 && rz_heap_head.next == &rz_heap_tail && rz_heap_tail.prev == &rz_heap_head);
 #ifdef RZ_HEAP_STATS
     assert(rz_heap_stats.live_edges == 0);
+#ifdef RZ_BENCH_CHANNEL_HEAD_STATS
+    assert(rz_heap_stats.live_wait_heads == 0 && rz_heap_stats.wait_head_bytes == 0);
+#endif
 #endif
     free(work.survivors);
     free(work.active);
@@ -425,6 +468,7 @@ int main(int argc, char **argv)
     size_t warmup = parse_size(argv[5]);
     size_t events = parse_size(argv[6]);
     if (work.active_count == 0 || events == 0 ||
+        (is_channel_case() && (work.idle_count != 32760 || work.active_count != 8)) ||
         (is_churn() && (work.active_count != 2 || work.batch < 2 || warmup != 0 ||
                        work.batch > 10000000 / events)) ||
         ((work.kind == SCATTERED || work.kind == MIXED) &&
@@ -472,7 +516,7 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < events; ++i)
         printf("%s%" PRIu64, i == 0 ? "" : ",", event_ns[i]);
     putchar(']');
-    if (is_churn()) {
+    if (is_churn() || is_channel_case()) {
         fputs(",\"event_kinds\":[", stdout);
         for (size_t i = 0; i < events; ++i)
             printf("%s\"%s\"", i == 0 ? "" : ",", event_kind(warmup + i));
@@ -481,10 +525,16 @@ int main(int argc, char **argv)
     free(event_ns);
 #endif
     printf(",\"peak_signals_after_event\":%zu", peak_signals);
+#ifndef RZ_HEAP_STATS
+    start = now_ns();
+#endif
     teardown();
 #ifdef RZ_HEAP_STATS
     print_stats("after_teardown");
+#else
+    printf(",\"teardown_ns\":%" PRIu64, now_ns() - start);
 #endif
+    /* Reset the retained index capacity after taking the teardown snapshot. */
     rz_heap_init();
     puts("}");
     return EXIT_SUCCESS;

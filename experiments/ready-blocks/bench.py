@@ -20,7 +20,11 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RUNTIME = ROOT / "src" / "runtime"
-MODE_NAMES = {0: "scan", 3: "indexed delta", 4: "ready blocks"}
+DEFAULT_MODES = (0, 3, 4)
+MODE_NAMES = {0: "scan", 3: "indexed delta", 4: "ready blocks", "4-heads": "ready blocks with channel heads"}
+MODE_FLAGS = {
+    mode: [f"-DRZ_HEAP_SCHEDULER={mode}"] for mode in DEFAULT_MODES
+} | {"4-heads": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_CHANNEL_HEADS=1"]}
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,11 @@ CASES = (
     Case("same-gap", "gap", 100000, 2, 120, warmup=0, batch=16),
     Case("grow-shrink", "grow-shrink", 1024, 2, 140, warmup=0, batch=32),
 )
+# Each workload has 32768 channel edges, including eight active waits.
+CHANNEL_CASES = (
+    Case("few-channels", "few-channels", 32760, 8, 256),
+    Case("many-channels", "many-channels", 32760, 8, 256),
+)
 
 
 def build(directory, modes, counted_only, sanitize):
@@ -66,12 +75,22 @@ def build(directory, modes, counted_only, sanitize):
         stats_flags.append("-DRZ_BENCH_RELABEL_VISITS")
     if re.search(r"\bwait_rehash_edges\b", heap_header):
         stats_flags.append("-DRZ_BENCH_EXTENDED_STATS")
+    head_fields = (
+        "live_wait_heads", "wait_bucket_bytes", "wait_head_bytes", "wait_head_visits",
+        "wait_head_links", "wait_head_unlinks", "wait_rehash_heads",
+    )
+    if all(re.search(rf"\b{field}\b", heap_header) for field in head_fields):
+        stats_flags.append("-DRZ_BENCH_CHANNEL_HEAD_STATS")
+    if "4-heads" in modes and not any(
+        "RZ_HEAP_CHANNEL_HEADS" in path.read_text() for path in RUNTIME.glob("*.h")
+    ):
+        raise RuntimeError("The runtime does not support RZ_HEAP_CHANNEL_HEADS")
     binaries = {}
     for mode in modes:
         for counted in ((True,) if counted_only else (False, True)):
             binary = directory / f"bench-{mode}-{'counted' if counted else 'timing'}"
             command = [
-                *compiler, *flags, f"-I{RUNTIME}", f"-DRZ_HEAP_SCHEDULER={mode}",
+                *compiler, *flags, f"-I{RUNTIME}", *MODE_FLAGS[mode],
                 *(stats_flags if counted else []), str(HERE / "bench.c"), "-o", str(binary), "-lm",
             ]
             subprocess.run(command, cwd=ROOT, check=True)
@@ -79,6 +98,7 @@ def build(directory, modes, counted_only, sanitize):
     compiler_version = subprocess.check_output([*compiler, "--version"], text=True).splitlines()[0]
     return binaries, {
         "command": compiler, "version": compiler_version, "flags": flags, "stats_flags": stats_flags,
+        "mode_flags": {mode: MODE_FLAGS[mode] for mode in modes},
     }
 
 
@@ -100,7 +120,7 @@ def phase_stats(count):
     for name in ("setup", "warmup", "events", "teardown"):
         snapshot = count[f"after_{name}"]
         phases[name] = {
-            key: value if key.endswith("_bytes") or key in ("signals", "live_edges", "block_count")
+            key: value if key.endswith("_bytes") or key in ("signals", "live_edges", "block_count", "live_wait_heads")
             else value - previous.get(key, 0)
             for key, value in snapshot.items()
         }
@@ -115,7 +135,7 @@ def rotations(modes, repetitions):
         yield order if number // len(modes) % 2 == 0 else order[::-1]
 
 
-def timing_stats(samples, reference):
+def timing_stats(samples, reference, ready_blocks_reference=None):
     averages = [statistics.mean(sample["event_ns"]) for sample in samples]
     by_kind = defaultdict(list)
     for sample in samples:
@@ -123,12 +143,13 @@ def timing_stats(samples, reference):
             by_kind[event_kind].append(duration)
     result = {
         "setup_ns": quantiles([sample["setup_ns"] for sample in samples]),
+        "teardown_ns": quantiles([sample["teardown_ns"] for sample in samples]),
         "run_mean_ns_per_event": quantiles(averages),
         "individual_event_ns": quantiles(
             [duration for sample in samples for duration in sample["event_ns"]]
         ),
         "paired_samples": [
-            {"setup_ns": sample["setup_ns"], "mean_ns_per_event": average}
+            {"setup_ns": sample["setup_ns"], "teardown_ns": sample["teardown_ns"], "mean_ns_per_event": average}
             for sample, average in zip(samples, averages, strict=True)
         ],
     }
@@ -140,6 +161,11 @@ def timing_stats(samples, reference):
         result["paired_speedup_vs_mode_3"] = quantiles([
             statistics.mean(baseline["event_ns"]) / average
             for baseline, average in zip(reference, averages, strict=True)
+        ])
+    if ready_blocks_reference is not None:
+        result["paired_speedup_vs_mode_4"] = quantiles([
+            statistics.mean(baseline["event_ns"]) / average
+            for baseline, average in zip(ready_blocks_reference, averages, strict=True)
         ])
     return result
 
@@ -175,7 +201,8 @@ def run_case(case, binaries, modes, orders):
                    for sample in samples[mode]):
                 raise RuntimeError(f"{case.name}: timed and counted runs differ in mode {mode}")
             reference = samples.get(3) if mode != 3 else None
-            result["modes"][mode]["timing"] = timing_stats(samples[mode], reference)
+            ready_blocks_reference = samples.get(4) if mode == "4-heads" else None
+            result["modes"][mode]["timing"] = timing_stats(samples[mode], reference, ready_blocks_reference)
     return result
 
 
@@ -189,10 +216,15 @@ def runtime_hash():
     return digest.hexdigest()
 
 
+def mode_id(value):
+    return value if value == "4-heads" else int(value)
+
+
 def arguments():
     parser = argparse.ArgumentParser(description="Benchmark Rizzo's native heap schedulers.")
-    parser.add_argument("--modes", type=int, nargs="+", choices=MODE_NAMES, default=list(MODE_NAMES))
-    parser.add_argument("--case", action="append", choices=[case.name for case in CASES])
+    parser.add_argument("--modes", type=mode_id, nargs="+", choices=MODE_NAMES, default=list(DEFAULT_MODES))
+    parser.add_argument("--case", action="append", choices=[case.name for case in CASES + CHANNEL_CASES],
+                        help="Select cases. Channel cases are included by default only with 4-heads.")
     parser.add_argument("--repetitions", type=int, default=24)
     parser.add_argument("--quick", action="store_true", help="Run fewer events per workload.")
     parser.add_argument("--counted-only", action="store_true")
@@ -208,7 +240,10 @@ def arguments():
 
 def main():
     args = arguments()
-    cases = [case for case in CASES if args.case is None or case.name in args.case]
+    if args.case is None:
+        cases = CASES + CHANNEL_CASES if "4-heads" in args.modes else CASES
+    else:
+        cases = [case for case in CASES + CHANNEL_CASES if case.name in args.case]
     if args.quick:
         quick_events = {"gap": 48, "grow-shrink": 28}
         cases = [replace(case, events=quick_events.get(case.kind, 16)) for case in cases]
