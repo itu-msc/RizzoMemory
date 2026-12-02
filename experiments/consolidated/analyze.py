@@ -206,7 +206,7 @@ def main():
             compare(ref,measured,"timing" if ref else kind)
             rows.extend(summarize(measured))
     if rows:
-        writer=csv.DictWriter(sys.stdout,fieldnames=list(rows[0]))
+        writer=csv.DictWriter(sys.stdout,fieldnames=list(rows[0]),lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
