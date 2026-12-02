@@ -159,6 +159,12 @@ def diff(new, old):
     return {k: diff(v, old[k]) if isinstance(v, dict) else v - old[k] for k, v in new.items()}
 
 
+def verify_configuration(result, mode):
+    expected = dict(zip(("scheduler", "destination", "defer_blocks", "stable_tail", "channel_heads"),
+                        (int(flag.split("=")[1]) for flag in MODES[mode]), strict=True))
+    assert result["configuration"] == expected, (mode, result["configuration"], expected)
+
+
 def verify(result, mode):
     counts = result["events"]["profile"]["counts"]
     events = diff(counts, result["setup"]["profile"]["counts"])
@@ -214,6 +220,7 @@ def run_timing(case, modes, plain, repetitions, execute, references, case_index)
         for mode in order:
             result = execute([plain[mode], *CASES[case]], benchmark=True)
             same_workload(result, references[mode]["profile"])
+            verify_configuration(result, mode)
             assert result["event_count"] == CASES[case][-1]
             samples[mode].append(result["step_ns"])
             individual[mode].append(result["event_ns"])
@@ -335,6 +342,8 @@ def main():
                 ref = execute([plain[mode], *command], benchmark=True)
                 assert raw["event_count"] == ref["event_count"] == command[-1]
                 same_workload(raw, ref)
+                verify_configuration(raw, mode)
+                verify_configuration(ref, mode)
                 verify(raw, mode)
                 for old in by_mode.values():
                     same_workload(raw, old["profile"])

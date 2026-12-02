@@ -178,6 +178,9 @@ int main(int argc, char **argv)
         check_model(m, kind);
     }
     printf("{\"kind\":\"%s\",\"active\":%u,\"idle\":%u,\"event_count\":%u", argv[1], active, idle, events);
+    printf(",\"configuration\":{\"scheduler\":%d,\"destination\":%d,\"defer_blocks\":%d,"
+           "\"stable_tail\":%d,\"channel_heads\":%d}", RZ_HEAP_SCHEDULER, RZ_HEAP_DESTINATION,
+           RZ_HEAP_DEFER_BLOCKS, RZ_HEAP_STABLE_TAIL, RZ_HEAP_CHANNEL_HEADS);
     snapshot("setup");
     const struct { enum input input; int value; } sequence[] = {
         {IDLE,99},{NEW,9},{Y,20},{X,1},{X,1},{X,0},{Y,21},{IDLE,99},
