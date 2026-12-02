@@ -1,0 +1,55 @@
+RC counts (inc, dec, reset, reuse):
+frame_map (3, 2, 1, 1) (2, 2, 0, 0) (2, 2, 0, 0)
+frame_stop (4, 5, 2, 2) (3, 5, 1, 1) (3, 6, 0, 0)
+frame_list_signal (2, 2, 1, 1) (1, 1, 1, 1) (1, 2, 0, 0)
+list_append (3, 2, 1, 1) (3, 2, 1, 1) (3, 3, 0, 0)
+list_reverse_acc (4, 3, 1, 1) (4, 3, 1, 1) (4, 4, 0, 0)
+frame_to_signal (5, 9, 1, 1) (5, 9, 1, 1) (5, 10, 0, 0)
+frame_to_fields (1, 2, 1, 1) (1, 2, 1, 1) (1, 3, 0, 0)
+frame_swap (2, 1, 0, 0) (2, 0, 1, 1) (2, 1, 0, 0)
+frame_branch (2, 1, 0, 0) (2, 1, 0, 0) (2, 1, 0, 0)
+frame_wrong_size (2, 3, 0, 0) (2, 3, 0, 0) (2, 3, 0, 0)
+frame_unknown (2, 1, 0, 0) (2, 1, 0, 0) (2, 1, 0, 0)
+frame_conflicting_return (0, 1, 0, 0) (0, 1, 0, 0) (0, 1, 0, 0)
+frame_transitive_return (2, 1, 0, 0) (2, 0, 1, 1) (2, 1, 0, 0)
+frame_borrowed_pap (0, 0, 0, 0) (0, 0, 0, 0) (0, 0, 0, 0)
+frame_owned_pap (0, 0, 0, 0) (0, 0, 0, 0) (0, 0, 0, 0)
+frame_global_swap (3, 0, 1, 1) (2, 0, 0, 0) (2, 0, 0, 0)
+Generated C compiles with the colliding source name and a distinct reset token.
+Drop-guided erases exactly to Disabled RC, and expected sites match.
+ASan/UBSan native checks passed: eager-0-0-normal
+ASan/UBSan native checks passed: eager-0-0-debug
+ASan/UBSan native checks passed: eager-0-1-normal
+ASan/UBSan native checks passed: eager-0-1-debug
+ASan/UBSan native checks passed: eager-3-0-normal
+ASan/UBSan native checks passed: eager-3-0-debug
+ASan/UBSan native checks passed: eager-3-1-normal
+ASan/UBSan native checks passed: eager-3-1-debug
+ASan/UBSan native checks passed: eager-4-0-normal
+ASan/UBSan native checks passed: eager-4-0-debug
+ASan/UBSan native checks passed: eager-4-1-normal
+ASan/UBSan native checks passed: eager-4-1-debug
+ASan/UBSan native checks passed: drop-guided-0-0-normal
+ASan/UBSan native checks passed: drop-guided-0-0-debug
+ASan/UBSan native checks passed: drop-guided-0-1-normal
+ASan/UBSan native checks passed: drop-guided-0-1-debug
+ASan/UBSan native checks passed: drop-guided-3-0-normal
+ASan/UBSan native checks passed: drop-guided-3-0-debug
+ASan/UBSan native checks passed: drop-guided-3-1-normal
+ASan/UBSan native checks passed: drop-guided-3-1-debug
+ASan/UBSan native checks passed: drop-guided-4-0-normal
+ASan/UBSan native checks passed: drop-guided-4-0-debug
+ASan/UBSan native checks passed: drop-guided-4-1-normal
+ASan/UBSan native checks passed: drop-guided-4-1-debug
+ASan/UBSan native checks passed: disabled-0-0-normal
+ASan/UBSan native checks passed: disabled-0-0-debug
+ASan/UBSan native checks passed: disabled-0-1-normal
+ASan/UBSan native checks passed: disabled-0-1-debug
+ASan/UBSan native checks passed: disabled-3-0-normal
+ASan/UBSan native checks passed: disabled-3-0-debug
+ASan/UBSan native checks passed: disabled-3-1-normal
+ASan/UBSan native checks passed: disabled-3-1-debug
+ASan/UBSan native checks passed: disabled-4-0-normal
+ASan/UBSan native checks passed: disabled-4-0-debug
+ASan/UBSan native checks passed: disabled-4-1-normal
+ASan/UBSan native checks passed: disabled-4-1-debug

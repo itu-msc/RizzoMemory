@@ -1,0 +1,106 @@
+type FrameFields = FrameFields (Int, Int, Int, Int, Int)
+
+fun frame_make_fields n = FrameFields (n, n + 1, n + 2, n + 3, n + 4)
+
+fun frame_to_signal fields channel =
+    match fields with
+    | FrameFields (a, b, c, d, e) -> (a + b + c + d + e) :: mk_sig_of_channel channel
+
+fun frame_to_fields (x :: xs) probe : Signal Int -> (Int -> Int) -> FrameFields =
+    let n = probe x in
+    FrameFields (n, n + 1, n + 2, n + 3, n + 4)
+
+fun frame_map f s : (Int -> Int) -> Signal Int -> Signal Int =
+    match s with
+    | x :: xs -> f x :: (frame_map f |> xs)
+
+fun frame_stop f (x :: xs) : (Int -> Bool) -> Signal Int -> Signal Int =
+    if f x
+    then x :: never
+    else x :: (frame_stop f |> xs)
+
+fun frame_list_signal s : Signal (List String) -> Signal (List String) =
+    match s with
+    | x :: xs -> list_append x ["end"] :: (frame_list_signal |> xs)
+
+fun frame_make_pair a b = (a, b)
+
+fun frame_swap a b =
+    let p = frame_make_pair a b in
+    (snd p, fst p)
+
+fun frame_branch a b choose =
+    let p = frame_make_pair a b in
+    let x = fst p in
+    let y = snd p in
+    if choose then (x, y) else (y, x)
+
+fun frame_wrong_size a b : Int -> Int -> Option Int =
+    let p = frame_make_pair a b in
+    let x = fst p in
+    let y = snd p in
+    Some (x + y)
+
+fun frame_unknown f a b =
+    let p = f a b in
+    (snd p, fst p)
+
+type FrameShape = FrameOne (Int) | FrameTwo (Int, Int)
+
+fun frame_mixed_shape choose n =
+    if choose then FrameOne (n) else FrameTwo (n, n + 1)
+
+fun frame_shape_value s =
+    match s with
+    | FrameOne (n) -> n
+    | FrameTwo (n, _) -> n
+
+fun frame_conflicting_return choose n =
+    let s = frame_mixed_shape choose n in
+    let x = frame_shape_value s in
+    (x, x + 1)
+
+fun frame_pair_choice choose a b =
+    if choose then frame_make_pair a b else frame_make_pair b a
+
+fun frame_pair_relay choose a b = frame_pair_choice choose a b
+
+fun frame_transitive_return choose a b =
+    let p = frame_pair_relay choose a b in
+    (snd p, fst p)
+
+let frame_global = ("north", "south")
+
+fun frame_first p = fst p == "north"
+
+fun frame_borrowed_pap p =
+    let f = frame_first in
+    f p
+
+fun frame_capture a p = fst p == a
+
+fun frame_owned_pap a = frame_capture a
+
+fun frame_global_swap _ =
+    match frame_global with
+    | (a, b) -> (b, a)
+
+fun frame_source channel n = n :: mk_sig_of_channel channel
+
+fun frame_source_lists channel x = x :: mk_sig_of_channel channel
+
+fun frame_retire probe channel s =
+    let fields = frame_to_fields s probe in
+    frame_to_signal fields channel
+
+fun frame_retire_root probe input output =
+    0 :: (frame_retire probe output |> tail (frame_source input 0))
+
+@effectful fun retain_frame_regression _ = 0
+
+fun entry _ =
+    retain_frame_regression (frame_make_fields, frame_to_signal, frame_to_fields, frame_map,
+        frame_stop, frame_list_signal, frame_swap, frame_branch, frame_wrong_size, frame_unknown,
+        frame_conflicting_return, frame_transitive_return,
+        frame_borrowed_pap, frame_owned_pap,
+        frame_global_swap, frame_source, frame_source_lists, frame_retire_root, list_append, list_reverse)

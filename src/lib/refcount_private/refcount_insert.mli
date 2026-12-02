@@ -13,6 +13,7 @@ val insert_reset : string -> int -> Refcount_core.fn_body -> Refcount_core.fn_bo
 val insert_reuse : string -> int -> Refcount_core.fn_body -> Refcount_core.fn_body
 
 val reference_count_program :
+  ?reuse_mode:Refcount_core.reuse_mode ->
   Refcount_core.parameter_ownership ->
   int Collections.StringMap.t ->
   Refcount_core.program ->

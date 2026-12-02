@@ -39,6 +39,8 @@ type program =
 
 let get_cases = List.map (fun { body; _ } -> body)
 
+type reuse_mode = Eager | Drop_guided | Disabled
+
 type ownership =
   | Owned
   | Borrowed

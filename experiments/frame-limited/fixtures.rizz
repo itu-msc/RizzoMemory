@@ -1,0 +1,56 @@
+fun map_match f s : ('a -> 'b) -> Signal 'a -> Signal 'b =
+    match s with
+    | x :: xs -> f x :: (map_match f |> xs)
+
+fun map_no_match f s : ('a -> 'b) -> Signal 'a -> Signal 'b =
+    f (head s) :: (map_no_match f |> tail s)
+
+fun stop_case f (x :: xs) : ('a -> Bool) -> Signal 'a -> Signal 'a =
+    if f x
+    then x :: never
+    else x :: (stop_case f |> xs)
+
+fun list_reuse lst1 lst2 : List 'a -> List 'a -> List 'a =
+    match lst1 with
+    | [] -> lst2
+    | x :: xs -> x :: list_reuse xs lst2
+
+fun signal_of_lists s : Signal (List Int) -> Signal (List Int) =
+    match s with
+    | x :: xs -> list_reuse x [1] :: (signal_of_lists |> xs)
+
+fun make_pair a b = (a, b)
+
+fun type_known_outside_match a b =
+    let p = make_pair a b in
+    (snd p, fst p)
+
+let shared_pair = ("north", "south")
+
+fun borrowed_pair p = fst p == "north"
+
+fun borrowed_pap p =
+    let f = borrowed_pair in
+    f p
+
+fun borrowed_capture a p = fst p == a
+
+fun owned_pap a =
+    borrowed_capture a
+
+fun global_pair _ =
+    match shared_pair with
+    | (a, b) -> (b, a)
+
+fun entry _ =
+    let s = "north" :: mk_sig_of_channel console in
+    let _a = console_out_signal (map_match (fun x -> x + "!") s) in
+    let _b = console_out_signal (map_no_match (fun x -> x + "?") s) in
+    let _c = console_out_signal (stop_case (fun x -> x == "south") s) in
+    let _d = console_out_signal (signal_of_lists ([0] :: never)) in
+    let _e = console_out_signal (const (list_reuse [2] [3])) in
+    let _f = console_out_signal (const (type_known_outside_match "left" "right")) in
+    let _g = console_out_signal (const (borrowed_pap shared_pair)) in
+    let _h = console_out_signal (const ((owned_pap "north") shared_pair)) in
+    let _i = console_out_signal (const (global_pair ())) in
+    start_event_loop ()
