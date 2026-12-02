@@ -26,6 +26,9 @@ static void check_heap(size_t count)
         assert(++walked <= count);
     }
     assert(walked == count);
+#if RZ_HEAP_SCHEDULER != 0
+    assert(rz_heap_index_available);
+#endif
     if (count == 0) {
         assert(rz_heap_tail.prev == &rz_heap_head);
         assert(rz_heap_stats.live_edges == 0);
@@ -173,6 +176,78 @@ static void test_switch(void)
     check_heap(0);
 }
 
+static void test_recursive(rz_fun *create, int64_t depth, int64_t expected, uint64_t hits)
+{
+    rz_channel_t trigger = rz_channel_alloc();
+    rz_box_t root = rz_call(create, 1, (rz_box_t[]){rz_make_channel(trigger)});
+    rz_signal_t *sig = signal(root);
+    check_int(sig, 0, false);
+    step(trigger, rz_make_int(depth), 1, hits);
+    check_int(sig, expected, true);
+    check_heap(1);
+    step(trigger, rz_make_int(depth), 0, 0);
+    check_int(sig, expected, false);
+    rz_refcount_dec_box(root);
+    check_heap(0);
+}
+
+static void test_retire(void)
+{
+    rz_channel_t trigger = rz_channel_alloc();
+    rz_box_t root = rz_call(rizz_destination_retire, 1, (rz_box_t[]){rz_make_channel(trigger)});
+    rz_signal_t *sig = signal(root);
+    check_int(sig, 0, false);
+    check_heap(2);
+
+    /* The owned wrapper for destination_finish releases the last reference
+       to the source after filling the destination, before publication. */
+    step(trigger, rz_make_int(73), 2, 2);
+    check_int(sig, 73, true);
+    check_heap(1);
+    assert(rz_heap_stats.live_edges == 0);
+    step(trigger, rz_make_int(74), 0, 0);
+    check_int(sig, 73, false);
+    rz_refcount_dec_box(root);
+    check_heap(0);
+}
+
+static void test_effect_switch(void)
+{
+    rz_channel_t trigger = rz_channel_alloc(), old_channel = rz_channel_alloc(), new_channel = rz_channel_alloc();
+    rz_random_state = UINT64_C(123456789);
+    rz_box_t root = rz_call(rizz_destination_effect_switch, 3, (rz_box_t[]){
+        rz_make_channel(trigger), rz_make_channel(old_channel), rz_make_channel(new_channel)
+    });
+    rz_signal_t *replacement = signal(rz_object_get_field(rz_unbox_ptr(root), 0));
+    rz_signal_t *switched = signal(rz_object_get_field(rz_unbox_ptr(root), 1));
+    check_int(replacement, 589008, false);
+    check_int(switched, 1, false);
+    check_heap(4);
+
+    step(trigger, rz_make_int(0), 1, 0);
+    check_int(replacement, 589008, false);
+    check_int(switched, 589008, true);
+    check_heap(3);
+
+    step(old_channel, rz_make_int(9), 0, 0);
+    check_int(replacement, 589008, false);
+    check_int(switched, 589008, false);
+
+    /* The copies advance independently, in heap order. A fixed seed makes
+       swapped, missing and duplicated effects visible in heads and stdout. */
+    step(new_channel, rz_make_int(7), 3, 3);
+    check_int(replacement, 977905, true);
+    check_int(switched, 316867, true);
+    step(new_channel, rz_make_int(8), 3, 3);
+    check_int(replacement, 306759, true);
+    check_int(switched, 125761, true);
+    assert(rz_random_state == UINT64_C(15661909923144125760));
+    check_heap(3);
+
+    rz_refcount_dec_box(root);
+    check_heap(0);
+}
+
 int main(void)
 {
     int status = destination_generated_main();
@@ -184,6 +259,11 @@ int main(void)
     test_reset(true);
     test_boxed();
     test_switch();
+    test_recursive(rizz_destination_recursive, 16, 17, 0);
+    test_recursive(rizz_destination_recursive_nonterminal, 16, 33, 0);
+    test_recursive(rizz_destination_recursive_dynamic, 16, 19, 1);
+    test_retire();
+    test_effect_switch();
     rz_heap_init();
     free(rz_global_output_signals);
     free(rz_global_port_output_signals);

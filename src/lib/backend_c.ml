@@ -77,6 +77,42 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
     |> M.union (fun key _ _ -> failwith (Printf.sprintf "Duplicate function name %s" key)) builtin_arity_map
   in
 
+  (* Keep recursive direct calls on the boxed path to avoid increasing their
+     stack frames. A partial application creates a closure, not a call. *)
+  let rec direct_calls calls = function
+    | FnLet (_, RCall (f, _), rest) -> direct_calls (S.add f calls) rest
+    | FnLet (_, _, rest) | FnDec (_, rest) | FnInc (_, rest) -> direct_calls calls rest
+    | FnCase (_, branches) ->
+        List.fold_left (fun acc { body; _ } -> direct_calls acc body) calls branches
+    | FnRet _ -> calls
+  in
+  let generated = List.fold_left (fun acc (name, _) -> S.add name acc) S.empty functions in
+  let call_graph = functions
+    |> List.map (fun (name, Fun (_, body)) -> (name, S.inter generated (direct_calls S.empty body)))
+    |> M.of_list
+  in
+  let reverse_graph = M.fold (fun caller callees graph ->
+    S.fold (fun callee graph -> M.update callee (Option.map (S.add caller)) graph) callees graph
+  ) call_graph (M.map (fun _ -> S.empty) call_graph) in
+  (* Two depth-first passes identify strongly connected components. Only
+     multi-function components and singleton self-calls are cyclic. *)
+  let rec visit graph seen order name =
+    if S.mem name !seen then order
+    else (
+      seen := S.add name !seen;
+      name :: S.fold (fun callee acc -> visit graph seen acc callee) (M.find name graph) order
+    )
+  in
+  let seen = ref S.empty in
+  let order = M.fold (fun name _ acc -> visit call_graph seen acc name) call_graph [] in
+  seen := S.empty;
+  let cyclic = List.fold_left (fun acc name ->
+    match visit reverse_graph seen [] name with
+    | [] -> acc
+    | [f] when not (S.mem f (M.find f call_graph)) -> acc
+    | component -> List.fold_left (fun acc f -> S.add f acc) acc component
+  ) S.empty order in
+
   (* A destination can only be passed to a result which is returned unchanged.
      In particular, decrements after its creation must not consume the result. *)
   let rec returns_result var = function
@@ -102,7 +138,7 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
      until no other generated function can reach a destination site. *)
   let rec find_eligible eligible =
     let next = List.fold_left (fun acc (name, Fun (_, body)) ->
-      if has_destination eligible body then S.add name acc else acc
+      if not (S.mem name cyclic) && has_destination eligible body then S.add name acc else acc
     ) eligible functions in
     if S.equal eligible next then eligible else find_eligible next
   in

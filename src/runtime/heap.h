@@ -6,6 +6,10 @@
 #include "channel.h"
 #include "os.h"
 
+#if RZ_HEAP_DESTINATION && (defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO))
+#include <assert.h>
+#endif
+
 /* TODO: assume some has tag 1 */
 #define RZ_TAG_SOME 1
 
@@ -260,6 +264,9 @@ static inline rz_box_t rz_destination_signal(rz_destination_t *dest, rz_box_t he
 {
     if (dest == NULL)
         return rz_make_ptr_sig(rz_signal_ctor(head, tail));
+#if defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO)
+    assert(!dest->filled);
+#endif
     dest->head = head;
     dest->tail = tail;
     dest->filled = true;
@@ -353,6 +360,10 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
     rz_destination_t dest = {0};
     RZ_HEAP_STAT(destination_attempts, +=, 1);
     rz_box_t result = rz_advance_destination(tail, chan, v, &dest);
+#if defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO)
+    assert(dest.filled == (result.kind == RZ_BOX_PTR && rz_unbox_ptr(result) == NULL));
+    assert(rz_pending_destination == NULL && rz_pending_destination_fn == NULL);
+#endif
     if (dest.filled)
     {
         RZ_HEAP_STAT(destination_hits, +=, 1);

@@ -7,7 +7,7 @@ usage() {
 }
 
 flags=(-g -O2)
-modes=(0 1 2 3 4 4-heads 4-stable 0-dest 4-dest)
+modes=(0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest)
 seeds=()
 steps=20000
 if [[ $# != 0 ]]; then
@@ -51,16 +51,24 @@ done
 
 dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
     experiments/destination-passing/destination-test.rizz -o "$tmp/destination-test-generated"
-for mode in 0 4 0-dest 4-dest; do
+destination_modes=(0 4 0-dest 1-dest 2-dest 3-dest 4-dest)
+# The seeded effectful map writes a cursor position for each invocation.
+printf '\033[2;589008H\033[7;977905H\033[7;316867H\033[8;306759H\033[8;125761H' > "$tmp/expected-effect"
+for mode in "${destination_modes[@]}"; do
     defines=(-DRZ_HEAP_SCHEDULER="${mode%%-*}")
     if [[ $mode == *-dest ]]; then
         defines+=(-DRZ_HEAP_DESTINATION=1)
     fi
     "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
         experiments/destination-passing/destination-test.c -o "$tmp/destination-test-$mode" -lm
-    "$tmp/destination-test-$mode"
+    "$tmp/destination-test-$mode" > "$tmp/effect-$mode"
+    if ! cmp -s "$tmp/expected-effect" "$tmp/effect-$mode"; then
+        echo "Effect output diverged in destination mode $mode" >&2
+        cmp "$tmp/expected-effect" "$tmp/effect-$mode" >&2 || true
+        exit 1
+    fi
 done
-echo "Destination passing checks passed in modes 0 4 0-dest 4-dest."
+echo "Destination passing and effect output checks passed in modes ${destination_modes[*]}."
 
 "${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_CHANNEL_HEADS=1 \
     experiments/channel-heads/channel-head-probe.c -o "$tmp/channel-head-probe" -lm

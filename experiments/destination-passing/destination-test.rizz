@@ -34,5 +34,39 @@ fun destination_switch trigger old_channel new_channel =
     let replacement = init_signal new_channel 2 in
     (replacement, switch old ((fun _ -> replacement) |> wait trigger))
 
+fun destination_countdown n =
+    if n == 0 then 17 :: never else destination_countdown (n - 1)
+
+fun destination_nonterminal n =
+    if n == 0 then 17 :: never
+    else (head (destination_nonterminal (n - 1)) + 1) :: never
+
+fun destination_recursive trigger = 0 :: (destination_countdown |> wait trigger)
+
+fun destination_recursive_nonterminal trigger = 0 :: (destination_nonterminal |> wait trigger)
+
+fun destination_dynamic f n =
+    if n == 0 then 17 :: never
+    else (head (f (n - 1)) + 1) :: never
+
+fun destination_dynamic_callback n = destination_dynamic destination_countdown n
+
+fun destination_recursive_dynamic trigger =
+    0 :: (destination_dynamic destination_dynamic_callback |> wait trigger)
+
+fun destination_finish s = head s :: never
+
+fun destination_retire trigger = 0 :: (destination_finish |> tail (init_signal trigger 0))
+
+fun destination_effect x =
+    let draw = random_int 1000000 + 1 in
+    let _move = move_cursor x draw in
+    draw
+
+fun destination_effect_switch trigger old_channel new_channel =
+    let old = init_signal old_channel 1 in
+    let replacement = map destination_effect (init_signal new_channel 2) in
+    (replacement, switch old ((fun _ -> replacement) |> wait trigger))
+
 @effectful fun retain_destination_test _ = 0
-fun entry _ = retain_destination_test (destination_nested, destination_nested_arg, destination_unique, destination_shared, destination_fields, destination_boxed, destination_boxed_value, destination_switch)
+fun entry _ = retain_destination_test (destination_nested, destination_nested_arg, destination_unique, destination_shared, destination_fields, destination_boxed, destination_boxed_value, destination_switch, destination_recursive, destination_recursive_nonterminal, destination_recursive_dynamic, destination_retire, destination_effect_switch)

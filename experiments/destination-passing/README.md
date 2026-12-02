@@ -2,6 +2,8 @@
 
 Thesis §6.4 proposes removing intermediate signals created by advancement. The relevant allocation is not necessarily the first or only signal constructed by a Later application. Its identity must be established by the return path, and the resulting head and tail must not be published before the existing advancement point.
 
+The [Astra/Sol Council review](council-review.md) records the subsequent eligibility restriction, native and Wasm verification, and the [open refinement obligations](refinement-obligations.md). The original timing results below remain the measurements at `9ca71aa`. Their `git_head` identifies the starting revision before that commit; the generated C and runtime hashes identify the measured sources.
+
 ## Baseline observation
 
 Before implementation, a single compiled `0 :: mk_sig (wait channel)` signal executed one input event in ready-block mode with `__RZ_DEBUG_MALLOC`. The runtime recorded five requests: two 32-byte partial applications, a 24-byte delay, a 40-byte LaterApp, and an 88-byte signal. The last allocation was freed before `rz_step` returned. The signal head was 17 and its updated flag was set. This identifies one 88-byte allocation/free pair and the copy of two owned fields as potential work to remove. It does not predict the fraction of allocations saved by other combinators.
@@ -27,7 +29,7 @@ The mixed workload creates another 256 fresh signals which are not immediate res
 
 ## Design and ownership
 
-`RZ_HEAP_DESTINATION=1` enables the experiment. The C backend analyzes the final RC IR after automatic reference counting. A terminal `RCtor Signal` or `RReuse Signal` is eligible if its bound result is returned unchanged, possibly after decrements on other variables. A fixed-point analysis also identifies direct calls whose result is returned unchanged and whose callee has an eligible path. This includes the all-owned wrappers and `map2` branches. It excludes variable applications, nested value calls, global initializer expressions, and returns of existing signals. The compiler emits the existing expressions in the disabled C preprocessor branch.
+`RZ_HEAP_DESTINATION=1` enables the experiment. The C backend analyzes the final RC IR after automatic reference counting. A terminal `RCtor Signal` or `RReuse Signal` is eligible if its bound result is returned unchanged, possibly after decrements on other variables. A fixed-point analysis also identifies direct calls whose result is returned unchanged and whose callee has an eligible path. This includes the all-owned wrappers and `map2` branches. Following Council review, the compiler excludes cyclic components of the immediate direct-call graph to avoid recursive destination forwarding. It excludes variable applications, nested value calls, global initializer expressions, and returns of existing signals. The compiler emits the existing expressions in the disabled C preprocessor branch.
 
 The runtime passes a private stack result slot only to the final, fully saturated application of the outer LaterApp during advancement. Delayed function evaluation, recursive advancement of its argument, partial application and sync operand evaluation use their original paths. A synchronous call can expose the slot to its exact function pointer once. The eligible generated function claims it at entry before executing any nested call; only marked terminal direct calls can forward it. The existing runtime is single-threaded and rejects nested heap updates.
 
