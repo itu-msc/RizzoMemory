@@ -1,0 +1,149 @@
+{
+  "tested_sources_revision": "def51e1bd87b93d1bee8fd58b648853e9e4f037b",
+  "native": {
+    "eager": {
+      "result": "Test Successful in 12.404s. 186 tests run.",
+      "log": "/tmp/rizzo-mode-tests.8Jldhv/native-default-retry.log",
+      "sha256": "37d3877f3550d612d00272b299633582549590f04c216f2400207c1a6f2f6b7e"
+    },
+    "drop-guided": {
+      "result": "Test Successful in 12.064s. 186 tests run.",
+      "log": "/tmp/rizzo-mode-tests.8Jldhv/native-drop-guided-retry.log",
+      "sha256": "fbcd2d2bbac5cc53966130c07ff339bd4b5a31bc68e076bc04101e2d2585cd9d"
+    }
+  },
+  "scheduler": {
+    "eager": {
+      "normal": {
+        "results": [
+          "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+          "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+          "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+          "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest."
+        ],
+        "log": "/tmp/rizzo-mode-tests.8Jldhv/scheduler-default.log",
+        "sha256": "19c257296e6d0400b0198a2d8650d3f2cc96a07f89da5c58579bdc8e6b7749ae"
+      },
+      "-sanitize": {
+        "results": [
+          "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+          "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+          "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+          "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest.",
+          "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 1 and 20000 inputs.",
+          "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 2654435769 and 20000 inputs.",
+          "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 3735928559 and 20000 inputs."
+        ],
+        "log": "/tmp/rizzo-mode-tests.8Jldhv/scheduler-default-sanitize.log",
+        "sha256": "4e84f779e0289c151b6e62cc33856b2d64bc7e7cc7a0d8cee9ba8775fe79cc93"
+      }
+    },
+    "drop-guided": {
+      "normal": {
+        "results": [
+          "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+          "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+          "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+          "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest."
+        ],
+        "log": "/tmp/rizzo-mode-tests.8Jldhv/scheduler-drop-guided.log",
+        "sha256": "1bd44549198d435aad349a41ed7a96e55fe41de6890f045dd88be7dd0d41ddb7"
+      },
+      "-sanitize": {
+        "results": [
+          "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+          "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+          "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+          "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest.",
+          "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 1 and 20000 inputs.",
+          "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 2654435769 and 20000 inputs.",
+          "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 3735928559 and 20000 inputs."
+        ],
+        "log": "/tmp/rizzo-mode-tests.8Jldhv/scheduler-drop-guided-sanitize.log",
+        "sha256": "ec870f6f52cd18a39ca24758aed100cd59a8f01eb9a6ab31c8ddcabe69146364"
+      }
+    }
+  },
+  "cross_mode_trace_sha256": {
+    "deterministic.trace": {
+      "sha256": "482c51a737661f5e12f8d0159a80148fe1d89e2880ecd389f65d7adbe1befb25",
+      "lines": 32
+    },
+    "seed-1.trace": {
+      "sha256": "a3c943c3bfc398c395ab9709b5cfdd53455bee87153145f22dac1b665d7b3e33",
+      "lines": 20033
+    },
+    "seed-2654435769.trace": {
+      "sha256": "f870b45a46b673ae098e12a37e26056d608e2a0100ea8f3d553c569d845f9034",
+      "lines": 20033
+    },
+    "seed-3735928559.trace": {
+      "sha256": "90427ce007106e4f50e86657303e4621d007e9b24ce3c5205cb60595a8c6d5bf",
+      "lines": 20033
+    }
+  },
+  "web": {
+    "drop-guided": {
+      "log": "/tmp/rizzo-drop-web.UYwlCh/drop-guided-npm-test.log",
+      "sha256": "d7a9815cd5ab238448e63ccb3ba42fd1dd27f8b5c933289a799061c0ca97d7cb",
+      "results": [
+        "Wasm ABI passed 20,480 signed updates and 190 list steps across 10 model lifetimes, plus snapshot growth to 1027 keys.",
+        "js production passed 898 batches across 14 lifetimes",
+        "wasm production passed 898 batches across 14 lifetimes",
+        "js counted passed 898 batches across 14 lifetimes",
+        "wasm counted passed 898 batches across 14 lifetimes",
+        "  35 passed (7.7s)"
+      ]
+    },
+    "drop-guided-destination4": {
+      "log": "/tmp/rizzo-drop-web.UYwlCh/drop-guided-destination4-npm-test.log",
+      "sha256": "cc8ac8ddaa0d280b827c7248f8f84e91a276d8b33c052cfc3ab47831807f51c5",
+      "results": [
+        "Wasm ABI passed 20,480 signed updates and 190 list steps across 10 model lifetimes, plus snapshot growth to 1027 keys.",
+        "js production passed 898 batches across 14 lifetimes",
+        "wasm production passed 898 batches across 14 lifetimes",
+        "js counted passed 898 batches across 14 lifetimes",
+        "wasm counted passed 898 batches across 14 lifetimes",
+        "  35 passed (10.3s)"
+      ]
+    },
+    "c-difference.log": [
+      "model default/eager sha256: 6d6b4a110c477c2d6986a42ca5803fa2b8134bc3770a3226b5cd830260b9298c  /tmp/rizzo-drop-web.UYwlCh/default-model.c",
+      "model drop-guided sha256: 384cb24443c90321c098e927010910b7ca5b63d1d041f3dcbda489080e4f67b4  /tmp/rizzo-drop-web.UYwlCh/drop-guided-isolated/model.c",
+      "eager reuse sites: 6",
+      "drop-guided reuse sites: 4",
+      "nested default/eager sha256: 5e07d0f6ce19969103bea319956ab6de056df1a436f5fd53519d4c569fcb73ec  /tmp/rizzo-drop-web.UYwlCh/default-nested.c",
+      "nested drop-guided sha256: 0f98a85faf61d62990e7fa44c3ca2ffe15d57c50a372b8ed5ea469e4e7f5f897  /tmp/rizzo-drop-web.UYwlCh/drop-guided-isolated/nested.c",
+      "eager reuse sites: 6",
+      "drop-guided reuse sites: 2",
+      "todo default/eager sha256: 609d2b5d978197ebbd679409c0d71cda22adbbeba957da27ca4bfc19420099ad  /tmp/rizzo-drop-web.UYwlCh/default-todo.c",
+      "todo drop-guided sha256: 2bc6afa273e0546c904ee8997cb054941d8a95c845f3092c1ffdc671330ee289  /tmp/rizzo-drop-web.UYwlCh/drop-guided-isolated/todo.c",
+      "eager reuse sites: 1",
+      "drop-guided reuse sites: 0",
+      "spreadsheet default/eager sha256: 3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-drop-web.UYwlCh/default-spreadsheet.c",
+      "spreadsheet drop-guided sha256: ee14c6fd409b723c8f200cc1c1ca5c97d6a26e14bd60eef0a1ffed90416a265a  /tmp/rizzo-drop-web.UYwlCh/drop-guided-isolated/spreadsheet.c",
+      "eager reuse sites: 1",
+      "drop-guided reuse sites: 0"
+    ],
+    "scheduler-mode.log": [
+      "production isolated scheduler export absent; combined export returns 4",
+      "counted isolated scheduler export absent; combined export returns 4"
+    ]
+  },
+  "artifacts": {
+    "src/lib/refcount_private/drop_guided_reuse.ml": "cd7f823fedf3fafc7afcf0dbeb57aee8c22e95af39100c902a7057a7f436853b",
+    "src/lib/refcount_private/refcount_insert.ml": "63f1dc73177ce632533d768024fbe431116708467d69d854b7d5a0d50371f84b",
+    "src/lib/rizzoc.ml": "ae39f918e612ba6566b0dab1eb292aa5ce83e6342272ed487608ac33663cbc71",
+    "src/bin/main.ml": "39e1a1d3eb5d2b4bf031648e16e3e61cad8f79513e82c52c05e05577b1f5bb02",
+    "experiments/frame-limited/run-native-regression.sh": "8ea38f402932726333bad18310abf96b12bb74dc9713fd4da9fbeb84d2326ff0"
+  },
+  "native_regression": {
+    "command": "experiments/frame-limited/run-native-regression.sh",
+    "result": "36 ASan/UBSan combinations passed; verified exact RC erasure, positive and negative reuse cases, allocation identity and layout, shared owners, immediate retirement and unlink, PAPs/globals, trace equality and cleanup.",
+    "scope": "eager/drop-guided/disabled, 0/3/4 scheduler, destination 0/1, normal/debug layout",
+    "source_sha256": {
+      "native-regression.c": "a7c6e187fcc3e1ff619b57823fb7a1fe5ea29631ee82401125f140c05b6c4b1c",
+      "native-regression.rizz": "7020a5be645afaf6fa8d10c6b337e926729ac8a316f18bdc83454f18784b58cb"
+    }
+  }
+}
