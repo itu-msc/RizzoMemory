@@ -144,7 +144,10 @@ static void snapshot(const char *name)
 #endif
     printf("}");
 }
-int main(int argc, char **argv)
+#ifndef DP_DRIVER_MAIN
+#define DP_DRIVER_MAIN main
+#endif
+int DP_DRIVER_MAIN(int argc, char **argv)
 {
     require(argc == 5, "usage: driver kind active idle events");
     enum workload kind;
