@@ -246,3 +246,40 @@ The retained-traversal clone remains feasibility evidence only.
 
 [Borrowed timing samples](borrowed-timing.json) and
 [callback timing samples](callback-timing.json) are preserved.
+
+## Compiler prototype
+
+The compiler now exposes `--list-performance off|transfer|callback|both`
+and `RIZZO_LIST_PERFORMANCE`. The default is `off`. Explicit CLI and API
+settings override the environment. The reuse, Perceus and typed backend
+policies remain independent.
+
+The transfer pass recognizes a contiguous final RC sequence of two distinct
+field projections, their increments, and the owning drop or reset. It
+requires a stable local owner in a tagged two-field match arm, fresh local
+bindings, and no subsequent owner use. The match metadata limits candidate
+sites, but does not replace the runtime layout check. The fast path requires
+an ordinary two-field object with a positive reference count. A unique owner
+transfers both slots and either retains its allocation or frees only the
+shell. A shared owner increments the selected children in their original
+order, decrements the still-live owner, and returns a null reset token when
+required. All other layouts execute the original increment and consume
+sequence. The general Perceus helper remains available when selected.
+
+The callback pass recognizes an increment of a retained local closure
+immediately followed by its application. A second consecutive application
+can qualify if its argument is already a stable local and the intermediate
+closure has no subsequent use. The runtime checks for a positive-count,
+zero-capture closure with the exact arity and invokes its stored function
+pointer. The unary fast path removes the closure increment/decrement pair.
+The binary fast path also avoids the intermediate partial application and
+transfers both arguments to the same all-owned function entry. All other
+cases execute the original application sequence. The optimization introduces
+no destination claim, closure layout change or new calling convention.
+
+Both passes preserve the ordinary boxed ABI and the existing RC insertion
+and ownership inference. The claim covers well-formed values and finite
+successful reactions, not allocation failure, arbitrary native callbacks,
+or general productivity. In particular, no observed sharing distribution
+is treated as a static proof and no new Boolean singleton invariant is
+assumed.
