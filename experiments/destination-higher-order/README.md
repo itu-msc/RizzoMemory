@@ -1,0 +1,80 @@
+# Higher-order destination baseline at 082dfd6
+
+Revision: 082dfd64ce68073b406ce072c2e6614765506d30. No tracked files changed. The available existing compiler executable was `_build/default/src/bin/main.exe`, since opam was absent on PATH. The compiler's source copies in _build match src/lib/*.ml, src/lib/*.mli and src/bin/main.ml. GCC 14.2.0 compiled current src/runtime headers. Scheduler 4, RZ_HEAP_STATS, no other explicit experiment flags, -O2 for counts. No performance timings.
+
+## Original counted fixture
+
+Generated with:
+```sh
+_build/default/src/bin/main.exe --print-ast:rc experiments/destination-passing/terminal-call-opportunity.rizz -o "$d/model" >"$d/model.rc"
+```
+
+Used the existing council host with MODEL_HEADER=model.c or extended.c and flags:
+```sh
+cc -O2 -Isrc/runtime -I"$d" -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_DESTINATION="$dest" -DRZ_HEAP_STATS -DMODEL_HEADER="\"$model.c\"" experiments/destination-passing/terminal-call-opportunity.c -o "$d/$pair" -lm
+```
+
+| Variant | Owner advances | Attempts | Hits | Allocations | Requested bytes | Signal allocations |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Off, current | 65536 | 0 | 0 | 458752 | 17825792 | 65536 |
+| On, current | 65536 | 65536 | 0 | 458752 | 17825792 | 65536 |
+| On, adapter-only patch | 65536 | 65536 | 65536 | 393216 | 12058624 | 0 |
+
+Advances count 1024 owners per event times 64 events. The original host verifies each owner's updated flag and head on every event, a persistent heap size of 1024, and zero signals and live edges on teardown. The on variants also run the runtime slot consistency assertions. Requests fall by 65536 (14.29%), and bytes by 5767168 (32.35%). All six optimized/sanitized runs completed; sanitized builds used -O1 -g -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined, ASAN_OPTIONS=detect_leaks=1:halt_on_error=1, UBSAN_OPTIONS=halt_on_error=1. Each sanitized run returned zero, matched optimized stdout exactly and produced empty stderr.
+
+Actual RC (ANSI removed):
+```
+c: Owned, x: Owned
+fun destination_maker_ALL_OWNED86(c, x) =
+  let var87 = destination_maker(c, x) in
+  dec x;
+  ret var87
+
+c: Owned, unit_arg2: Borrowed
+fun thunk_1(c, unit_arg2) =
+  let var75 = pap destination_maker_ALL_OWNED86(c) in
+  let var85 = pap destination_apply(var75) in
+  ret var85
+
+f: Owned, x: Owned
+fun destination_apply(f, x) =
+  let var84 = f x in
+  ret var84
+```
+
+Actual C:
+```c
+rz_box_t rizz_destination_apply(size_t _, rz_box_t* args) {
+    rz_box_t rizz_f = args[0];
+    rz_box_t rizz_x = args[1];
+    rz_box_t rizz_var84 = rz_apply1(rz_unbox_ptr(rizz_f), rizz_x);
+    return rizz_var84;
+}
+```
+The current thunk captures rizz_destination_maker_ALL_OWNED86 as an arity-2 PAP with one captured channel, then captures it in rizz_destination_apply, also arity 2 with one captured argument. The LaterApp saturates the adapter. The adapter saturates the owned wrapper, whose terminal call is already rz_call_destination(rizz_destination_maker, 2, (rz_box_t[]){rizz_c, rizz_x}, rz_dest), followed by rz_refcount_dec_box(rizz_x); return rizz_var87;. The maker's terminal constructor calls rz_destination_signal(rz_dest, rizz_x, rizz_var79) and returns rizz_var83 without other work. The adapter has no RC suffix beyond the unchanged result return. The only patch is a guarded exact entry claim and guarded replacement of rz_apply1 with rz_apply1_destination. See model.c, extended.c and model.rc. It does not establish safety for generalized dynamic recursive forwarding.
+
+## Additional controls
+
+See controls.rizz, controls.rc, controls.c, controls-extended.c, and controls-host.c. The controls use the same adapter shape and separate fresh/shared terminals. Only rizz_higher_apply was manually patched in controls-extended.c.
+
+| Control | Off current attempts/hits | On current attempts/hits | On patched attempts/hits |
+| --- | --- | --- | --- |
+| Fresh higher-order | 0/0 | 1/0 | 1/1 |
+| Fresh direct | 0/0 | 1/1 | 1/1 |
+| Shared higher-order | 0/0 | 1/0 | 1/0 |
+
+The fresh higher-order thunk uses rizz_fresh_leaf_ALL_OWNED121 (arity 1, zero captures) then rizz_higher_apply (arity 2, one capture). Direct uses rizz_fresh_leaf_ALL_OWNED119 instead of the adapter. Shared uses rizz_shared_leaf_ALL_OWNED117 (arity 2, one captured signal) then rizz_higher_apply. The shared wrapper uses ordinary rz_call; its leaf increments s and returns s. The host checks the shared source remains distinct, owned, and unchanged, and the owner receives its head.
+
+The partial control emits a PAP of rizz_partial_leaf_ALL_OWNED129 (arity 2, zero captures) followed by an ordinary direct call to rizz_higher_apply. The adapter's single application is unsaturated and returns an arity-2 closure with one captured argument. Ordinary rizz_consume_partial saturates it and produces the expected signal head 42. An additional exact-call runtime check supplies an empty destination to rizz_higher_apply with that same PAP shape, asserts no slot fill or pending context after return, and invokes the result normally. This is a direct ABI control, not a signal scheduler workload. All controls passed optimized and sanitized in all three configurations, including cleanup and zero live edges.
+
+Hashes:
+0abe2a5cd689a0bab0ce2de8d33c09ef362e88953b5d1bee6e11e701e10f468d  model.c
+c7e3bce390749d0ce51ba3311e57c79887361dcc89110198782ab8e4b001d609  extended.c
+d697ded78717314f30f59326633a3bc04be0b00bd0139403217f55566f51bce3  controls.c
+65c3db4e1e2ffb90bca8988e85fe1ae892434f6e14e60141a5314eb6b9690538  controls-extended.c
+
+The exact source, generated C and RC, temporary patch and results
+are retained in [baseline/compiled-evidence.tar.gz](baseline/compiled-evidence.tar.gz).
+The manual patch is feasibility evidence only. The new compiler
+experiment must not propagate the slot through arbitrary variable
+applications or add destination-claim state to ordinary adapter calls.
