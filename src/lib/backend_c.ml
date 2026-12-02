@@ -64,6 +64,7 @@ and collect_primitive_string_const p = match p with
 
 
 let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
+    ?(fused_transfer = false) ?(callback_fusion = false)
     ?(typed_helpers = Collections.StringSet.empty) (RefProg{functions; globals} as p:program) (filename:string) =
   let module M = Map.Make(String) in
   let module S = Set.Make(String) in
@@ -257,6 +258,52 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
     then (^) "_rizz_" (String.map (function '\'' -> '_' | c -> c) s)
     else (^) "rizz_" s in
 
+  (* Track local binding identities by their emitted C names. A repeated or
+     colliding binding is not eligible for either fusion. The case facts
+     describe only the current binding, not other values with the same name. *)
+  let local_name name =
+    not (S.mem name global_names || M.mem name arity_map)
+    && Option.is_none (int_of_string_opt name) in
+  let stable_local locals name =
+    local_name name && M.find_opt (mangle name) locals = Some (Some name) in
+  let fresh_local locals name =
+    local_name name && not (M.mem (mangle name) locals) in
+  let bind_local locals name =
+    M.update (mangle name) (function None -> Some (Some name) | Some _ -> Some None) locals in
+  let bind_facts facts name = S.filter (fun x -> mangle x <> mangle name) facts in
+  let rhs_facts facts = function
+    | RProj _ -> facts
+    | rhs -> S.filter (fun x -> not (uses_rhs x rhs)) facts in
+
+  let fused_site locals facts (owner, mask, projections, increments, token, _) =
+    let children = List.map fst projections in
+    fused_transfer && mask = 3L && List.length children = 2
+    && increments = children && S.mem owner facts && stable_local locals owner
+    && List.for_all (fresh_local locals) children
+    && S.cardinal (S.of_list (List.map mangle children)) = 2
+    && (match token with
+        | None -> true
+        | Some name -> fresh_local locals name && not (List.mem (mangle name) (List.map mangle children)))
+  in
+  let callback_site locals = function
+    | FnInc (f, FnLet (p, RVarApp (callee, Var a), rest))
+      when callback_fusion && f = callee && f <> a
+           && stable_local locals f && stable_local locals a && fresh_local locals p ->
+        (match rest with
+         | FnLet (r, RVarApp (intermediate, Var b), after)
+           when intermediate = p && b <> f && b <> a && stable_local locals b
+                && fresh_local (bind_local locals p) r && not (uses_owner p after) ->
+             Some (f, a, Some b, r, after)
+         | _ -> Some (f, a, None, p, rest))
+    | _ -> None
+  in
+  (* All source bindings have a rizz_ or _rizz_ prefix. This separate
+     namespace and monotonic counter keep generated owner pointers distinct. *)
+  let fused_owner_counter = ref 0 in
+  let fresh_fused_owner () =
+    incr fused_owner_counter;
+    Printf.sprintf "rz_fused_owner_%d" !fused_owner_counter in
+
   let raw_name name = "rz_raw_" ^ mangle name in
   let raw_functions =
     List.filter (fun (name, _) -> Collections.StringSet.mem name typed_helpers) functions
@@ -393,47 +440,92 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
     List.iteri (fun i param ->
       write ~indent:standard_indent (Printf.sprintf "rz_box_t %s = args[%d];\n" (mangle param) i)
     ) params;
-    emit_fn_body ~destination standard_indent body;
+    let locals = List.fold_left bind_local M.empty params in
+    emit_fn_body ~destination ~locals standard_indent body;
     write "}\n\n"
-  and emit_fn_body ?return_to:(return_to = None) ?(destination = false) ?(preserving_reuse = None) indent fn =
-    let emit_fn_body ?(preserving_reuse = preserving_reuse) =
-      emit_fn_body ~return_to ~destination ~preserving_reuse in
-    match (if perceus_drop && return_to = None then perceus_site fn else None), fn with
-    | Some (owner, mask, projections, increments, token, rest), _ ->
+  and emit_fn_body ?return_to:(return_to = None) ?(destination = false) ?(preserving_reuse = None)
+      ?(locals = M.empty) ?(facts = S.empty) indent fn =
+    let emit_fn_body ?(preserving_reuse = preserving_reuse) ?(locals = locals) ?(facts = facts) =
+      emit_fn_body ~return_to ~destination ~preserving_reuse ~locals ~facts in
+    let transfer =
+      if (perceus_drop || fused_transfer) && return_to = None then
+        Option.bind (perceus_site fn) (fun site ->
+          let fused = fused_site locals facts site in
+          if fused || perceus_drop then Some (site, fused) else None)
+      else None in
+    match transfer, callback_site locals fn, fn with
+    | Some ((owner, mask, projections, increments, token, rest), fused), _, _ ->
       List.iter (fun (child, index) ->
         write ~indent (Printf.sprintf "rz_box_t %s = " (mangle child));
         emit_rexpr (RProj (index, owner)); write ";\n"
       ) projections;
       let indent_inner = indent + standard_indent in
-      let attempt keep_storage = Printf.sprintf "rz_perceus_try_drop(%s, UINT64_C(0x%Lx), %s)"
-          (mangle owner) mask (if keep_storage then "true" else "false") in
-      (match token with
-       | None -> write ~indent (Printf.sprintf "if (!%s) {\n" (attempt false))
-       | Some token ->
-           write ~indent (Printf.sprintf "rz_box_t %s;\n" (mangle token));
-           write ~indent (Printf.sprintf "if (%s) {\n" (attempt true));
-           write ~indent:indent_inner (Printf.sprintf "%s = %s;\n" (mangle token) (mangle owner));
-           write ~indent "} else {\n");
-      List.iter (fun child ->
-        write ~indent:indent_inner (Printf.sprintf "rz_refcount_inc_box(%s);\n" (mangle child))
-      ) increments;
-      (match token with
-       | None -> write ~indent:indent_inner (Printf.sprintf "rz_refcount_dec_box(%s);\n" (mangle owner))
-       | Some token ->
-           write ~indent:indent_inner (Printf.sprintf "%s = " (mangle token));
-           emit_rexpr (RReset owner); write ";\n");
+      let emit_increments indent =
+        List.iter (fun child ->
+          write ~indent (Printf.sprintf "rz_refcount_inc_box(%s);\n" (mangle child))
+        ) increments in
+      let emit_ordinary_consume indent =
+        match token with
+        | None -> write ~indent (Printf.sprintf "rz_refcount_dec_box(%s);\n" (mangle owner))
+        | Some token ->
+            write ~indent (Printf.sprintf "%s = " (mangle token));
+            emit_rexpr (RReset owner); write ";\n" in
+      Option.iter (fun token -> write ~indent (Printf.sprintf "rz_box_t %s;\n" (mangle token))) token;
+      if fused then (
+        let ptr = fresh_fused_owner () in
+        let owner = mangle owner in
+        let indent_transfer = indent_inner + standard_indent in
+        write ~indent (Printf.sprintf "rz_object_t *%s = rz_unbox_ptr(%s);\n" ptr owner);
+        write ~indent (Printf.sprintf
+          "if (%s.kind == RZ_BOX_PTR && %s != NULL && %s->header.obj_type == RZ_OBJECT && %s->header.num_fields == 2 && %s->header.refcount > 0) {\n"
+          owner ptr ptr ptr ptr);
+        write ~indent:indent_inner (Printf.sprintf "if (%s->header.refcount == 1) {\n" ptr);
+        (match token with
+         | Some token -> write ~indent:indent_transfer (Printf.sprintf "%s = %s;\n" (mangle token) owner)
+         | None ->
+             write ~indent:indent_transfer (Printf.sprintf "%s->header.refcount = 0;\n" ptr);
+             write ~indent:indent_transfer (Printf.sprintf "rz_free(%s);\n" ptr));
+        write ~indent:indent_inner "} else {\n";
+        emit_increments indent_transfer;
+        write ~indent:indent_transfer (Printf.sprintf "--%s->header.refcount;\n" ptr);
+        Option.iter (fun token -> write ~indent:indent_transfer (Printf.sprintf "%s = rz_make_ptr(NULL);\n" (mangle token))) token;
+        write ~indent:indent_inner "}\n";
+        write ~indent "} else {\n"
+      ) else (
+        let attempt keep_storage = Printf.sprintf "rz_perceus_try_drop(%s, UINT64_C(0x%Lx), %s)"
+            (mangle owner) mask (if keep_storage then "true" else "false") in
+        (match token with
+         | None -> write ~indent (Printf.sprintf "if (!%s) {\n" (attempt false))
+         | Some token ->
+             write ~indent (Printf.sprintf "if (%s) {\n" (attempt true));
+             write ~indent:indent_inner (Printf.sprintf "%s = %s;\n" (mangle token) (mangle owner));
+             write ~indent "} else {\n")
+      );
+      emit_increments indent_inner;
+      emit_ordinary_consume indent_inner;
       write ~indent "}\n";
       let preserving_reuse =
         match token with
         | Some token when perceus_stores -> preserving_reuse_site token mask projections rest
         | _ -> preserving_reuse
       in
-      emit_fn_body ~preserving_reuse indent rest
-    | None, FnRet x ->
+      let bound = List.map fst projections @ Option.to_list token in
+      let locals = List.fold_left bind_local locals bound in
+      let facts = List.fold_left bind_facts (S.remove owner facts) bound in
+      emit_fn_body ~preserving_reuse ~locals ~facts indent rest
+    | None, Some (f, a, b, result, rest), _ ->
+      let args = f :: a :: Option.to_list b in
+      let helper = if Option.is_some b then "rz_apply2_retained" else "rz_apply1_retained" in
+      write ~indent (Printf.sprintf "rz_box_t %s = %s(%s);\n"
+        (mangle result) helper (String.concat ", " (List.map mangle args)));
+      let locals = bind_local locals result in
+      let facts = List.fold_left (fun facts x -> S.remove x facts) facts args in
+      emit_fn_body ~locals ~facts:(bind_facts facts result) indent rest
+    | None, None, FnRet x ->
       (match return_to with
       | None -> write ~indent (Printf.sprintf "return %s;\n" (emit_primitive x))
       | Some var -> write ~indent (Printf.sprintf "%s = %s;\n" (mangle var) (emit_primitive x)))
-    | None, FnLet (var, e, body) ->
+    | None, None, FnLet (var, e, body) ->
       let destination_site = destination && returns_result var body && destination_expr eligible e in
       if destination_site then (
         write "#if RZ_HEAP_DESTINATION\n";
@@ -453,15 +545,16 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
       in
       write ";\n";
       if destination_site then write "#endif\n";
-      emit_fn_body ~preserving_reuse indent body
-    | None, FnCase (scrutinee, branches) ->
+      emit_fn_body ~preserving_reuse ~locals:(bind_local locals var)
+        ~facts:(bind_facts (rhs_facts facts e) var) indent body
+    | None, None, FnCase (scrutinee, branches) ->
       write ~indent (Printf.sprintf "switch (rz_object_tag(rz_unbox_ptr(%s))) {\n" (mangle scrutinee));
       let indent_inner = indent + standard_indent in
       let default_branch, tagged_branches =
         List.fold_left
-          (fun (default_branch, tagged_branches) { tag; body; _ } ->
+          (fun (default_branch, tagged_branches) { tag; num_fields; body } ->
             match tag with
-            | Some tag -> (default_branch, (tag, body) :: tagged_branches)
+            | Some tag -> (default_branch, (tag, num_fields, body) :: tagged_branches)
             | None ->
                 ((match default_branch with
                   | Some _ -> default_branch
@@ -469,27 +562,29 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
           (None, []) branches
       in
       List.rev tagged_branches
-      |> List.iter (fun (tag, branch_fn) -> 
+      |> List.iter (fun (tag, num_fields, branch_fn) ->
         write ~indent (Printf.sprintf "case %d: {\n" tag);
-        emit_fn_body indent_inner branch_fn;
+        let facts = if num_fields = Some 2 && stable_local locals scrutinee
+          then S.add scrutinee facts else S.remove scrutinee facts in
+        emit_fn_body ~facts indent_inner branch_fn;
         write ~indent:indent_inner "break;\n";
         write ~indent "}\n";
       );
       write ~indent "default: {\n";
       (match default_branch with
       | Some branch_fn ->
-          emit_fn_body indent_inner branch_fn;
+          emit_fn_body ~facts:(S.remove scrutinee facts) indent_inner branch_fn;
           write ~indent:indent_inner "break;\n"
       | None ->
           write ~indent:indent_inner "fprintf(stderr, \"Rizzo Runtime error at (%s, %d): unexpected tag %d\", __FILE__, __LINE__,";
           write (Printf.sprintf "rz_object_tag(rz_unbox_ptr(%s)));\n" (mangle scrutinee));
           write ~indent:indent_inner "exit(1);\n");
       write ~indent "}}\n"
-    | None, FnDec (x, f) ->
+    | None, None, FnDec (x, f) ->
       if Option.is_none (int_of_string_opt x) then
         write ~indent (Printf.sprintf "rz_refcount_dec_box(%s);\n" (mangle x));
-      emit_fn_body indent f
-    | None, FnInc (x,f) ->
+      emit_fn_body ~facts:(S.remove x facts) indent f
+    | None, None, FnInc (x,f) ->
       if Option.is_none (int_of_string_opt x) then
         write ~indent (Printf.sprintf "rz_refcount_inc_box(%s);\n" (mangle x));
       emit_fn_body indent f
