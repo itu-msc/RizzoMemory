@@ -78,3 +78,51 @@ are retained in [baseline/compiled-evidence.tar.gz](baseline/compiled-evidence.t
 The manual patch is feasibility evidence only. The new compiler
 experiment must not propagate the slot through arbitrary variable
 applications or add destination-claim state to ordinary adapter calls.
+
+## Chosen specialization
+
+Restrict the experiment to an outer Later application of a compiler
+proven, two-parameter adapter. The final counted body must apply the
+first parameter to the second and return that result unchanged.
+There can be no intervening operation or RC suffix. A direct wrapper
+with the same two arguments in the same order and no other operations
+can be selected by fixed point. This excludes wrapper cycles and
+all adapters with post-call ownership cleanup.
+
+The compiler emits an exact function-pointer membership predicate.
+It does not modify the ordinary generated body or mark the adapter
+as a destination-claiming function. A separate root advancement
+path recognizes the adapter only after the original delayed function
+evaluation and ordinary argument advancement. It requires the outer
+closure to have arity two and one captured argument. This means the
+outer application would saturate the adapter.
+
+The ordinary saturated application acquires a reference to the
+captured function, consumes its outer closure, and passes that
+reference together with the owned argument to the adapter. The
+adapter immediately applies the two values. The new root path
+performs the same acquisition and consumption in the same order
+and calls the existing destination-aware application directly.
+An inner unsaturated application uses the existing partial path.
+An existing-signal return uses the existing unfilled-slot path.
+
+The root operation can skip at most one variable adapter per advance.
+A second adapter cannot obtain a destination through the new root
+operation. Ordinary calls and recursive application do not invoke
+the root specialization. Existing terminal direct forwarding is
+unchanged. No additional per-recursive-frame destination state,
+closure field, signal field or ambient budget is needed.
+
+The resource claim is limited: no new forwarding machinery is
+executed along ordinary recursive calls. The compiler may still
+make whole-translation-unit inlining choices, so stack usage tests
+are required and cannot prove equal stack limits for all compilers
+or programs. The earlier destination experiment has a separate
+documented stack-resource limitation.
+
+The refinement obligations are exact counted-IR adapter recognition,
+closure saturation and exact-callee identity, preserved acquisition
+and release order, one root-only hop, marker nonescape, fallback
+ownership and unchanged heap publication. The proof scope is
+well-formed programs with finite successful reactions. No general
+productivity or arbitrary native stack-safety guarantee follows.

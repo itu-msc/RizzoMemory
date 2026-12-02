@@ -6,6 +6,10 @@
 #include "channel.h"
 #include "os.h"
 
+#ifndef RZ_HEAP_DESTINATION_HO
+#define RZ_HEAP_DESTINATION_HO 0
+#endif
+
 #if RZ_HEAP_DESTINATION && (defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO))
 #include <assert.h>
 #endif
@@ -337,6 +341,39 @@ static rz_box_t rz_advance_destination(rz_object_t *later, rz_channel_t chan, rz
 #endif
 static inline rz_box_t rz_advance_delayed(rz_box_t delayed);
 
+#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+static bool rz_destination_is_adapter(rz_fun *fn);
+
+/* Forward the root destination through at most one compiler-marked adapter. */
+static rz_box_t rz_advance_root_destination(rz_object_t *later, rz_channel_t chan, rz_box_t v, rz_destination_t *dest)
+{
+    if (rz_object_tag(later) != RZ_TAG_LATER_APP)
+        return rz_advance_destination(later, chan, v, dest);
+
+    rz_box_t delayed_fun = rz_object_get_field(later, 0);
+    rz_refcount_inc_box(delayed_fun);
+    rz_box_t fun = rz_advance_delayed(delayed_fun);
+    rz_box_t arg_later = rz_object_get_field(later, 1);
+    rz_refcount_inc_box(arg_later);
+    rz_refcount_dec(later);
+    rz_box_t arg = rz_advance(rz_unbox_ptr(arg_later), chan, v);
+
+    rz_object_t *fun_obj = rz_unbox_ptr(fun);
+    rz_function_t *outer = rz_unbox_fun(fun);
+    if (rz_object_get_type(fun_obj) == RZ_PARTIAL_APP &&
+        rz_function_get_arity(outer) == 2 &&
+        outer->_base.header.num_fields == 1 &&
+        rz_destination_is_adapter(outer->fun))
+    {
+        rz_box_t captured = ARGS_OF(outer)->args[0];
+        rz_refcount_inc_box(captured);
+        rz_refcount_dec(fun_obj);
+        return rz_apply1_destination(rz_unbox_ptr(captured), arg, dest);
+    }
+    return rz_apply1_destination(fun_obj, arg, dest);
+}
+#endif
+
 static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
 {
 #ifdef RZ_HEAP_VISIT
@@ -359,7 +396,11 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
 #if RZ_HEAP_DESTINATION
     rz_destination_t dest = {0};
     RZ_HEAP_STAT(destination_attempts, +=, 1);
+#if RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+    rz_box_t result = rz_advance_root_destination(tail, chan, v, &dest);
+#else
     rz_box_t result = rz_advance_destination(tail, chan, v, &dest);
+#endif
 #if defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO)
     assert(dest.filled == (result.kind == RZ_BOX_PTR && rz_unbox_ptr(result) == NULL));
     assert(rz_pending_destination == NULL && rz_pending_destination_fn == NULL);

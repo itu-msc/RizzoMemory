@@ -233,6 +233,24 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
     if S.equal eligible next then eligible else find_eligible next
   in
   let eligible = find_eligible S.empty in
+
+  (* Recognize only the exact final RC bodies that apply their first
+     parameter to their second and return the result without RC operations. *)
+  let rec find_adapters adapters =
+    let next = List.fold_left (fun acc (name, Fun (params, body)) ->
+      match params, body with
+      | [f; x], FnLet (result, rhs, FnRet (Var returned))
+        when f <> x && result <> f && result <> x && returned = result ->
+          (match rhs with
+           | RVarApp (callee, Var arg) when callee = f && arg = x -> S.add name acc
+           | RCall (callee, [Var first; Var second])
+             when first = f && second = x && S.mem callee adapters -> S.add name acc
+           | _ -> acc)
+      | _ -> acc
+    ) adapters functions in
+    if S.equal adapters next then adapters else find_adapters next
+  in
+  let adapters = find_adapters S.empty in
   
   let mangle s =
     if String.contains s '\''
@@ -283,6 +301,8 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
   let string_consts = Utilities.new_name_reset (); collect_string_consts p in
 
   let rec emit_program (RefProg{functions; globals}:program) : unit = 
+    if not (S.is_empty adapters) then
+      write "#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n";
     write "#include \"rizzo.h\"\n";
     write "\n";
 
@@ -296,6 +316,14 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
     (* forward declare functions *)
     List.iter (fun (name, _) -> write @@ make_fun_decl ~ending:";\n" (mangle name)) functions;
     write "\n";
+
+    if not (S.is_empty adapters) then (
+      write "#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n";
+      write "static bool rz_destination_is_adapter(rz_fun *fn) {\n";
+      write ~indent:standard_indent
+        ("return " ^ String.concat " || " (List.map (fun name -> "fn == " ^ mangle name) (S.elements adapters)) ^ ";\n");
+      write "}\n#endif\n\n"
+    );
 
     declare_globals globals;
 
