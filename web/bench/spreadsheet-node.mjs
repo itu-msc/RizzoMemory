@@ -16,6 +16,8 @@ import { CLOCK_DELTA_BATCH_COUNTS, makeClockDeltaTrace, usesSharedSelector } fro
 const self = fileURLToPath(import.meta.url);
 const tests = fileURLToPath(new URL("../tests/spreadsheet-core.mjs", import.meta.url));
 const schedulerModes = { baseline: 1, scan: 0, candidate: 1, auto: 2, "delta-eager": 3, delta: 3, "ready-blocks": 4 };
+const experimentalReadyBlocks = ["stable-tail", "singleton", "deferred-blocks", "deferred-single", "channel-heads", "heads-stable"];
+for (const name of experimentalReadyBlocks) schedulerModes[name] = 4;
 const schedulerBuilds = ["base", ...Object.keys(schedulerModes)];
 const schedulerStats = [
   "edgeLinks", "edgeUnlinks", "enqueues", "scanFallbacks", "relabels", "schedulerLiveEdges", "schedulerIndexBytes",
@@ -309,6 +311,7 @@ async function main() {
     "delta-eager-dir": { type: "string" },
     "delta-dir": { type: "string" },
     "ready-blocks-dir": { type: "string" },
+    ...Object.fromEntries(experimentalReadyBlocks.map(name => [`${name}-dir`, { type: "string" }])),
     "verify-only": { type: "boolean" },
   } });
   const scheduler = schedulerBuilds.some(name => values[`${name}-dir`] !== undefined);
@@ -324,7 +327,7 @@ async function main() {
   if (scheduler && !clockDelta && (!values["scan-dir"] || !values["candidate-dir"])) {
     throw new Error("Comparing schedulers requires both --scan-dir and --candidate-dir");
   }
-  const builds = clockDelta ? ["baseline", "scan", "base", "candidate", "auto", "delta-eager", "delta", "ready-blocks"]
+  const builds = clockDelta ? ["baseline", "scan", "base", "candidate", "auto", "delta-eager", "delta", "ready-blocks", ...experimentalReadyBlocks]
     : schedulerBuilds;
   const directories = Object.fromEntries(builds
     .filter(name => values[`${name}-dir`] !== undefined)
@@ -390,12 +393,13 @@ async function main() {
     if (results["delta-eager"]) {
       verifyClockDeltaCounters(rows, scenario, trace, results["delta-eager"].counters);
     }
-    if (readyBlocks) {
-      const { replayDelta, disposed } = results["ready-blocks"].counters;
-      verifyClockDeltaCounters(rows, scenario, trace, results["ready-blocks"].counters);
-      assert.equal(replayDelta.relabelVisits, 0, "ready blocks must not relabel");
-      assert.equal(replayDelta.scanVisits, 0, "unexpected fallback to scan");
-      assert.equal(disposed.blockCount, 0, "blocks should be freed on disposal");
+    for (const name of ["ready-blocks", ...experimentalReadyBlocks]) {
+      if (!results[name]) continue;
+      const { replayDelta, disposed } = results[name].counters;
+      verifyClockDeltaCounters(rows, scenario, trace, results[name].counters);
+      assert.equal(replayDelta.relabelVisits, 0, `${name}: ready blocks must not relabel`);
+      assert.equal(replayDelta.scanVisits, 0, `${name}: unexpected fallback to scan`);
+      assert.equal(disposed.blockCount, 0, `${name}: blocks should be freed on disposal`);
     }
   }
 

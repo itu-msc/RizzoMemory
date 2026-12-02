@@ -7,7 +7,7 @@ usage() {
 }
 
 flags=(-g -O2)
-modes=(0 1 2 3 4 4-heads 4-stable)
+modes=(0 1 2 3 4 4-heads 3-stable 4-stable 4-defer 4-defer-stable 3-single 4-single 4-defer-single 4-heads-stable 4-heads-defer-single)
 seeds=()
 steps=20000
 if [[ $# != 0 ]]; then
@@ -38,10 +38,16 @@ dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
     src/test/scheduler_model.rizz -o "$tmp/scheduler_model"
 for mode in "${modes[@]}"; do
     defines=(-DRZ_HEAP_SCHEDULER="${mode%%-*}")
-    if [[ $mode == 4-heads ]]; then
+    if [[ $mode == 4-heads* ]]; then
         defines+=(-DRZ_HEAP_CHANNEL_HEADS=1)
-    elif [[ $mode == 4-stable ]]; then
+    fi
+    if [[ $mode == *-stable ]]; then
         defines+=(-DRZ_HEAP_STABLE_TAIL=1)
+    elif [[ $mode == *-single ]]; then
+        defines+=(-DRZ_HEAP_STABLE_TAIL=2)
+    fi
+    if [[ $mode == *-defer* ]]; then
+        defines+=(-DRZ_HEAP_DEFER_BLOCKS=1)
     fi
     "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
         src/test/scheduler_native.c -o "$tmp/test-$mode" -lm
@@ -49,9 +55,11 @@ done
 "${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_CHANNEL_HEADS=1 \
     experiments/channel-heads/channel-head-probe.c -o "$tmp/channel-head-probe" -lm
 "$tmp/channel-head-probe"
-"${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_STABLE_TAIL=1 \
-    experiments/stable-tail/stable-tail-probe.c -o "$tmp/stable-tail-probe" -lm
-"$tmp/stable-tail-probe"
+for stable in 1 2; do
+    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_STABLE_TAIL="$stable" \
+        experiments/stable-tail/stable-tail-probe.c -o "$tmp/stable-tail-probe-$stable" -lm
+    "$tmp/stable-tail-probe-$stable"
+done
 
 compare_traces() {
     local mode
