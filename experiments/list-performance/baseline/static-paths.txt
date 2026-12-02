@@ -1,0 +1,8 @@
+off int unique map (77, 10, 0, 3) reset (36, 8, 0, 1) helper (0, 0, 0, 0) dec (16, 2, 0, 0) dec_times 1 sum (129, 20, 0, 4)
+off int shared map (78, 10, 1, 4) reset (16, 2, 0, 1) helper (0, 0, 0, 0) dec (16, 2, 0, 0) dec_times 1 sum (110, 14, 1, 5)
+off str unique map (80, 11, 0, 3) reset (39, 9, 0, 2) helper (0, 0, 0, 0) dec (16, 2, 0, 0) dec_times 2 sum (151, 24, 0, 5)
+off str shared map (81, 11, 1, 4) reset (16, 2, 0, 1) helper (0, 0, 0, 0) dec (16, 2, 0, 0) dec_times 1 sum (113, 15, 1, 5)
+drop int unique map (75, 8, 1, 3) reset (0, 0, 0, 0) helper (44, 8, 1, 0) dec (0, 0, 0, 0) dec_times 0 sum (119, 16, 2, 3)
+drop int shared map (86, 11, 2, 5) reset (16, 2, 0, 1) helper (24, 3, 0, 0) dec (16, 2, 0, 0) dec_times 1 sum (142, 18, 2, 6)
+drop str unique map (75, 8, 1, 3) reset (0, 0, 0, 0) helper (44, 8, 1, 0) dec (0, 0, 0, 0) dec_times 0 sum (119, 16, 2, 3)
+drop str shared map (89, 12, 2, 5) reset (16, 2, 0, 1) helper (24, 3, 0, 0) dec (16, 2, 0, 0) dec_times 1 sum (145, 19, 2, 6)

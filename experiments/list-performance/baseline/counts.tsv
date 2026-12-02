@@ -1,0 +1,97 @@
+source	case	variant	digest	pointer_transfers	immediate_transfers	null_transfers	specialized_drop_hits	specialized_reset_hits	specialized_drop_shared_fallbacks	specialized_reset_shared_fallbacks	specialized_drop_other_fallbacks	specialized_reset_other_fallbacks	ordinary_alloc	ordinary_free	ordinary_reuse	raw_inc_pointer	raw_dec_pointer	box_inc_immediate	box_dec_immediate	generated_inc_immediate	generated_dec_immediate	teardown_signals	teardown_alloc_minus_free
+pure-harness	append-unique	eager-off	109986b8459b7f5b	0	0	0	0	0	0	0	0	0	0	1	64	129	129	0	0	0	0		
+pure-harness	append-unique	eager-drop	109986b8459b7f5b	128	0	0	0	64	0	0	0	0	0	1	64	1	1	0	0	0	0		
+pure-harness	append-unique	eager-immediate	109986b8459b7f5b	0	0	0	0	0	0	0	0	0	0	1	64	129	129	0	0	0	0		
+pure-harness	append-unique	eager-both	109986b8459b7f5b	128	0	0	0	64	0	0	0	0	0	1	64	1	1	0	0	0	0		
+pure-harness	append-unique	drop-guided-off	109986b8459b7f5b	0	0	0	0	0	0	0	0	0	0	1	64	129	129	0	0	0	0		
+pure-harness	append-unique	drop-guided-drop	109986b8459b7f5b	128	0	0	0	64	0	0	0	0	0	1	64	1	1	0	0	0	0		
+pure-harness	append-unique	drop-guided-immediate	109986b8459b7f5b	0	0	0	0	0	0	0	0	0	0	1	64	129	129	0	0	0	0		
+pure-harness	append-unique	drop-guided-both	109986b8459b7f5b	128	0	0	0	64	0	0	0	0	0	1	64	1	1	0	0	0	0		
+pure-harness	append-shared	eager-off	5ba47383dd093663	0	0	0	0	0	0	0	0	0	64	0	0	129	65	0	0	0	0		
+pure-harness	append-shared	eager-drop	5ba47383dd093663	0	0	0	0	0	0	64	0	0	64	0	0	129	65	0	0	0	0		
+pure-harness	append-shared	eager-immediate	5ba47383dd093663	0	0	0	0	0	0	0	0	0	64	0	0	129	65	0	0	0	0		
+pure-harness	append-shared	eager-both	5ba47383dd093663	0	0	0	0	0	0	64	0	0	64	0	0	129	65	0	0	0	0		
+pure-harness	append-shared	drop-guided-off	5ba47383dd093663	0	0	0	0	0	0	0	0	0	64	0	0	129	65	0	0	0	0		
+pure-harness	append-shared	drop-guided-drop	5ba47383dd093663	0	0	0	0	0	0	64	0	0	64	0	0	129	65	0	0	0	0		
+pure-harness	append-shared	drop-guided-immediate	5ba47383dd093663	0	0	0	0	0	0	0	0	0	64	0	0	129	65	0	0	0	0		
+pure-harness	append-shared	drop-guided-both	5ba47383dd093663	0	0	0	0	0	0	64	0	0	64	0	0	129	65	0	0	0	0		
+pure-harness	reverse-unique	eager-off	e77b84cc86c3bec3	0	0	0	0	0	0	0	0	0	1	1	64	193	194	0	0	0	0		
+pure-harness	reverse-unique	eager-drop	e77b84cc86c3bec3	128	0	0	0	64	0	0	0	0	1	1	64	65	66	0	0	0	0		
+pure-harness	reverse-unique	eager-immediate	e77b84cc86c3bec3	0	0	0	0	0	0	0	0	0	1	1	64	193	194	0	0	0	0		
+pure-harness	reverse-unique	eager-both	e77b84cc86c3bec3	128	0	0	0	64	0	0	0	0	1	1	64	65	66	0	0	0	0		
+pure-harness	reverse-unique	drop-guided-off	e77b84cc86c3bec3	0	0	0	0	0	0	0	0	0	1	1	64	193	194	0	0	0	0		
+pure-harness	reverse-unique	drop-guided-drop	e77b84cc86c3bec3	128	0	0	0	64	0	0	0	0	1	1	64	65	66	0	0	0	0		
+pure-harness	reverse-unique	drop-guided-immediate	e77b84cc86c3bec3	0	0	0	0	0	0	0	0	0	1	1	64	193	194	0	0	0	0		
+pure-harness	reverse-unique	drop-guided-both	e77b84cc86c3bec3	128	0	0	0	64	0	0	0	0	1	1	64	65	66	0	0	0	0		
+pure-harness	reverse-shared	eager-off	2d016e0c8f5706a3	0	0	0	0	0	0	0	0	0	65	0	0	193	130	0	0	0	0		
+pure-harness	reverse-shared	eager-drop	2d016e0c8f5706a3	0	0	0	0	0	0	64	0	0	65	0	0	193	130	0	0	0	0		
+pure-harness	reverse-shared	eager-immediate	2d016e0c8f5706a3	0	0	0	0	0	0	0	0	0	65	0	0	193	130	0	0	0	0		
+pure-harness	reverse-shared	eager-both	2d016e0c8f5706a3	0	0	0	0	0	0	64	0	0	65	0	0	193	130	0	0	0	0		
+pure-harness	reverse-shared	drop-guided-off	2d016e0c8f5706a3	0	0	0	0	0	0	0	0	0	65	0	0	193	130	0	0	0	0		
+pure-harness	reverse-shared	drop-guided-drop	2d016e0c8f5706a3	0	0	0	0	0	0	64	0	0	65	0	0	193	130	0	0	0	0		
+pure-harness	reverse-shared	drop-guided-immediate	2d016e0c8f5706a3	0	0	0	0	0	0	0	0	0	65	0	0	193	130	0	0	0	0		
+pure-harness	reverse-shared	drop-guided-both	2d016e0c8f5706a3	0	0	0	0	0	0	64	0	0	65	0	0	193	130	0	0	0	0		
+pure-harness	map-int-unique	eager-off	237ebee6f383bc5f	0	0	0	0	0	0	0	0	0	0	0	65	128	129	64	128	64	64		
+pure-harness	map-int-unique	eager-drop	237ebee6f383bc5f	64	64	0	0	64	0	0	0	0	0	0	65	64	65	0	64	0	64		
+pure-harness	map-int-unique	eager-immediate	237ebee6f383bc5f	0	0	0	0	0	0	0	0	0	0	0	65	128	129	64	128	64	64		
+pure-harness	map-int-unique	eager-both	237ebee6f383bc5f	64	64	0	0	64	0	0	0	0	0	0	65	64	65	0	64	0	64		
+pure-harness	map-int-unique	drop-guided-off	237ebee6f383bc5f	0	0	0	0	0	0	0	0	0	1	1	64	128	130	64	128	64	64		
+pure-harness	map-int-unique	drop-guided-drop	237ebee6f383bc5f	64	64	0	0	64	0	0	0	0	1	1	64	64	66	0	64	0	64		
+pure-harness	map-int-unique	drop-guided-immediate	237ebee6f383bc5f	0	0	0	0	0	0	0	0	0	1	1	64	128	130	64	128	64	64		
+pure-harness	map-int-unique	drop-guided-both	237ebee6f383bc5f	64	64	0	0	64	0	0	0	0	1	1	64	64	66	0	64	0	64		
+pure-harness	map-int-shared	eager-off	0eb34689468cc5ad	0	0	0	0	0	0	0	0	0	65	0	0	128	130	64	64	64	64		
+pure-harness	map-int-shared	eager-drop	0eb34689468cc5ad	0	0	0	0	0	0	64	0	0	65	0	0	128	130	64	64	64	64		
+pure-harness	map-int-shared	eager-immediate	0eb34689468cc5ad	0	0	0	0	0	0	0	0	0	65	0	0	128	130	64	64	64	64		
+pure-harness	map-int-shared	eager-both	0eb34689468cc5ad	0	0	0	0	0	0	64	0	0	65	0	0	128	130	64	64	64	64		
+pure-harness	map-int-shared	drop-guided-off	0eb34689468cc5ad	0	0	0	0	0	0	0	0	0	65	0	0	128	130	64	64	64	64		
+pure-harness	map-int-shared	drop-guided-drop	0eb34689468cc5ad	0	0	0	0	0	0	64	0	0	65	0	0	128	130	64	64	64	64		
+pure-harness	map-int-shared	drop-guided-immediate	0eb34689468cc5ad	0	0	0	0	0	0	0	0	0	65	0	0	128	130	64	64	64	64		
+pure-harness	map-int-shared	drop-guided-both	0eb34689468cc5ad	0	0	0	0	0	0	64	0	0	65	0	0	128	130	64	64	64	64		
+pure-harness	map-unique	eager-off	cc962557fc31141d	0	0	0	0	0	0	0	0	0	0	0	65	192	257	0	0	0	0		
+pure-harness	map-unique	eager-drop	cc962557fc31141d	128	0	0	0	64	0	0	0	0	0	0	65	64	129	0	0	0	0		
+pure-harness	map-unique	eager-immediate	cc962557fc31141d	0	0	0	0	0	0	0	0	0	0	0	65	192	257	0	0	0	0		
+pure-harness	map-unique	eager-both	cc962557fc31141d	128	0	0	0	64	0	0	0	0	0	0	65	64	129	0	0	0	0		
+pure-harness	map-unique	drop-guided-off	cc962557fc31141d	0	0	0	0	0	0	0	0	0	1	1	64	192	258	0	0	0	0		
+pure-harness	map-unique	drop-guided-drop	cc962557fc31141d	128	0	0	0	64	0	0	0	0	1	1	64	64	130	0	0	0	0		
+pure-harness	map-unique	drop-guided-immediate	cc962557fc31141d	0	0	0	0	0	0	0	0	0	1	1	64	192	258	0	0	0	0		
+pure-harness	map-unique	drop-guided-both	cc962557fc31141d	128	0	0	0	64	0	0	0	0	1	1	64	64	130	0	0	0	0		
+pure-harness	map-shared	eager-off	fa8820394f94f5e9	0	0	0	0	0	0	0	0	0	65	0	0	192	194	0	0	0	0		
+pure-harness	map-shared	eager-drop	fa8820394f94f5e9	0	0	0	0	0	0	64	0	0	65	0	0	192	194	0	0	0	0		
+pure-harness	map-shared	eager-immediate	fa8820394f94f5e9	0	0	0	0	0	0	0	0	0	65	0	0	192	194	0	0	0	0		
+pure-harness	map-shared	eager-both	fa8820394f94f5e9	0	0	0	0	0	0	64	0	0	65	0	0	192	194	0	0	0	0		
+pure-harness	map-shared	drop-guided-off	fa8820394f94f5e9	0	0	0	0	0	0	0	0	0	65	0	0	192	194	0	0	0	0		
+pure-harness	map-shared	drop-guided-drop	fa8820394f94f5e9	0	0	0	0	0	0	64	0	0	65	0	0	192	194	0	0	0	0		
+pure-harness	map-shared	drop-guided-immediate	fa8820394f94f5e9	0	0	0	0	0	0	0	0	0	65	0	0	192	194	0	0	0	0		
+pure-harness	map-shared	drop-guided-both	fa8820394f94f5e9	0	0	0	0	0	0	64	0	0	65	0	0	192	194	0	0	0	0		
+pure-harness	list-heavy	eager-off	c0d279a3c355a165	0	0	0	0	0	0	0	0	0	103936	103936	0	258048	433664	111104	208000	68096	107520	0	0
+pure-harness	list-heavy	eager-drop	c0d279a3c355a165	0	0	0	0	0	28672	28672	0	0	103936	103936	0	258048	433664	111104	208000	68096	107520	0	0
+pure-harness	list-heavy	eager-immediate	c0d279a3c355a165	0	0	0	0	0	0	0	0	0	103936	103936	0	258048	433664	111104	208000	68096	107520	0	0
+pure-harness	list-heavy	eager-both	c0d279a3c355a165	0	0	0	0	0	28672	28672	0	0	103936	103936	0	258048	433664	111104	208000	68096	107520	0	0
+pure-harness	list-heavy	drop-guided-off	c0d279a3c355a165	0	0	0	0	0	0	0	0	0	103936	103936	0	247296	422912	111104	208000	68096	107520	0	0
+pure-harness	list-heavy	drop-guided-drop	c0d279a3c355a165	0	0	0	0	0	28672	28672	0	0	103936	103936	0	247296	422912	111104	208000	68096	107520	0	0
+pure-harness	list-heavy	drop-guided-immediate	c0d279a3c355a165	0	0	0	0	0	0	0	0	0	103936	103936	0	247296	422912	111104	208000	68096	107520	0	0
+pure-harness	list-heavy	drop-guided-both	c0d279a3c355a165	0	0	0	0	0	28672	28672	0	0	103936	103936	0	247296	422912	111104	208000	68096	107520	0	0
+combined-archive	list-heavy	eager-off	70fe8141c78de725	0	0	0	0	0	0	0	0	0	831488	831488	0	2064384	3469312	888832	1663104	544768	860160	0	0
+combined-archive	list-heavy	eager-drop	70fe8141c78de725	0	0	0	0	0	229376	229376	0	0	831488	831488	0	2064384	3469312	888832	1663104	544768	860160	0	0
+combined-archive	list-heavy	eager-immediate	70fe8141c78de725	0	0	0	0	0	0	0	0	0	831488	831488	0	2064384	3469312	888832	1663104	544768	860160	0	0
+combined-archive	list-heavy	eager-both	70fe8141c78de725	0	0	0	0	0	229376	229376	0	0	831488	831488	0	2064384	3469312	888832	1663104	544768	860160	0	0
+combined-archive	list-heavy	drop-guided-off	70fe8141c78de725	0	0	0	0	0	0	0	0	0	831488	831488	0	1978368	3383296	888832	1663104	544768	860160	0	0
+combined-archive	list-heavy	drop-guided-drop	70fe8141c78de725	0	0	0	0	0	229376	229376	0	0	831488	831488	0	1978368	3383296	888832	1663104	544768	860160	0	0
+combined-archive	list-heavy	drop-guided-immediate	70fe8141c78de725	0	0	0	0	0	0	0	0	0	831488	831488	0	1978368	3383296	888832	1663104	544768	860160	0	0
+combined-archive	list-heavy	drop-guided-both	70fe8141c78de725	0	0	0	0	0	229376	229376	0	0	831488	831488	0	1978368	3383296	888832	1663104	544768	860160	0	0
+combined-archive	dashboard-sparse	eager-off	988c17af138af005	0	0	0	0	0	0	0	0	0	68672	66624	17408	288736	450560	100704	150528	55712	85312	0	0
+combined-archive	dashboard-sparse	eager-drop	988c17af138af005	15360	6656	0	9728	6144	30080	3584	0	0	68672	66624	17408	273376	425472	94048	143872	49056	85312	0	0
+combined-archive	dashboard-sparse	eager-immediate	988c17af138af005	0	0	0	0	0	0	0	0	0	68672	66624	17408	288736	450560	96608	144896	51616	79680	0	0
+combined-archive	dashboard-sparse	eager-both	988c17af138af005	15360	6656	0	9728	6144	30080	3584	0	0	68672	66624	17408	273376	425472	89952	138240	44960	79680	0	0
+combined-archive	dashboard-sparse	drop-guided-off	988c17af138af005	0	0	0	0	0	0	0	0	0	69696	67648	16384	286688	449536	100704	150528	55712	85312	0	0
+combined-archive	dashboard-sparse	drop-guided-drop	988c17af138af005	15360	6656	0	9728	6144	30080	3584	0	0	69696	67648	16384	271328	424448	94048	143872	49056	85312	0	0
+combined-archive	dashboard-sparse	drop-guided-immediate	988c17af138af005	0	0	0	0	0	0	0	0	0	69696	67648	16384	286688	449536	96608	144896	51616	79680	0	0
+combined-archive	dashboard-sparse	drop-guided-both	988c17af138af005	15360	6656	0	9728	6144	30080	3584	0	0	69696	67648	16384	271328	424448	89952	138240	44960	79680	0	0
+combined-archive	dashboard-dense	eager-off	16659bbf4ae12e79	0	0	0	0	0	0	0	0	0	1241152	1237568	556032	4088288	6599808	1854304	2890112	1312288	1474624	0	0
+combined-archive	dashboard-dense	eager-drop	16659bbf4ae12e79	521728	497152	0	57344	480768	320768	256768	0	0	1241152	1237568	556032	3566560	6020736	1357152	2392960	815136	1474624	0	0
+combined-archive	dashboard-dense	eager-immediate	16659bbf4ae12e79	0	0	0	0	0	0	0	0	0	1241152	1237568	556032	4088288	6599808	1723232	2567808	1181216	1152320	0	0
+combined-archive	dashboard-dense	eager-both	16659bbf4ae12e79	521728	497152	0	57344	480768	320768	256768	0	0	1241152	1237568	556032	3566560	6020736	1226080	2070656	684064	1152320	0	0
+combined-archive	dashboard-dense	drop-guided-off	16659bbf4ae12e79	0	0	0	0	0	0	0	0	0	1242688	1239104	554496	4022752	6535808	1854304	2890112	1312288	1474624	0	0
+combined-archive	dashboard-dense	drop-guided-drop	16659bbf4ae12e79	521728	497152	0	57344	480768	320768	256768	0	0	1242688	1239104	554496	3501024	5956736	1357152	2392960	815136	1474624	0	0
+combined-archive	dashboard-dense	drop-guided-immediate	16659bbf4ae12e79	0	0	0	0	0	0	0	0	0	1242688	1239104	554496	4022752	6535808	1723232	2567808	1181216	1152320	0	0
+combined-archive	dashboard-dense	drop-guided-both	16659bbf4ae12e79	521728	497152	0	57344	480768	320768	256768	0	0	1242688	1239104	554496	3501024	5956736	1226080	2070656	684064	1152320	0	0
