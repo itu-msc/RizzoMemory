@@ -64,7 +64,7 @@ First long trial, pooled hit median / p95 in microseconds:
 | Scattered, wall CPU 2 | 17.24 / 17.91 | 16.74 / 18.31 | 14.68 / 16.83 |
 | Scattered, thread CPU 4 | 17.88 / 19.15 | 17.36 / 18.41 | 15.39 / 16.28 |
 
-The added six-mode repeats include deferral plus the original guard. Pooled hit p95 for clustered on CPU 4 is 12.60 / 12.28 / 11.05 / 10.59 µs for plain 4, 4-stable, 4-defer-stable and 4-defer-single. On CPU 2 it is 13.15 / 12.87 / 10.68 / 11.03 µs. The median difference between the combined guards is about 0.1 µs or less. The scattered thread-clock repeat had much higher tails in all variants. This is a negative result for any claim of uniform tail latency. Both combined variants beat plain ready blocks in the long repeats, but neither guard consistently beats the other.
+The added six-mode repeats include deferral plus the original guard. Pooled hit p95 for clustered on CPU 4 is 12.60 / 12.28 / 11.05 / 10.59 µs for plain 4, 4-stable, 4-defer-stable and 4-defer-single. On CPU 2 it is 13.15 / 12.87 / 10.68 / 11.03 µs. The median difference between the combined guards is about 0.1 µs or less. Standalone deferral also raised scattered hit p95 in the second CPU 4 wall-clock trial. Plain mode 4 measured 17.18 / 18.70 µs, versus 15.58 / 25.04 µs with deferral alone. The three runs with the most tail observations accounted for 95.7% of observations at or above the deferral p95. This regression matters for the independent deferral candidate. Measure its tails on another machine before considering a default change. The scattered thread-clock repeat had much higher tails in all variants. This is a negative result for any claim of uniform tail latency. Both combined variants beat plain ready blocks in the long repeats, but neither guard consistently beats the other.
 
 Roughly 53% to 73% of the clustered wall-clock observations at or above pooled p95 in the first CPU 4 trial occur in the three runs with the most tail observations out of 24. The seven hit positions in the eight-event cycle have similar tail counts. Clustering by process persists with thread CPU time. This evidence does not identify a deterministic slow position or establish that the original regression came from preemption. Process-level conditions, allocator/cache state and frequency remain hypotheses. No causal explanation for the original +25% is established. Retain the opt-in designation.
 
@@ -147,6 +147,12 @@ Further work, in priority order:
 3. Avoid rebuilding changed wait edges on singleton rewires by preserving the edge allocation and relinking its target. Channel-head growth, deletion of the final head, failed allocation and source ownership make this more involved than singleton decoding. Measure first.
 4. For `sync` clocks, resume the general collector at the already discovered sync node instead of walking preceding LaterApp nodes twice. Measure deep LaterApp chains and normalized duplicate branches before adding complexity.
 5. Investigate specialization of the known `mk_sig` continuation while retaining per-owner evaluation and closure-sensitive equality. Review alongside, but do not merge into, the independent destination-passing effort. Do not remove the outer tick check for indexed candidates until exact candidate membership, retirement, rewiring and watch semantics are established.
+
+## Council review
+
+Both reviewers independently inspected the same runtime, tests and measurements. The initial review of `2d910dd` scored 8.4 (Astra) and 8.3 (Sol). The first candidate review of `4868272` scored 9.1 and 8.8. It prompted the descending-key and channel-head failure tests, production differential checks, explicit rejection of unsupported singleton modes, and additional combined-guard comparisons.
+
+The final review of `c596eed9bea8c493988349840f1a3e133959aaf5` scored **9.3 (Astra) and 9.2 (Sol)**. Both exceed the 9.0 review threshold. Neither identified a blocking correctness issue. Both recommended independent opt-in review of deferred block registration and retaining singleton refresh as an option. Both identified the standalone deferral scattered p95 regression as worth emphasizing; it is now included above. No runtime changes followed the final review. No separate Sol loop was needed because the Council follow-up resolved the coverage findings without changing runtime behavior.
 
 ## Reproduction
 

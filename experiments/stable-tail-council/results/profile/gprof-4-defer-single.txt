@@ -1,8 +1,8 @@
 Flat profile:
 
 Each sample counts as 0.01 seconds.
-  %   cumulative   self              self     total           
- time   seconds   seconds    calls  us/call  us/call  name    
+  %   cumulative   self              self     total
+ time   seconds   seconds    calls  us/call  us/call  name
  17.68      0.35     0.35 29425664     0.01     0.01  rizz_mk_sig
  16.16      0.67     0.32 58834944     0.01     0.02  rz_apply1
  15.66      0.98     0.31     4104    75.55   461.80  step
