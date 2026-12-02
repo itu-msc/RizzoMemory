@@ -1,0 +1,303 @@
+{
+  "web": {
+    "eager-both-npm-test.log": {
+      "path": "/tmp/rizzo-perceus-web.LcZF7O/eager-both-npm-test.log",
+      "sha256": "1a1e72bd30abcfb090fdb4f8bb680da52a6b918e81793b5777290194e5079b80",
+      "summary": [
+        "  \u2713  18 tests/todo.spec.js:158:5 \u203a DOM \u203a restores titles, completion, filter, and the next ID after reload (859ms)",
+        "  \u2713  20 tests/keyed-list.spec.js:276:1 \u203a updates keyed rows at the DOM-only URL without requesting React (431ms)",
+        "  \u2713  19 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet js, 1280 rows, commits edits and keeps the workbook across pages (946ms)",
+        "  \u2713  21 tests/todo.spec.js:192:5 \u203a DOM \u203a keeps the editor focused across pointer updates until its row is filtered out (566ms)",
+        "  \u2713  23 tests/todo.spec.js:230:5 \u203a DOM \u203a keeps a distant desktop row accessible and usable after scrolling (418ms)",
+        "  \u2713  22 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet js, 1280 rows, replays a trace and resets workbook lifetimes (654ms)",
+        "  \u2713  24 tests/todo.spec.js:295:5 \u203a DOM \u203a releases hidden row subscriptions and disposes the model on pagehide (723ms)",
+        "  \u2713  25 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet wasm, 128 rows, commits edits and keeps the workbook across pages (877ms)",
+        "  \u2713  26 tests/todo.spec.js:327:5 \u203a DOM \u203a recovers from corrupt local storage on the next save (455ms)",
+        "  \u2713  27 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet wasm, 128 rows, replays a trace and resets workbook lifetimes (853ms)",
+        "  \u2713  28 tests/todo.spec.js:78:5 \u203a React \u203a adds, edits, filters, and deletes tasks (1.2s)",
+        "  \u2713  29 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet wasm, 1280 rows, commits edits and keeps the workbook across pages (847ms)",
+        "  \u2713  30 tests/todo.spec.js:158:5 \u203a React \u203a restores titles, completion, filter, and the next ID after reload (699ms)",
+        "  \u2713  31 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet wasm, 1280 rows, replays a trace and resets workbook lifetimes (681ms)",
+        "  \u2713  32 tests/todo.spec.js:192:5 \u203a React \u203a keeps the editor focused across pointer updates until its row is filtered out (654ms)",
+        "  \u2713  33 tests/todo.spec.js:230:5 \u203a React \u203a keeps a distant desktop row accessible and usable after scrolling (485ms)",
+        "  \u2713  34 tests/todo.spec.js:295:5 \u203a React \u203a releases hidden row subscriptions and disposes the model on pagehide (738ms)",
+        "  \u2713  35 tests/todo.spec.js:327:5 \u203a React \u203a recovers from corrupt local storage on the next save (319ms)",
+        "",
+        "  35 passed (14.9s)"
+      ]
+    },
+    "drop-guided-both-destination4-npm-test.log": {
+      "path": "/tmp/rizzo-perceus-web.LcZF7O/drop-guided-both-destination4-npm-test.log",
+      "sha256": "0f445bef08911c70a3766c39b15b023b36e09c5ea7fae23f1b450c8d85e8bbdf",
+      "summary": [
+        "  \u2713  18 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet js, 1280 rows, commits edits and keeps the workbook across pages (1.0s)",
+        "  \u2713  19 tests/keyed-list.spec.js:276:1 \u203a updates keyed rows at the DOM-only URL without requesting React (459ms)",
+        "  \u2713  20 tests/todo.spec.js:158:5 \u203a DOM \u203a restores titles, completion, filter, and the next ID after reload (776ms)",
+        "  \u2713  21 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet js, 1280 rows, replays a trace and resets workbook lifetimes (781ms)",
+        "  \u2713  22 tests/todo.spec.js:192:5 \u203a DOM \u203a keeps the editor focused across pointer updates until its row is filtered out (625ms)",
+        "  \u2713  23 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet wasm, 128 rows, commits edits and keeps the workbook across pages (895ms)",
+        "  \u2713  24 tests/todo.spec.js:230:5 \u203a DOM \u203a keeps a distant desktop row accessible and usable after scrolling (460ms)",
+        "  \u2713  25 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet wasm, 128 rows, replays a trace and resets workbook lifetimes (599ms)",
+        "  \u2713  26 tests/todo.spec.js:295:5 \u203a DOM \u203a releases hidden row subscriptions and disposes the model on pagehide (767ms)",
+        "  \u2713  28 tests/todo.spec.js:327:5 \u203a DOM \u203a recovers from corrupt local storage on the next save (313ms)",
+        "  \u2713  27 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet wasm, 1280 rows, commits edits and keeps the workbook across pages (887ms)",
+        "  \u2713  30 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet wasm, 1280 rows, replays a trace and resets workbook lifetimes (592ms)",
+        "  \u2713  29 tests/todo.spec.js:78:5 \u203a React \u203a adds, edits, filters, and deletes tasks (893ms)",
+        "  \u2713  31 tests/todo.spec.js:158:5 \u203a React \u203a restores titles, completion, filter, and the next ID after reload (611ms)",
+        "  \u2713  32 tests/todo.spec.js:192:5 \u203a React \u203a keeps the editor focused across pointer updates until its row is filtered out (511ms)",
+        "  \u2713  33 tests/todo.spec.js:230:5 \u203a React \u203a keeps a distant desktop row accessible and usable after scrolling (404ms)",
+        "  \u2713  34 tests/todo.spec.js:295:5 \u203a React \u203a releases hidden row subscriptions and disposes the model on pagehide (774ms)",
+        "  \u2713  35 tests/todo.spec.js:327:5 \u203a React \u203a recovers from corrupt local storage on the next save (353ms)",
+        "",
+        "  35 passed (16.1s)"
+      ]
+    },
+    "generated-c-witnesses.log": {
+      "path": "/tmp/rizzo-perceus-web.LcZF7O/generated-c-witnesses.log",
+      "sha256": "98a2664bcaab29b092f0c70218b6e0dd9c2ae3144bc481de02ad9768715a3bde",
+      "summary": [
+        "  specialization example eager-both/nested.c:277 if (rz_perceus_try_drop(rizz_event, UINT64_C(0x7), true)) {",
+        "todo [0, 76, 94] [4, 44, 89] [32, 5]",
+        "  sha256 49113daa651489d1149ec41d4dc3986a6c87a491e1f4d1320a051cef99a25e93",
+        "  specialization example eager-both/todo.c:430 if (!rz_perceus_try_drop(rizz_result, UINT64_C(0xf), false)) {",
+        "spreadsheet [0, 28, 61] [5, 21, 49] [7, 12]",
+        "  sha256 72d439475f2941c484a3a73ca2ebb87cc673ffe415630b2328b1729f2b12090c",
+        "  specialization example eager-both/spreadsheet.c:218 if (!rz_perceus_try_drop(rizz_update, UINT64_C(0x1), false)) {",
+        "drop-guided model off(drop,inc,dec) both(drop,inc,dec) omitted inc/dec",
+        "model [0, 31, 52] [6, 28, 48] [3, 4]",
+        "  sha256 e741ef1e4bf547b3d1f55631d4231dc9eaf91e4096a6b1d3a5dfd38522d297c4",
+        "  specialization example drop-guided-both-destination4/model.c:74 if (!rz_perceus_try_drop(rizz_fst_arg0, UINT64_C(0x1), false)) {",
+        "nested [0, 20, 38] [3, 15, 34] [5, 4]",
+        "  sha256 fda209aac9264015cdf2ce7a591d909b4390482e658d0e5daf69ab760077c578",
+        "  specialization example drop-guided-both-destination4/nested.c:241 if (!rz_perceus_try_drop(rizz_state, UINT64_C(0x3), false)) {",
+        "todo [0, 75, 94] [4, 43, 89] [32, 5]",
+        "  sha256 567a459fafb4380e0b613cb5da39d5a955f92ab6cb925038416b5c4de46d5b94",
+        "  specialization example drop-guided-both-destination4/todo.c:428 if (!rz_perceus_try_drop(rizz_result, UINT64_C(0xf), false)) {",
+        "spreadsheet [0, 27, 61] [5, 20, 49] [7, 12]",
+        "  sha256 08033faf16aeebcb1cc971caf826b038c959465a0e7060249a43fd668ecd91ea",
+        "  specialization example drop-guided-both-destination4/spreadsheet.c:218 if (!rz_perceus_try_drop(rizz_update, UINT64_C(0x1), false)) {"
+      ]
+    },
+    "extra-cleanup.log": {
+      "path": "/tmp/rizzo-perceus-web.LcZF7O/extra-cleanup.log",
+      "sha256": "90cdd6ec3ec539124a90de2b6709f1d18ac9d8c88f1e77d11f0277f3d03fda51",
+      "summary": [
+        "eager-both nested 10 two-instance lifetimes, semantic SHA256 9f46b416d41cb168662d82d0446f67b6716b679dec9d70cff920bbd9fda65c4f live signals 0",
+        "eager-both spreadsheet scheduler export undefined",
+        "eager-both spreadsheet-counted scheduler export undefined",
+        "drop-guided-both-destination4 nested 10 two-instance lifetimes, semantic SHA256 9f46b416d41cb168662d82d0446f67b6716b679dec9d70cff920bbd9fda65c4f live signals 0",
+        "drop-guided-both-destination4 spreadsheet scheduler export 4",
+        "drop-guided-both-destination4 spreadsheet-counted scheduler export 4"
+      ]
+    },
+    "compiler-source-sha256.txt": {
+      "path": "/tmp/rizzo-perceus-web.LcZF7O/compiler-source-sha256.txt",
+      "sha256": "510dfd0eaf42ade2fcfea25885ae0ff2a2fa2be3095ec41e0473b4996a189be2",
+      "summary": [
+        "ca413d562eb755ec6904b0edd6f1f372c9402c897b6718feacf0b62580dfda3f  build/default/src/bin/main.exe",
+        "7f92ac0e44ce268ba3e412ad9043a3066d944f9cc4f81c2883cc9b9b670a70ae  build/default/src/lib/rizzoc.ml",
+        "5cf88f3329b43f134503d094b78dd7293d49d0c7744514b73afe220ab76d24fa  build/default/src/lib/backend_c.ml",
+        "a3782214d33a4189179fbedf17f1ed1c1e85c6cfa2633d179b718b8b20d44676  build/default/src/lib/perceus_immediate.ml",
+        "ff907df9edd257dadbde3b885f3c918412b5f3127984856931bb1594b86818f5  src/runtime/core.h",
+        "a30f4a3bd6d8f08fae643bc65085c839f58fdb7e66e2459a8a82916b72437f33  src/runtime/heap.h"
+      ]
+    },
+    "eager-both/sha256.txt": {
+      "path": "/tmp/rizzo-perceus-web.LcZF7O/eager-both/sha256.txt",
+      "sha256": "776779eeee7eafc47407ba2f2f33f99db96d849612a5e63dc6b3cb09db5b5f58",
+      "summary": [
+        "80927b1475315fbd6d3dbebee3b5e3f0fae35c871453c830beaf21bda175d0bf  model.c",
+        "b2a232ff490b884e07eb758bb46409dc74743df736cc54a240275b585a2ef1cc  nested.c",
+        "f1415e8894f54cc379aa320ebfe5149470d235cc1a6a2456e43390548cfe48bd  spreadsheet-counted.c",
+        "72d439475f2941c484a3a73ca2ebb87cc673ffe415630b2328b1729f2b12090c  spreadsheet.c",
+        "49113daa651489d1149ec41d4dc3986a6c87a491e1f4d1320a051cef99a25e93  todo.c",
+        "35a64bcd0052a0756f92d4c5271fd29c10271289be00a0d523d2a536beb3d34b  nested.mjs",
+        "a3586b94288b72139b16b66edae0ac42930911414edd4b70e994f5e4a23cf3dd  rizzo.mjs",
+        "37af7e5d86d0b9c0967da2f72a9113ea826785355e957716e1670744b504be05  spreadsheet-counted.mjs",
+        "67498d7b738fd5de9bc4d31a2512e1fc990d24cdbc30367db422448b9663d13d  spreadsheet.mjs",
+        "f6f2de845224a6683782914217c0ab5e3f2fe10865cc54fcf1e461c21e6d9f71  todo.mjs",
+        "1992014b9c7d8e7dae274c1d11518bb72afd389478d6fc83b6047dec45914d17  nested.wasm",
+        "97851a8d0e72408dc3b2b52b0164bc203901e5f9d50df420e0db969d84f97977  rizzo.wasm",
+        "24864b69ca1bc4c51f98df0a3b054fef755fbabef56892e78222cd25d1edd4a1  spreadsheet-counted.wasm",
+        "6228913bd22a140c731a0d8e30f189aa7ef27adf5ca7759c323c865a1df64160  spreadsheet.wasm",
+        "49e43fbf0dce79b28a200604b461adfe220fcbd58aae21cf8ece1cf8d85f9026  todo.wasm"
+      ]
+    },
+    "drop-guided-both-destination4/sha256.txt": {
+      "path": "/tmp/rizzo-perceus-web.LcZF7O/drop-guided-both-destination4/sha256.txt",
+      "sha256": "7b2c2ff56135fea26f73942bc51758deedf862e16de432d7ddb916de3b74fc77",
+      "summary": [
+        "e741ef1e4bf547b3d1f55631d4231dc9eaf91e4096a6b1d3a5dfd38522d297c4  model.c",
+        "fda209aac9264015cdf2ce7a591d909b4390482e658d0e5daf69ab760077c578  nested.c",
+        "c49b56f9990b8decf920b1dd288717050106960e7bfa19f8d5cb185afb61160d  spreadsheet-counted.c",
+        "08033faf16aeebcb1cc971caf826b038c959465a0e7060249a43fd668ecd91ea  spreadsheet.c",
+        "567a459fafb4380e0b613cb5da39d5a955f92ab6cb925038416b5c4de46d5b94  todo.c",
+        "35a64bcd0052a0756f92d4c5271fd29c10271289be00a0d523d2a536beb3d34b  nested.mjs",
+        "a3586b94288b72139b16b66edae0ac42930911414edd4b70e994f5e4a23cf3dd  rizzo.mjs",
+        "902e19f08c19e38a0c604603ec0c7c24ee5ebeef9c0ca7353cf196d49251377f  spreadsheet-counted.mjs",
+        "21533f7e291778d2d54111d3c27bf95bda0fb50b94c3f06178dd52ab2fed1da2  spreadsheet.mjs",
+        "f6f2de845224a6683782914217c0ab5e3f2fe10865cc54fcf1e461c21e6d9f71  todo.mjs",
+        "9d85e6a931f69e7cc6647025d39646ac1be1eede81c3eae3685e0dc27ba40b71  nested.wasm",
+        "a5ae4a9c1e76b401e53ea2c2b46966626e31ff84f46cad25b3fecf25a1b9c6b1  rizzo.wasm",
+        "e8d0e1141c5629142e6c0ef58d909c3054fee7eeb8c933a2a41b8aa807c3bb9c  spreadsheet-counted.wasm",
+        "ae48a1ac15352f1fef956f64f728994c54e28a04791e14d4dd71bfe0051440e8  spreadsheet.wasm",
+        "dadbc0ed510c7139a4f068bc559cf6e8f8f39eb58d25351f3d4310cda3a07194  todo.wasm"
+      ]
+    }
+  },
+  "note": "Recorded actual compiler to Wasm isolated eager and combined drop-guided, destination and scheduler 4, all 35 browser tests each.",
+  "tested_revision": "7b8b56f",
+  "native": {
+    "native-default.log": {
+      "path": "/tmp/rizzo-perceus-tests.yohMiV/native-default.log",
+      "sha256": "36d5ea4ab260c2e9aec7160f9e25dcbc1bbb886faf88ebebd8c63a545ff9aa81",
+      "summary": [
+        "  [OK]          END TO END TESTS                   18   global closure applic...",
+        "  [OK]          END TO END TESTS                   19   annotated local closu...",
+        "  [OK]          END TO END TESTS                   20   annotated global call...",
+        "  [OK]          END TO END TESTS                   21   reset preserves globa...",
+        "  [OK]          END TO END TESTS                   22   reset preserves proje...",
+        "  [OK]          CALLABLE REGRESSION TESTS           0   nested global closure...",
+        "  [OK]          CALLABLE REGRESSION TESTS           1   captured local closur...",
+        "  [OK]          CALLABLE REGRESSION TESTS           2   annotated captured lo...",
+        "  [OK]          CALLABLE REGRESSION TESTS           3   annotated global clos...",
+        "  [OK]          CALLABLE REGRESSION TESTS           4   annotated conditional...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          0   borrowed values survi...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          1   owned local reuses pa...",
+        "",
+        "Full test results in `/tmp/rizzo-perceus-tests.yohMiV/checkout/_build/default/src/test/_build/_tests/Rizzo Location Tests'.",
+        "Test Successful in 14.652s. 186 tests run."
+      ]
+    },
+    "native-both.log": {
+      "path": "/tmp/rizzo-perceus-tests.yohMiV/native-both.log",
+      "sha256": "48122a262c0e892271e46f5f382dd87c9913153ab38dfba2d255edb2d7e7950f",
+      "summary": [
+        "  [OK]          END TO END TESTS                   18   global closure applic...",
+        "  [OK]          END TO END TESTS                   19   annotated local closu...",
+        "  [OK]          END TO END TESTS                   20   annotated global call...",
+        "  [OK]          END TO END TESTS                   21   reset preserves globa...",
+        "  [OK]          END TO END TESTS                   22   reset preserves proje...",
+        "  [OK]          CALLABLE REGRESSION TESTS           0   nested global closure...",
+        "  [OK]          CALLABLE REGRESSION TESTS           1   captured local closur...",
+        "  [OK]          CALLABLE REGRESSION TESTS           2   annotated captured lo...",
+        "  [OK]          CALLABLE REGRESSION TESTS           3   annotated global clos...",
+        "  [OK]          CALLABLE REGRESSION TESTS           4   annotated conditional...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          0   borrowed values survi...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          1   owned local reuses pa...",
+        "",
+        "Full test results in `/tmp/rizzo-perceus-tests.yohMiV/checkout/_build/default/src/test/_build/_tests/Rizzo Location Tests'.",
+        "Test Successful in 16.946s. 186 tests run."
+      ]
+    },
+    "native-both-drop-guided.log": {
+      "path": "/tmp/rizzo-perceus-tests.yohMiV/native-both-drop-guided.log",
+      "sha256": "be3499037a934a801332a3bf788ff3ea7aee711e1b5cb5bf17ba0e9f49ce2eb9",
+      "summary": [
+        "  [OK]          END TO END TESTS                   18   global closure applic...",
+        "  [OK]          END TO END TESTS                   19   annotated local closu...",
+        "  [OK]          END TO END TESTS                   20   annotated global call...",
+        "  [OK]          END TO END TESTS                   21   reset preserves globa...",
+        "  [OK]          END TO END TESTS                   22   reset preserves proje...",
+        "  [OK]          CALLABLE REGRESSION TESTS           0   nested global closure...",
+        "  [OK]          CALLABLE REGRESSION TESTS           1   captured local closur...",
+        "  [OK]          CALLABLE REGRESSION TESTS           2   annotated captured lo...",
+        "  [OK]          CALLABLE REGRESSION TESTS           3   annotated global clos...",
+        "  [OK]          CALLABLE REGRESSION TESTS           4   annotated conditional...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          0   borrowed values survi...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          1   owned local reuses pa...",
+        "",
+        "Full test results in `/tmp/rizzo-perceus-tests.yohMiV/checkout/_build/default/src/test/_build/_tests/Rizzo Location Tests'.",
+        "Test Successful in 18.926s. 186 tests run."
+      ]
+    },
+    "scheduler-verification.log": {
+      "path": "/tmp/rizzo-perceus-tests.yohMiV/scheduler-verification.log",
+      "sha256": "a249dbfbee127280783e2e1d17570a651a3d723ecb1a36dd316e954a8475c4a1",
+      "summary": [
+        "90427ce007106e4f50e86657303e4621d007e9b24ce3c5205cb60595a8c6d5bf scheduler-both-drop-guided-sanitized/trace-4-dest-3735928559",
+        "482c51a737661f5e12f8d0159a80148fe1d89e2880ecd389f65d7adbe1befb25 scheduler-both-drop-guided-sanitized/trace-4-dest-deterministic",
+        "482c51a737661f5e12f8d0159a80148fe1d89e2880ecd389f65d7adbe1befb25 scheduler-both-drop-guided-sanitized/trace-4-deterministic",
+        "a3c943c3bfc398c395ab9709b5cfdd53455bee87153145f22dac1b665d7b3e33 scheduler-both-drop-guided-sanitized/trace-4-heads-1",
+        "f870b45a46b673ae098e12a37e26056d608e2a0100ea8f3d553c569d845f9034 scheduler-both-drop-guided-sanitized/trace-4-heads-2654435769",
+        "90427ce007106e4f50e86657303e4621d007e9b24ce3c5205cb60595a8c6d5bf scheduler-both-drop-guided-sanitized/trace-4-heads-3735928559",
+        "482c51a737661f5e12f8d0159a80148fe1d89e2880ecd389f65d7adbe1befb25 scheduler-both-drop-guided-sanitized/trace-4-heads-deterministic",
+        "a3c943c3bfc398c395ab9709b5cfdd53455bee87153145f22dac1b665d7b3e33 scheduler-both-drop-guided-sanitized/trace-4-stable-1",
+        "f870b45a46b673ae098e12a37e26056d608e2a0100ea8f3d553c569d845f9034 scheduler-both-drop-guided-sanitized/trace-4-stable-2654435769",
+        "90427ce007106e4f50e86657303e4621d007e9b24ce3c5205cb60595a8c6d5bf scheduler-both-drop-guided-sanitized/trace-4-stable-3735928559",
+        "482c51a737661f5e12f8d0159a80148fe1d89e2880ecd389f65d7adbe1befb25 scheduler-both-drop-guided-sanitized/trace-4-stable-deterministic",
+        "scheduler-both-drop-guided-sanitized: passed; 48 traces exact against default ASan/UBSan",
+        "generated fa8ad3e7eb24d97fc3b9a7c7360466dac876dcd4b4191d31c61f1aaad6c2d558 /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/rizzo-scheduler.bdfNFi/scheduler_model.c",
+        "generated d0b4c9b94f4acd019cc2f35804ac754e78997b354658ba6d8fb5abf560d01c4e /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/rizzo-scheduler.bdfNFi/destination-test-generated.c",
+        "All 180 traces are byte-for-byte identical to the corresponding scheduler and seed in default sanitizer runs."
+      ]
+    },
+    "cli/verification.log": {
+      "path": "/tmp/rizzo-perceus-tests.yohMiV/cli/verification.log",
+      "sha256": "e949a47d0acfc5ad10535292c40bdb79e790846744212aa9fed53a5a53212e72",
+      "summary": [
+        "eager: default/off exact pinned baseline C SHA-256 f2d8b4f94aab142de5a40430cb51259cef99f93e87c68c13e9f5497ef592e4d9; all 4 Perceus modes produce distinct C and compile",
+        "drop-guided: default/off exact pinned baseline C SHA-256 891c531f0d52c1bdab3265bd59b79b168191131a1851f8797e986f7fbef4ac36; all 4 Perceus modes produce distinct C and compile",
+        "disabled: default/off exact pinned baseline C SHA-256 9b7d6038d8f14371abffcd39f27079c964bde17ddf335f4595605b65c5aee032; all 4 Perceus modes produce distinct C and compile",
+        "off: env equals CLI, explicit CLI overrides invalid env",
+        "drop: env equals CLI, explicit CLI overrides invalid env",
+        "immediate: env equals CLI, explicit CLI overrides invalid env",
+        "both: env equals CLI, explicit CLI overrides invalid env",
+        "non-matching valid env/CLI: explicit CLI wins",
+        "precedence-bogus-None: rejected, exit 2, no generated C",
+        "precedence--None: rejected, exit 2, no generated C",
+        "precedence-None-bogus: rejected, exit 2, no generated C",
+        "precedence-both-bogus: rejected, exit 2, no generated C"
+      ]
+    },
+    "final-compiler-source-sha256": {
+      "path": "/tmp/rizzo-perceus-tests.yohMiV/final-compiler-source-sha256",
+      "sha256": "9a47a8f227a7d7f898d283e7ae4afced92bba56719e519dc3d00f6110a22d2e6",
+      "summary": [
+        "ae4735e223781879b0e55bda277dfa141543a98466be18eb2ad8da197eec15ee  src/test/test_int_ops.ml",
+        "4a2922705dad4cf1ff750992924a9c34101766f9f110f18f44ca6072b29f7f88  src/test/test_lambda.ml",
+        "0872d4a31468d54fb2cbdf13c04144d069f85b1105149d56a1a19c7a9754be90  src/test/test_language_service.ml",
+        "d63b3fc6d15b5cbc2239a5b6b3edf8170794fe263607fc9d26e42a5be7b8a264  src/test/test_lift.ml",
+        "14f316bb154b33ece0df484722183f429c18b3d07e74c0a6d6e5b238a8fc27cb  src/test/test_map2.ml",
+        "8a7bc9a0fcc3de14d9bb6dd7e9ff4e65018d7fef6d82f3b9555c5f97ac2138a7  src/test/test_ownership_regressions.ml",
+        "382e60b0316c8805614fe5d79db236e8dd0f5d153f772d766ad69406df2fc4a9  src/test/test_parser.ml",
+        "c17c99cca996f1c5d944d605e1677822639313cc9ec514db8219f1cb2e87ead2  src/test/test_patterns.ml",
+        "6da4bb5ccda41945a6764808fdd3f277ee88e4db907d582dd6b5d02f18531631  src/test/test_reset_reuse.ml",
+        "b57a33bb1109a2ae353a73919c9acf4c095894b0c6a7ad522c8fa135f2ae14d7  src/test/test_rizzo.ml",
+        "a640dac6db54acbe4a4a9f3fa3ac89a3fad9f42ba1a6af20ff09c3a856004e95  src/test/test_runner.ml",
+        "0618bf3d8f720eef5821bd4b3d0aa2f7f1b14d56cc968eeb7ff01461b5087351  src/test/test_runtime_lookup.ml",
+        "3720932caf65484ef855ab7e052653542c51583994af67a38de5240a1ad20ecc  src/test/test_runtime_windows.ml",
+        "1102eeef3caa214ce91c9bbec8469db93083c0951f02b884c90a382a3a097edb  src/test/test_source_units.ml",
+        "6131a3b5f5fa2b6f07e7d50f50909ee3f07aaf6b5327cc07407cfe283af1de8d  src/test/test_strings.ml"
+      ]
+    },
+    "results": {
+      "native_tests_per_configuration": 186,
+      "cross_configuration_exact_traces": 180,
+      "seeds": [
+        1,
+        2654435769,
+        3735928559
+      ],
+      "steps": 20000,
+      "configurations": [
+        "default",
+        "both",
+        "both+drop-guided"
+      ]
+    }
+  },
+  "source_sha256": {
+    "src/lib/backend_c.ml": "5cf88f3329b43f134503d094b78dd7293d49d0c7744514b73afe220ab76d24fa",
+    "src/runtime/core.h": "ff907df9edd257dadbde3b885f3c918412b5f3127984856931bb1594b86818f5",
+    "src/lib/perceus_immediate.ml": "a3782214d33a4189179fbedf17f1ed1c1e85c6cfa2633d179b718b8b20d44676",
+    "src/lib/rizzoc.ml": "7f92ac0e44ce268ba3e412ad9043a3066d944f9cc4f81c2883cc9b9b670a70ae",
+    "src/bin/main.ml": "c617615a6fc949442bd2475bca13bf3be90195704dd14d44cf963c5efe81d2c7",
+    "experiments/perceus/regression.py": "a8d3e874c2296033e37daaa40c4c8fef57b92f66914ebcb5f8ce31dccfa8bd3e",
+    "experiments/perceus/regression.c": "4826b423661b00b42701526719962d29275690fae0a517966c369fc5e3675dc1",
+    "experiments/perceus/regression.rizz": "773e675a8945774f57086554f051c6a3922ae810b2e243cc647de0b352a6dbf0",
+    "experiments/perceus/regression-verification.txt": "27423c2c7bbf5b7fde4560ab78e2997e8340df17a5c2d1a2a8fee675abaeb5bc",
+    "experiments/perceus/immediate-verification.txt": "411fb80ba327273b02ed73ecde4d59ecdfa90321c0ecdc8479bc664a07688303",
+    "experiments/perceus/check-immediate.sh": "afe50f81a88bae13b0dfda15a8275442b1e0a77c7ed4c35f89963883ebecf35f"
+  }
+}

@@ -230,3 +230,40 @@ unlink before the next effectful callback, structural equality,
 PAPs and globals. Every drop-enabled configuration observes 11
 unique transfers, 11 shared fallbacks and four signal-parent
 fallbacks. See [the transcript](regression-verification.txt).
+
+## Actual entry-point verification
+
+The [verification record](verification.json) records source and test log
+hashes. All 186 native compiler tests pass under the default, Perceus both
+and Perceus both plus drop-guided reuse. The existing differential and
+ASan/UBSan scheduler suite passes all three configurations. All 180 traces
+match byte for byte, including the three 20,000-input seeds. Default and
+explicit off generated C match the pinned reference for all three reuse
+policies. CLI and environment selection and invalid-value rejection were
+checked.
+
+The actual web compiler entry point passes in eager/Perceus both and in
+drop-guided/Perceus both plus scheduler 4 and destination passing.
+Both pass the Wasm ABI, 20,480 signed updates, 190 list transitions,
+898 spreadsheet batches per engine variant and all 35 Chromium tests.
+Cleanup assertions pass. Generated web C contains 16 and 18 guarded
+specialization sites respectively. The immediate pass removes 47 emitted
+increments and 25 emitted decrements in each configuration. These static
+sites demonstrate activation, not unique-path hit frequency. Supplementary
+nested-model checks pass ten two-instance lifetimes and zero live signals.
+
+Commands in the active OCaml and Emscripten environments:
+
+```bash
+opam exec -- dune runtest --force
+RIZZO_PERCEUS=both opam exec -- dune runtest --force
+RIZZO_PERCEUS=both RIZZO_REUSE_MODE=drop-guided opam exec -- dune runtest --force
+RIZZO_PERCEUS=both opam exec -- bash src/test/run_scheduler_tests.sh --sanitize
+python3 experiments/perceus/regression.py
+RIZZO_PERCEUS=both npm --prefix web test
+RIZZO_PERCEUS=both RIZZO_REUSE_MODE=drop-guided RZ_HEAP_SCHEDULER=4 \
+  EMCC_CFLAGS='-DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_DESTINATION=1' npm --prefix web test
+```
+
+The combined browser test used an equivalent temporary EMCC wrapper that
+passed the C defines to each invocation.
