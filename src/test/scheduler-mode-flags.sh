@@ -12,7 +12,7 @@ mode_defines() {
             single) stable=2 ;;
             heads) heads=1 ;;
             budgetscan) budget=-1 ;;
-            budget5|budget10|budget20|budget40|budget80) budget=${feature#budget} ;;
+            budget1|budget5|budget10|budget20|budget40|budget45|budget50|budget80|budget99|budget100) budget=${feature#budget} ;;
             *) echo "Unknown scheduler option: $feature" >&2; return 1 ;;
         esac
     done

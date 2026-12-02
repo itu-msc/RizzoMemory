@@ -343,6 +343,43 @@ static rz_box_t insert_before_cursor(size_t argc, rz_box_t *args)
     return rz_make_ptr_sig(rz_signal_ctor(args[2], RZ_NEVER));
 }
 
+#if defined(RZ_HEAP_STATS) && RZ_HEAP_SCAN_BUDGET > 0
+struct dense_budget_expectation {
+    uint64_t seed_before, notify_before, fallback_before;
+    bool seed, notify;
+};
+
+static struct dense_budget_expectation dense_budget_before(rz_channel_t channel, unsigned dependents)
+{
+    /* Count this small fixture's actual bucket (including collisions), rather
+       than hard-code a sweep threshold or rely on matching the hash layout. */
+    size_t waits = 0;
+    if (rz_heap_wait_capacity != 0) {
+#if RZ_HEAP_CHANNEL_HEADS
+        rz_heap_wait_head_t *head = *rz_heap_find_wait_head(channel);
+        rz_heap_edge_t *edge = head == NULL ? NULL : head->edges;
+#else
+        rz_heap_edge_t *edge = rz_heap_wait_buckets[rz_heap_wait_slot(channel, rz_heap_wait_capacity)];
+#endif
+        for (; edge != NULL; edge = edge->next_target)
+            ++waits;
+    }
+    size_t budget = (rz_heap_size * RZ_HEAP_SCAN_BUDGET + 99) / 100;
+    return (struct dense_budget_expectation){
+        rz_heap_stats.budget_seed_scans, rz_heap_stats.budget_notify_scans, rz_heap_stats.fallbacks,
+        waits > budget, waits <= budget && waits + dependents > budget,
+    };
+}
+
+static void dense_budget_after(struct dense_budget_expectation expect)
+{
+    check("budget seed phase", rz_heap_stats.budget_seed_scans - expect.seed_before, expect.seed);
+    check("budget notify phase", rz_heap_stats.budget_notify_scans - expect.notify_before, expect.notify);
+    check("budget fallback", rz_heap_stats.fallbacks - expect.fallback_before, expect.seed || expect.notify);
+    check("budget keeping index", rz_heap_index_available, true);
+}
+#endif
+
 static void test_dense(void)
 {
     scenario = "dense";
@@ -359,10 +396,10 @@ static void test_dense(void)
     }
 #ifdef RZ_HEAP_STATS
     uint64_t before_relabels = rz_heap_stats.relabels;
-    uint64_t before_fallbacks = rz_heap_stats.fallbacks;
 #if RZ_HEAP_SCAN_BUDGET > 0
-    uint64_t before_notify = rz_heap_stats.budget_notify_scans;
-    uint64_t before_seed = rz_heap_stats.budget_seed_scans;
+    struct dense_budget_expectation expect = dense_budget_before(channel, DENSE_COUNT);
+#else
+    uint64_t before_fallbacks = rz_heap_stats.fallbacks;
 #endif
 #endif
 
@@ -380,13 +417,12 @@ static void test_dense(void)
     check("cursor insertion relabeled the index", rz_heap_stats.relabels > before_relabels,
           RZ_HEAP_SCHEDULER >= 1 && RZ_HEAP_SCHEDULER <= 3);
 #if RZ_HEAP_SCAN_BUDGET > 0
-    check("adaptive fallback during fan-out", rz_heap_stats.fallbacks - before_fallbacks, 1);
-    check("budget notify phase", rz_heap_stats.budget_notify_scans - before_notify, 1);
-    check("budget keeping index", rz_heap_index_available, true);
+    dense_budget_after(expect);
+    expect = dense_budget_before(unrelated, 0);
 #else
     check("adaptive fallback during fan-out", rz_heap_stats.fallbacks - before_fallbacks, RZ_HEAP_SCHEDULER == 2);
-#endif
     before_fallbacks = rz_heap_stats.fallbacks;
+#endif
 #endif
 
     step(unrelated, 11);
@@ -399,7 +435,12 @@ static void test_dense(void)
     }
     putchar('\n');
 #ifdef RZ_HEAP_STATS
+#if RZ_HEAP_SCAN_BUDGET > 0
+    dense_budget_after(expect);
+    expect = dense_budget_before(channel, 0);
+#else
     check("no adaptive fallback on disjoint input", rz_heap_stats.fallbacks - before_fallbacks, 0);
+#endif
 #endif
 
     /* The retained signals now form a dense batch of direct channel waiters. */
@@ -415,11 +456,10 @@ static void test_dense(void)
     }
     putchar('\n');
 #ifdef RZ_HEAP_STATS
-    check("adaptive fallback during channel seeding", rz_heap_stats.fallbacks - before_fallbacks,
-          RZ_HEAP_SCHEDULER == 2 || (RZ_HEAP_SCAN_BUDGET > 0 && RZ_HEAP_SCAN_BUDGET <= 40));
 #if RZ_HEAP_SCAN_BUDGET > 0
-    check("budget seed phase", rz_heap_stats.budget_seed_scans - before_seed, RZ_HEAP_SCAN_BUDGET <= 40);
-    check("budget keeping index", rz_heap_index_available, true);
+    dense_budget_after(expect);
+#else
+    check("adaptive fallback during channel seeding", rz_heap_stats.fallbacks - before_fallbacks, RZ_HEAP_SCHEDULER == 2);
 #endif
 #endif
     rz_refcount_dec_box(peer);

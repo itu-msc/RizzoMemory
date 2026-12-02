@@ -3,9 +3,11 @@
 #include "allocation.h"
 
 static bool fail_index_alloc;
+static bool wait_for_budget_notify;
+static bool index_failure_ready(void);
 static void *test_alloc(size_t bytes, const char *file)
 {
-    if (fail_index_alloc && strstr(file, "heap_index.h")) {
+    if (fail_index_alloc && strstr(file, "heap_index.h") && index_failure_ready()) {
         fail_index_alloc = false;
         return NULL;
     }
@@ -19,6 +21,12 @@ static void *test_alloc(size_t bytes, const char *file)
 #include "destination-test-generated.c"
 #undef main
 #include "../../src/test/scheduler-config.h"
+
+static uint64_t notify_before_failure;
+static bool index_failure_ready(void)
+{
+    return !wait_for_budget_notify || rz_heap_stats.budget_notify_scans > notify_before_failure;
+}
 
 static rz_signal_t *signal(rz_box_t box)
 {
@@ -301,6 +309,59 @@ static void test_staged_rewire_failure(void)
 #endif
 }
 
+static void test_failure_after_adaptive_notify(void)
+{
+#if RZ_HEAP_SCAN_BUDGET > 0 && RZ_HEAP_SCAN_BUDGET <= 80
+    enum { FOLLOWERS = 160 };
+    rz_channel_t next = rz_channel_alloc(), old = rz_channel_alloc();
+    rz_box_t source = rz_builtin_make_channel_signal(old, rz_make_int(0));
+    rz_box_t followers[FOLLOWERS];
+    for (int i = 0; i < FOLLOWERS; ++i) {
+        rz_refcount_inc_box(source);
+        followers[i] = rz_make_ptr_sig(rz_signal_ctor(rz_make_int(-1),
+            rz_make_ptr(rz_ctor_var(RZ_TAG_LATER_TAIL, 1, source))));
+    }
+    rz_box_t changed = rz_call(rizz_destination_rewire, 2,
+        (rz_box_t[]){rz_make_channel(old), rz_make_channel(next)});
+    /* A restart at the heap head would incorrectly tick this prefix owner. */
+    rz_heap_cursor = signal(source);
+    rz_refcount_inc_box(source);
+    rz_box_t prefix = rz_make_ptr_sig(rz_signal_ctor(rz_make_int(-2),
+        rz_make_ptr(rz_ctor_var(RZ_TAG_LATER_TAIL, 1, source))));
+    rz_heap_cursor = &rz_heap_tail;
+    check_heap(FOLLOWERS + 3);
+
+    notify_before_failure = rz_heap_stats.budget_notify_scans;
+    uint64_t before_fallbacks = rz_heap_stats.fallbacks;
+    wait_for_budget_notify = fail_index_alloc = true;
+    rz_step(old, rz_make_int(21));
+    wait_for_budget_notify = false;
+    assert(!fail_index_alloc && !rz_heap_index_available);
+    assert(rz_heap_stats.budget_notify_scans == notify_before_failure + 1);
+    assert(rz_heap_stats.fallbacks == before_fallbacks + 1);
+    assert(rz_heap_stats.live_edges == 0 && rz_heap_size == FOLLOWERS + 3);
+    check_int(signal(prefix), -2, false);
+    check_int(signal(source), 21, true);
+    check_int(signal(changed), 21, true);
+    for (int i = 0; i < FOLLOWERS; ++i)
+        check_int(signal(followers[i]), 21, true);
+
+    rz_step(next, rz_make_int(22));
+    check_int(signal(prefix), -2, false);
+    check_int(signal(source), 21, false);
+    check_int(signal(changed), 22, true);
+    for (int i = 0; i < FOLLOWERS; ++i) {
+        check_int(signal(followers[i]), 21, false);
+        rz_refcount_dec_box(followers[i]);
+    }
+    rz_refcount_dec_box(prefix);
+    rz_refcount_dec_box(source);
+    rz_refcount_dec_box(changed);
+    assert(rz_heap_size == 0 && rz_heap_stats.live_edges == 0);
+    rz_heap_init();
+#endif
+}
+
 int main(int argc, char **argv)
 {
     if (print_scheduler_configuration(argc, argv)) return EXIT_SUCCESS;
@@ -319,6 +380,7 @@ int main(int argc, char **argv)
     test_retire();
     test_effect_switch();
     test_staged_rewire_failure();
+    test_failure_after_adaptive_notify();
     rz_heap_init();
     free(rz_global_output_signals);
     free(rz_global_port_output_signals);

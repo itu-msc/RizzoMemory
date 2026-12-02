@@ -137,7 +137,7 @@ def switch_cost(j):
 def predictor(j):
     """Offline hypothetical choices: no overhead, frozen traces, no tuning claim."""
     print("\nOffline predictor: median event-position times; indexed scan vs indexed queue")
-    print("case,features,queue_us,scan_us,oracle_us,last_channel_5pct_us,last_channel_10pct_us,last_channel_20pct_us,last_channel_40pct_us,last_channel_80pct_us")
+    print("case,features,pure_scan_us,queue_us,scan_us,oracle_us,last_channel_5pct_us,last_channel_10pct_us,last_channel_20pct_us,last_channel_40pct_us,last_channel_80pct_us")
     for case, data in j["timing"].items():
         if not case.startswith("dashboard"):
             continue
@@ -151,8 +151,9 @@ def predictor(j):
             groups = profile["idle"]
             n = profile["setup"]["signals"]
             counts = profile["event_counts"]
+            pure_scan = "eager/0-dest" if suffix else "eager/0"
             med = {m: [st.median(r[i] for r in samples[m]) for i in range(len(counts))]
-                   for m in (queue, scan)}
+                   for m in (pure_scan, queue, scan)}
             def channel(i):
                 g = (i * 13 + i // 8) % groups
                 kind = i % 8
@@ -174,7 +175,7 @@ def predictor(j):
                 return cost / len(counts) / 1000
             mean = lambda xs: st.mean(xs) / 1000
             print(",".join([case, suffix or "plain", *(f"{v:.5f}" for v in
-                (mean(med[queue]), mean(med[scan]), mean(map(min, zip(med[queue], med[scan], strict=True))),
+                (mean(med[pure_scan]), mean(med[queue]), mean(med[scan]), mean(map(min, zip(med[queue], med[scan], strict=True))),
                  *(predict(p) for p in (5, 10, 20, 40, 80))))]))
 
 

@@ -13,7 +13,7 @@ modes=(0 1 2 3 4 4-heads 3-stable 4-stable 4-defer 4-defer-stable 3-single 4-sin
        0-dest 1-dest 2-dest 3-dest 4-dest 3-single-dest 4-stable-dest 4-single-dest
        4-defer-dest 4-defer-stable-dest 4-defer-single-dest 4-heads-defer-single-dest)
 if [[ ${RZ_TEST_ADAPTIVE:-0} == 1 ]]; then
-    for budget in scan 5 10 20 40 80; do
+    for budget in scan 1 5 10 20 40 45 50 80 99 100; do
         modes+=("4-budget$budget" "4-budget$budget-defer-single-dest" "4-budget$budget-heads-defer-single-dest")
     done
 fi

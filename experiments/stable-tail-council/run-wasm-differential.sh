@@ -15,7 +15,7 @@ reuse_flag=()
 if [[ ${RIZZO_REUSE_MODE:-eager} == disabled ]]; then reuse_flag=(-DTEST_REUSE_DISABLED=1); fi
 modes=(0 3 3-stable 3-single 4 4-heads 4-stable 4-single 4-defer 4-defer-stable 4-defer-single 4-heads-stable 4-heads-defer-single 0-dest 3-dest 3-single-dest 4-dest 4-single-dest 4-defer-dest 4-defer-stable-dest 4-defer-single-dest 4-heads-defer-single-dest)
 if [[ ${RZ_TEST_ADAPTIVE:-0} == 1 ]]; then
-    for budget in scan 5 10 20 40 80; do
+    for budget in scan 1 5 10 20 40 45 50 80 99 100; do
         modes+=("4-budget$budget" "4-budget$budget-defer-single-dest" "4-budget$budget-heads-defer-single-dest")
     done
 fi
