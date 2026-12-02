@@ -417,7 +417,14 @@ async function main() {
       const { replayDelta, disposed } = results[name].counters;
       verifyClockDeltaCounters(rows, scenario, trace, results[name].counters);
       assert.equal(replayDelta.relabelVisits, 0, `${name}: ready blocks must not relabel`);
-      assert.equal(replayDelta.scanVisits, 0, `${name}: unexpected fallback to scan`);
+      if (!budgetValue(name)) {
+        assert.equal(replayDelta.scanVisits, 0, `${name}: unexpected fallback to scan`);
+      } else {
+        assert.equal(replayDelta.scanFallbacks, replayDelta.budgetSeedScans + replayDelta.budgetNotifyScans,
+          `${name}: unexpected index failure`);
+        assert.equal(replayDelta.budgetForcedScans, budgetValue(name) === 101 ? replayDelta.steps : 0,
+          `${name}: forced scan events`);
+      }
       assert.equal(disposed.blockCount, 0, `${name}: blocks should be freed on disposal`);
     }
   }
