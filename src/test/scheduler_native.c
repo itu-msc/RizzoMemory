@@ -418,11 +418,11 @@ static void test_constructor_reuse(void)
     scenario = "constructor-reuse";
     rz_channel_t channel = rz_channel_alloc();
     rz_box_t fields = rz_call(rizz_scheduler_fields, 1, (rz_box_t[]){RZ_UNIT});
-#ifndef __RZ_DEBUG_INFO
+#if !defined(__RZ_DEBUG_INFO) && !defined(TEST_REUSE_DISABLED)
     uintptr_t original = (uintptr_t)rz_unbox_ptr(fields);
 #endif
     rz_box_t reused = rz_call(rizz_scheduler_reuse, 2, (rz_box_t[]){fields, rz_make_channel(channel)});
-#ifndef __RZ_DEBUG_INFO
+#if !defined(__RZ_DEBUG_INFO) && !defined(TEST_REUSE_DISABLED)
     check("constructor reused as a signal", (uintptr_t)rz_unbox_ptr(reused) == original, true);
 #endif
     check_signal("reused constructor", as_signal(reused), 15, false, false);
