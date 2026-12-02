@@ -41,9 +41,12 @@ int32_t sheet_scheduler_mode(void)
 
 int32_t sheet_experiment_flags(void)
 {
-    return RZ_HEAP_DESTINATION | (RZ_HEAP_DEFER_BLOCKS << 1)
-        | (RZ_HEAP_STABLE_TAIL << 2) | (RZ_HEAP_CHANNEL_HEADS << 4)
-        | ((RZ_HEAP_SCAN_BUDGET < 0 ? 101 : RZ_HEAP_SCAN_BUDGET) << 5);
+    int32_t flags = RZ_HEAP_DESTINATION | (RZ_HEAP_DEFER_BLOCKS << 1)
+        | (RZ_HEAP_STABLE_TAIL << 2) | (RZ_HEAP_CHANNEL_HEADS << 4);
+#ifdef RZ_HEAP_SCAN_BUDGET
+    flags |= (RZ_HEAP_SCAN_BUDGET < 0 ? 101 : RZ_HEAP_SCAN_BUDGET) << 5;
+#endif
+    return flags;
 }
 #endif
 
@@ -518,6 +521,18 @@ int32_t *sheet_ready_block_stats_data(void)
     data[14] = pack_counter(rz_heap_stats.block_activations);
     data[15] = pack_counter(rz_heap_stats.block_count);
     data[16] = pack_counter(rz_heap_stats.block_peak_bytes);
+    return data;
+}
+#endif
+
+#if defined(SHEET_INSTRUMENT) && defined(SHEET_READY_BLOCK_STATS)
+int32_t *sheet_adaptive_stats_data(void)
+{
+    static int32_t data[4];
+    data[0] = pack_counter(rz_heap_stats.budget_seed_scans);
+    data[1] = pack_counter(rz_heap_stats.budget_notify_scans);
+    data[2] = pack_counter(rz_heap_stats.budget_forced_scans);
+    data[3] = pack_counter(rz_heap_stats.discarded_candidates);
     return data;
 }
 #endif

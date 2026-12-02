@@ -105,6 +105,7 @@ async function loadEngine(name, instrument = false, wasmDirectory) {
           [module._sheet_destination_stats_data, ["destinationAttempts", "destinationHits"]],
           [module._sheet_clock_delta_stats_data, clockDeltaStats],
           [module._sheet_ready_block_stats_data, readyBlockStats],
+          [module._sheet_adaptive_stats_data, ["budgetSeedScans", "budgetNotifyScans", "budgetForcedScans", "discardedCandidates"]],
         ]) {
           if (!read) continue;
           const offset = read() >>> 2;

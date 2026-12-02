@@ -44,7 +44,7 @@ if [[ ${SHEET_CLOCK_DELTA_STATS:-} == 1 ]]; then
 fi
 if [[ ${SHEET_READY_BLOCK_STATS:-} == 1 ]]; then
     counted_flags+=(-DSHEET_READY_BLOCK_STATS)
-    counted_exports+=,_sheet_ready_block_stats_data
+    counted_exports+=,_sheet_ready_block_stats_data,_sheet_adaptive_stats_data
 fi
 mkdir -p "$build_dir" "$generated_dir"
 
