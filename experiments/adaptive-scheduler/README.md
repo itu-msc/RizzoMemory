@@ -42,8 +42,9 @@ An initial workbook run passed all event digests but stopped at a stale assertio
 ## Correctness
 
 - Normal compiler suite: 186 tests passed with defaults, and 186 passed with ready blocks, deferred singleton, destination, channel heads, budget 20%. The GCC wrapper recorded 30 invocations.
-- Native ASan/UBSan differential: 45 modes (27 prior plus 18 budget/force combinations including heads on/off), deterministic traces, nested-step rejection, three 20,000-event churn seeds and the compiled destination/effect checks. The dense fixture explicitly checks fallback during notification and seeding, preservation of the index, newly created signals, and a later disjoint input. Existing effectful shared Later, equality, source retirement and allocation failure tests remain in scope.
-- Wasm: 40 modes (22 prior plus 18), deterministic and three 20,000-event seeds with exact compiled flags and compiled effect checks.
+- Native ASan/UBSan and production differential: 60 distinct compiled settings each (27 prior plus 33 budget/force combinations including heads on/off), deterministic traces, nested-step rejection, three 20,000-event churn seeds and the compiled destination/effect checks. The dense fixture explicitly checks fallback during notification and seeding, preservation of the index, newly created signals, and a later disjoint input. Existing effectful shared Later, equality, source retirement and allocation failure tests remain in scope. [Sanitizer](results/native-differential-reviewed.log) · [Production](results/native-production-reviewed.log).
+- Wasm: 55 modes (22 prior plus 33), deterministic and three 20,000-event seeds with exact compiled flags and compiled effect checks. [Wasm](results/wasm-differential-reviewed.log).
+- Initial Council identified a valid 45% budget rejected by the fixture's hard-coded 40% expectation. Commit `ad3c32e` derives expected seed and notify decisions from the fixture's actual wait bucket, dependent count, and start-of-event heap size. The expanded matrices test 1, 5, 10, 20, 40, 45, 50, 80, 99, 100 and forced scan with plain, combined, and heads+combined options. A new failure-injection probe arms an index allocation failure only **after notification-triggered budget fallback**. It asserts that a before-source owner is not revisited, all 160 suffix followers and a later compiled rewire receive the expected head, the index disables without a second fallback, and the next event reaches the changed channel on scan. The probe executes in 24 positive-budget configurations through 80%, native and Wasm. The original count/timing builds remain unchanged; only tests and analysis changed after measurement.
 - Native/Wasm app counts and actual workbook as above. No new browser DOM timing or browser end-to-end test in this scheduler-specific study.
 
 ## Native timing and crossover
@@ -138,6 +139,7 @@ python3 experiments/combined-frame/bench.py --reuse eager --sanitize \
   --case dashboard-g1 --case dashboard-g8 --case dashboard-g32 --case todo --case web-frp \
   --output /tmp/adaptive-sanitized.json
 RZ_TEST_ADAPTIVE=1 opam exec -- bash src/test/run_scheduler_tests.sh --sanitize
+RZ_TEST_ADAPTIVE=1 opam exec -- bash src/test/run_scheduler_tests.sh --production
 RZ_TEST_ADAPTIVE=1 bash experiments/stable-tail-council/run-wasm-differential.sh
 opam exec -- dune runtest --force
 # All-on normal suite: use the parent GCC wrapper, adding -DRZ_HEAP_SCAN_BUDGET=20.
