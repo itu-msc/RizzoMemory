@@ -50,3 +50,57 @@ python3 experiments/destination-higher-order/run.py \
 ```
 
 Use the exact compiler binary recorded in counts.json, or regenerate counts first. The timing runner checks the compiler hash, source hashes and generated C hashes.
+
+## Serial paired timing results
+
+The actual timed run uses 12 repetitions on CPU 4 in the coordinated
+quiet window. Each of the three modes runs once per repetition in
+rotated and reversed order. Timed binaries use O3 without stats or
+allocation instrumentation and measure the `rz_step` interval.
+All timing output digests match the counted reference. The runner
+requires matching compiler, source and generated C hashes.
+
+Ratios compare higher-order forwarding against existing direct
+destination passing, with the same scheduler. Less than 1 is
+faster. The table reports the paired median and the maximum observed
+ratio, which is nearest-rank p95 for 12 samples.
+
+| Workload | Scan median (max) | Ready blocks median (max) |
+|---|---:|---:|
+| exact-sparse | 0.993 (1.033) | 0.733 (0.890) |
+| exact-dense | 0.824 (0.858) | 0.732 (0.812) |
+| wrapper-sparse | 0.984 (1.015) | 0.687 (1.019) |
+| wrapper-dense | 0.825 (1.045) | 0.711 (0.789) |
+| list-sparse | 1.127 (1.312) | 0.897 (0.963) |
+| list-dense | 0.975 (0.986) | 0.894 (1.033) |
+| mixed-sparse | 0.979 (1.052) | 0.856 (0.923) |
+| mixed-dense | 0.865 (1.194) | 0.863 (0.909) |
+| direct-sparse | 1.006 (1.119) | 0.981 (1.259) |
+| direct-dense | 0.991 (1.204) | 0.982 (1.047) |
+| map-scan-sparse | 1.033 (1.145) | 0.989 (1.053) |
+| map-scan-dense | 1.006 (1.036) | 0.987 (1.021) |
+| adjust-sparse | 1.005 (1.040) | 1.008 (1.192) |
+| adjust-dense | 1.000 (1.025) | 0.998 (1.079) |
+
+Ready blocks improves the exact dense adapter by 26.8% and its
+sparse counterpart by 26.7% at the paired median. The dense
+managed-list callback takes 10.6% less time, despite spending
+substantial work on other allocation. The mixed ready-block
+case improves 13.7% dense and 14.4% sparse.
+
+The scan scheduler does not show the same sparse benefit. The
+sparse managed-list case is 12.7% slower at the median; the
+scan-based sparse control includes the large dormant heap.
+These are local samples, not a universal resource or timing bound.
+Ordinary direct and stock map/scan controls show no consistent
+material timing change. They share the same translation unit
+and exercise the new root predicate on nonmatching functions.
+The non-exact adapter likewise has no allocation benefit.
+
+The data justify retaining the narrow opt-in as an additional
+destination experiment. They do not justify broader variable
+application forwarding or a default change. The earlier direct
+destination stack caveat still applies.
+
+Raw samples: [timing.json](timing.json). Exact generated inputs
+and commands: [timing-generated-evidence.tar.gz](timing-generated-evidence.tar.gz).

@@ -211,3 +211,19 @@ control already has direct destination hits, so the new flag does
 not remove any further allocation. The non-exact adapter and shared
 return controls have no new hits. All per-event digests and cleanup
 checks pass.
+
+## Timing and conclusion
+
+The final [serial timing comparison](measurements.md#serial-paired-timing-results)
+uses 12 paired repetitions on CPU 4, with plain O3 builds and
+`rz_step` timing. The ready-block scheduler takes 26.8% less time
+at the paired median on the dense exact adapter, and 10.6% less
+time on the dense managed-list callback. The scan scheduler's
+sparse managed-list case is 12.7% slower at the median. Existing
+stock map/scan and direct terminal calls have no additional
+allocation benefit. The counted reduction is real on the eligible
+paths, not a prediction for arbitrary higher-order programs.
+
+Keep the new flag opt-in. No general representation change or
+recursive destination forwarding is justified. The evidence does
+not establish a general speedup or equal native resource bounds.
