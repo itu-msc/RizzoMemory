@@ -166,7 +166,7 @@ def main():
                 b = execute([plain[v], *CASES[case]], run=True)
                 assert a["configuration"] == b["configuration"] == result["variants"][v]["configuration"]
                 dp.same_workload(a, b)
-                frame.verify(a, mode.removesuffix("-dest"), int(mode.endswith("-dest") and not case.startswith("list-")), reuse)
+                frame.verify(a, mode.removesuffix("-dest"), int(mode.endswith("-dest") and CASES[case][0] != "pure-list"), reuse)
                 assert a["teardown"]["profile"]["counts"]["live_requested_bytes"] == 0
                 assert a["setup"]["profile"]["counts"]["peak_requested_bytes"] <= a["events"]["profile"]["counts"]["peak_requested_bytes"]
                 assert (a["event_delta"]["omitted_payload_stores"] == 0) or perceus.endswith("-stores")
