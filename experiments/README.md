@@ -103,3 +103,7 @@ Deferred ready-block registration removes block maintenance for temporary result
 ## Combined scheduler and destination passing
 
 The [combined evaluation](combined/README.md) checks independent and combined opt-ins. Destination passing already removes the temporary block moves for eligible results; deferral still reduces moves for some residual boxed and nested results. Both remain opt-in.
+
+## Combined frame-limited reuse
+
+The [application evaluation](combined-frame/README.md) compares the three compiler policies and independent runtime options on compiled spreadsheet selectors, todo, counter/list FRP and a new dashboard with immutable histories. Guided reuse reduces RC traffic but does not uniformly lower allocations.

@@ -1,0 +1,2 @@
+330 native/Wasm comparable case/variant pairs passed
+48 native/sanitized comparable case/variant pairs passed
