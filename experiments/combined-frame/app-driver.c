@@ -4,13 +4,30 @@
 
 static uint64_t *samples;
 static unsigned sample_count;
+#define APP_EVENT_FIELDS(X) \
+    X(scan_visits) X(candidate_visits) X(wait_edge_visits) X(dependent_edge_visits) \
+    X(enqueue_attempts) X(enqueues) X(block_visits) X(tree_steps) X(order_steps) \
+    X(budget_seed_scans) X(budget_notify_scans) X(budget_forced_scans) X(discarded_candidates) X(fallbacks)
+#ifdef DP_PROFILE
+struct app_event {
+    uint64_t advances;
+#define APP_DECLARE(field) uint64_t field;
+    APP_EVENT_FIELDS(APP_DECLARE)
+#undef APP_DECLARE
+};
+static struct app_event *event_counts;
+#endif
 static void app_begin(const char *kind, unsigned active, unsigned idle, unsigned events)
 {
     printf("{\"kind\":\"%s\",\"active\":%u,\"idle\":%u,\"event_count\":%u", kind, active, idle, events);
     printf(",\"configuration\":{\"scheduler\":%d,\"destination\":%d,\"defer_blocks\":%d,"
            "\"stable_tail\":%d,\"channel_heads\":%d}", RZ_HEAP_SCHEDULER, RZ_HEAP_DESTINATION,
            RZ_HEAP_DEFER_BLOCKS, RZ_HEAP_STABLE_TAIL, RZ_HEAP_CHANNEL_HEADS);
-#ifndef DP_PROFILE
+    printf(",\"scan_budget\":%d", RZ_HEAP_SCAN_BUDGET);
+#ifdef DP_PROFILE
+    event_counts = calloc(events, sizeof(*event_counts));
+    require(event_counts != NULL, "event counters");
+#else
     samples = calloc(events, sizeof(*samples));
     require(samples != NULL, "event samples");
 #endif
@@ -18,11 +35,22 @@ static void app_begin(const char *kind, unsigned active, unsigned idle, unsigned
 }
 static void app_step(rz_channel_t channel, rz_box_t value)
 {
-#ifndef DP_PROFILE
+#ifdef DP_PROFILE
+    struct app_event *event = &event_counts[sample_count++];
+    event->advances = dp.advances;
+#define APP_BEFORE(field) event->field = rz_heap_stats.field;
+    APP_EVENT_FIELDS(APP_BEFORE)
+#undef APP_BEFORE
+#else
     uint64_t start = now_ns();
 #endif
     rz_step(channel, value);
-#ifndef DP_PROFILE
+#ifdef DP_PROFILE
+    event->advances = dp.advances - event->advances;
+#define APP_AFTER(field) event->field = rz_heap_stats.field - event->field;
+    APP_EVENT_FIELDS(APP_AFTER)
+#undef APP_AFTER
+#else
     samples[sample_count++] = now_ns() - start;
 #endif
 }
@@ -39,7 +67,19 @@ static void app_end(void)
 #endif
     snapshot("teardown");
     uint64_t elapsed = 0;
-#ifndef DP_PROFILE
+#ifdef DP_PROFILE
+    printf(",\"event_counts\":[");
+    for (unsigned i = 0; i < sample_count; ++i) {
+        struct app_event *event = &event_counts[i];
+        printf("%s{\"advances\":%" PRIu64, i ? "," : "", event->advances);
+#define APP_PRINT(field) printf(",\"" #field "\":%" PRIu64, event->field);
+        APP_EVENT_FIELDS(APP_PRINT)
+#undef APP_PRINT
+        printf("}");
+    }
+    printf("]");
+    free(event_counts);
+#else
     printf(",\"event_ns\":[");
     for (unsigned i = 0; i < sample_count; i++) {
         printf("%s%" PRIu64, i ? "," : "", samples[i]);

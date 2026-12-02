@@ -43,6 +43,9 @@ static size_t rz_heap_queue_size, rz_heap_queue_capacity;
 #endif
 static bool rz_heap_index_available = true;
 static bool rz_heap_using_candidates;
+#if RZ_HEAP_SCAN_BUDGET > 0
+static size_t rz_heap_edge_budget;
+#endif
 #if RZ_HEAP_SCHEDULER == 2
 static size_t rz_heap_pending_limit;
 #elif RZ_HEAP_SCHEDULER >= 3
@@ -253,6 +256,31 @@ static void rz_heap_fallback(void)
     rz_heap_using_candidates = false;
     RZ_HEAP_STAT(fallbacks, +=, 1);
 }
+
+#if RZ_HEAP_SCAN_BUDGET > 0
+/* Charge each visited wait/dependent edge, including collisions and edges
+   that would not enqueue an owner. Stop before processing the exhausted
+   edge. In notify, the caller has already published the current owner and
+   will resume scanning at its successor. No index is dropped or rebuilt. */
+static inline bool rz_heap_budget_exhausted(bool seed)
+{
+    if (rz_heap_edge_budget != 0)
+    {
+        --rz_heap_edge_budget;
+        return false;
+    }
+#ifdef RZ_HEAP_STATS
+    if (seed)
+        ++rz_heap_stats.budget_seed_scans;
+    else
+        ++rz_heap_stats.budget_notify_scans;
+#else
+    (void)seed;
+#endif
+    rz_heap_fallback();
+    return true;
+}
+#endif
 
 static size_t rz_heap_wait_slot(rz_channel_t channel, size_t capacity)
 {
@@ -885,6 +913,14 @@ static void rz_heap_seed(rz_channel_t channel)
         RZ_HEAP_STAT(fallbacks, +=, 1);
         return;
     }
+#if RZ_HEAP_SCAN_BUDGET == -1
+    RZ_HEAP_STAT(budget_forced_scans, +=, 1);
+    return;
+#elif RZ_HEAP_SCAN_BUDGET > 0
+    /* Compute ceil(N*p/100) without overflowing size_t. */
+    rz_heap_edge_budget = (rz_heap_size / 100) * RZ_HEAP_SCAN_BUDGET
+        + ((rz_heap_size % 100) * RZ_HEAP_SCAN_BUDGET + 99) / 100;
+#endif
     rz_heap_using_candidates = true;
 #if RZ_HEAP_SCHEDULER == 2
     rz_heap_pending_limit = rz_heap_size / 8;
@@ -901,6 +937,10 @@ static void rz_heap_seed(rz_channel_t channel)
          edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
     {
         RZ_HEAP_STAT(wait_edge_visits, +=, 1);
+#if RZ_HEAP_SCAN_BUDGET > 0
+        if (rz_heap_budget_exhausted(true))
+            break;
+#endif
         rz_heap_enqueue(edge->owner);
     }
 #else
@@ -909,6 +949,10 @@ static void rz_heap_seed(rz_channel_t channel)
          edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
     {
         RZ_HEAP_STAT(wait_edge_visits, +=, 1);
+#if RZ_HEAP_SCAN_BUDGET > 0
+        if (rz_heap_budget_exhausted(true))
+            break;
+#endif
         if (edge->trigger.key.channel == channel)
             rz_heap_enqueue(edge->owner);
     }
@@ -924,6 +968,10 @@ static void rz_heap_notify(rz_signal_t *source)
          edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
     {
         RZ_HEAP_STAT(dependent_edge_visits, +=, 1);
+#if RZ_HEAP_SCAN_BUDGET > 0
+        if (rz_heap_budget_exhausted(false))
+            break;
+#endif
 #if RZ_HEAP_SCHEDULER == 4
         if (!rz_heap_block_before(source, edge->owner))
 #else

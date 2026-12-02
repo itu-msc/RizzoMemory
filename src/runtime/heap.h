@@ -29,6 +29,15 @@
 #define RZ_HEAP_STABLE_TAIL 0
 #endif
 
+/* Experimental cumulative edge-visit budget, as a percent of the starting
+   heap size. -1 scans with the index kept current; 0 keeps static behavior. */
+#ifndef RZ_HEAP_SCAN_BUDGET
+#define RZ_HEAP_SCAN_BUDGET 0
+#endif
+#if RZ_HEAP_SCAN_BUDGET < -1 || RZ_HEAP_SCAN_BUDGET > 100 || (RZ_HEAP_SCAN_BUDGET && RZ_HEAP_SCHEDULER != 4)
+#error "RZ_HEAP_SCAN_BUDGET needs ready blocks and a value from -1 to 100"
+#endif
+
 #if RZ_HEAP_SCHEDULER < 0 || RZ_HEAP_SCHEDULER > 4
 #error "RZ_HEAP_SCHEDULER must be 0, 1, 2, 3, or 4"
 #endif
@@ -130,6 +139,7 @@ static struct
     uint64_t delta_scratch_bytes, delta_scratch_peak_bytes;
     uint64_t stable_tail_checks, stable_tail_skips, stable_tail_nodes;
     uint64_t destination_attempts, destination_hits;
+    uint64_t budget_seed_scans, budget_notify_scans, budget_forced_scans, discarded_candidates;
 } rz_heap_stats;
 #define RZ_HEAP_STAT(field, op, value) (rz_heap_stats.field op (value))
 #else

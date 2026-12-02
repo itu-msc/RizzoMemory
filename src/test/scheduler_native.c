@@ -360,6 +360,10 @@ static void test_dense(void)
 #ifdef RZ_HEAP_STATS
     uint64_t before_relabels = rz_heap_stats.relabels;
     uint64_t before_fallbacks = rz_heap_stats.fallbacks;
+#if RZ_HEAP_SCAN_BUDGET > 0
+    uint64_t before_notify = rz_heap_stats.budget_notify_scans;
+    uint64_t before_seed = rz_heap_stats.budget_seed_scans;
+#endif
 #endif
 
     /* Repeated insertions before the active cursor squeeze its order labels.
@@ -375,7 +379,13 @@ static void test_dense(void)
 #ifdef RZ_HEAP_STATS
     check("cursor insertion relabeled the index", rz_heap_stats.relabels > before_relabels,
           RZ_HEAP_SCHEDULER >= 1 && RZ_HEAP_SCHEDULER <= 3);
+#if RZ_HEAP_SCAN_BUDGET > 0
+    check("adaptive fallback during fan-out", rz_heap_stats.fallbacks - before_fallbacks, 1);
+    check("budget notify phase", rz_heap_stats.budget_notify_scans - before_notify, 1);
+    check("budget keeping index", rz_heap_index_available, true);
+#else
     check("adaptive fallback during fan-out", rz_heap_stats.fallbacks - before_fallbacks, RZ_HEAP_SCHEDULER == 2);
+#endif
     before_fallbacks = rz_heap_stats.fallbacks;
 #endif
 
@@ -405,7 +415,12 @@ static void test_dense(void)
     }
     putchar('\n');
 #ifdef RZ_HEAP_STATS
-    check("adaptive fallback during channel seeding", rz_heap_stats.fallbacks - before_fallbacks, RZ_HEAP_SCHEDULER == 2);
+    check("adaptive fallback during channel seeding", rz_heap_stats.fallbacks - before_fallbacks,
+          RZ_HEAP_SCHEDULER == 2 || (RZ_HEAP_SCAN_BUDGET > 0 && RZ_HEAP_SCAN_BUDGET <= 40));
+#if RZ_HEAP_SCAN_BUDGET > 0
+    check("budget seed phase", rz_heap_stats.budget_seed_scans - before_seed, RZ_HEAP_SCAN_BUDGET <= 40);
+    check("budget keeping index", rz_heap_index_available, true);
+#endif
 #endif
     rz_refcount_dec_box(peer);
     rz_refcount_dec_box(trigger);

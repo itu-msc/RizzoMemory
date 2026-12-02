@@ -17,15 +17,22 @@ const self = fileURLToPath(import.meta.url);
 const tests = fileURLToPath(new URL("../tests/spreadsheet-core.mjs", import.meta.url));
 const schedulerModes = { baseline: 1, scan: 0, candidate: 1, auto: 2, "delta-eager": 3, delta: 3, "ready-blocks": 4 };
 const experimentalReadyBlocks = ["stable-tail", "singleton", "deferred-blocks", "deferred-stable", "deferred-single", "channel-heads", "heads-stable", "ready-dest", "singleton-dest", "deferred-dest", "deferred-single-dest", "deferred-stable-dest", "heads-deferred-single-dest"];
+for (const budget of ["scan", 5, 10, 20, 40, 80]) {
+  experimentalReadyBlocks.push(`budget${budget}`, `budget${budget}-deferred-single-dest`, `heads-budget${budget}-deferred-single-dest`);
+}
 for (const name of experimentalReadyBlocks) schedulerModes[name] = 4;
 schedulerModes["scan-dest"] = 0;
 schedulerModes["delta-dest"] = 3;
 schedulerModes["delta-single-dest"] = 3;
 const otherExperimentalModes = ["scan-dest", "delta-dest", "delta-single-dest"];
+const budgetValue = name => {
+  const budget = name.match(/budget(scan|\d+)/)?.[1];
+  return budget === "scan" ? 101 : Number(budget || 0);
+};
 const experimentFlags = name =>
   (name.includes("dest") ? 1 : 0) | (name.includes("deferred") ? 2 : 0)
   | ((name.includes("single") ? 2 : name.includes("stable") ? 1 : 0) << 2)
-  | ((name.includes("heads") ? 1 : 0) << 4);
+  | ((name.includes("heads") ? 1 : 0) << 4) | (budgetValue(name) << 5);
 const schedulerBuilds = ["base", ...Object.keys(schedulerModes)];
 const schedulerStats = [
   "edgeLinks", "edgeUnlinks", "enqueues", "scanFallbacks", "relabels", "schedulerLiveEdges", "schedulerIndexBytes",

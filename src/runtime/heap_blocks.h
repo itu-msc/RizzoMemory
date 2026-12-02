@@ -450,6 +450,7 @@ static void rz_heap_block_clear(void)
     while ((block = rz_heap_block_root->first_ready) != NULL)
     {
         RZ_HEAP_STAT(block_visits, +=, 1);
+        RZ_HEAP_STAT(discarded_candidates, +=, __builtin_popcount(block->ready));
         block->ready = 0;
         rz_heap_block_refresh_ready(block);
     }

@@ -13,7 +13,13 @@ printf '\033[2;589008H\033[7;977905H\033[7;316867H\033[8;306759H\033[8;125761H\n
 source src/test/scheduler-mode-flags.sh
 reuse_flag=()
 if [[ ${RIZZO_REUSE_MODE:-eager} == disabled ]]; then reuse_flag=(-DTEST_REUSE_DISABLED=1); fi
-for name in 0 3 3-stable 3-single 4 4-heads 4-stable 4-single 4-defer 4-defer-stable 4-defer-single 4-heads-stable 4-heads-defer-single 0-dest 3-dest 3-single-dest 4-dest 4-single-dest 4-defer-dest 4-defer-stable-dest 4-defer-single-dest 4-heads-defer-single-dest; do
+modes=(0 3 3-stable 3-single 4 4-heads 4-stable 4-single 4-defer 4-defer-stable 4-defer-single 4-heads-stable 4-heads-defer-single 0-dest 3-dest 3-single-dest 4-dest 4-single-dest 4-defer-dest 4-defer-stable-dest 4-defer-single-dest 4-heads-defer-single-dest)
+if [[ ${RZ_TEST_ADAPTIVE:-0} == 1 ]]; then
+    for budget in scan 5 10 20 40 80; do
+        modes+=("4-budget$budget" "4-budget$budget-defer-single-dest" "4-budget$budget-heads-defer-single-dest")
+    done
+fi
+for name in "${modes[@]}"; do
     mode_defines "$name"
     flags=(-DRZ_HEAP_STATS "${defines[@]}")
     "${EMCC:-emcc}" -O2 "${flags[@]}" "${reuse_flag[@]}" -Isrc/runtime -I"$scratch" \

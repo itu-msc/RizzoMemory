@@ -42,7 +42,8 @@ int32_t sheet_scheduler_mode(void)
 int32_t sheet_experiment_flags(void)
 {
     return RZ_HEAP_DESTINATION | (RZ_HEAP_DEFER_BLOCKS << 1)
-        | (RZ_HEAP_STABLE_TAIL << 2) | (RZ_HEAP_CHANNEL_HEADS << 4);
+        | (RZ_HEAP_STABLE_TAIL << 2) | (RZ_HEAP_CHANNEL_HEADS << 4)
+        | ((RZ_HEAP_SCAN_BUDGET < 0 ? 101 : RZ_HEAP_SCAN_BUDGET) << 5);
 }
 #endif
 

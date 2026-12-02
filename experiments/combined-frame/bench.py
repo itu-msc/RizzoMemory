@@ -32,6 +32,17 @@ RUNTIME_MODES = ("0", "0-dest", "3", "3-single", "3-dest", "3-single-dest",
                  "4-heads", "4-heads-defer-single-dest")
 
 
+SWEEP_CASES = {f"dashboard-g{g}": ["dashboard", 256, g, 256] for g in (1, 2, 4, 8, 16, 32, 64, 128, 256)}
+SWEEP_CASES.update({f"dashboard-small{n}": ["dashboard", n, n, 256] for n in (1, 8, 32)})
+BUDGETS = (-1, 5, 10, 20, 40, 80)
+ADAPTIVE_MODES = tuple(f"4-budget{p if p > 0 else 'scan'}{suffix}"
+                       for p in BUDGETS for suffix in ("", "-defer-single-dest", "-heads-defer-single-dest"))
+ALL_CASES = {**CASES, **SWEEP_CASES}
+
+def scan_budget(mode):
+    matches = re.findall(r"-budget(scan|\d+)", mode)
+    return (-1 if matches[0] == "scan" else int(matches[0])) if matches else 0
+
 def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
@@ -58,8 +69,8 @@ def source():
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--case", action="append", choices=CASES)
-    p.add_argument("--mode", action="append", choices=RUNTIME_MODES)
+    p.add_argument("--case", action="append", choices=ALL_CASES)
+    p.add_argument("--mode", action="append", choices=(*RUNTIME_MODES, "2", *ADAPTIVE_MODES))
     p.add_argument("--reuse", action="append", choices=frame.REUSE_MODES)
     p.add_argument("--wasm", action="store_true")
     p.add_argument("--sanitize", action="store_true")
@@ -124,9 +135,11 @@ def main():
         for reuse, mode in variants:
             v = f"{reuse}/{mode}"
             mode_flags = dp.mode_flags(mode)
+            budget = scan_budget(mode)
             expected = dict(zip(("scheduler","destination","defer_blocks","stable_tail","channel_heads"),
                                 map(lambda f: int(f.split("=")[1]), mode_flags), strict=True))
-            result["variants"][v] = {"reuse": reuse, "flags": mode_flags, "configuration": expected}
+            mode_flags = [*mode_flags, f"-DRZ_HEAP_SCAN_BUDGET={budget}"]
+            result["variants"][v] = {"reuse": reuse, "flags": mode_flags, "configuration": expected, "scan_budget": budget}
             for is_counted, bins, runtime_dir, generated_dir in [
                 (False, plain, dp.RUNTIME, tmp / reuse),
                 (True, counted, tmp / "runtime", tmp / reuse / "counted")]:
@@ -139,10 +152,15 @@ def main():
             for reuse, mode in variants:
                 v = f"{reuse}/{mode}"
                 print(case, v, flush=True)
-                a = execute([counted[v], *CASES[case]], run=True)
-                b = execute([plain[v], *CASES[case]], run=True)
+                a = execute([counted[v], *ALL_CASES[case]], run=True)
+                b = execute([plain[v], *ALL_CASES[case]], run=True)
                 assert a["configuration"] == b["configuration"] == result["variants"][v]["configuration"]
                 dp.same_workload(a, b)
+                if ALL_CASES[case][0] in ("dashboard", "todo", "web-frp"):
+                    assert a["scan_budget"] == b["scan_budget"] == scan_budget(mode)
+                    assert len(a["event_counts"]) == ALL_CASES[case][-1]
+                elif scan_budget(mode):
+                    raise ValueError("Adaptive modes require an application driver")
                 frame.verify(a, mode.removesuffix("-dest"), int(mode.endswith("-dest")), reuse)
                 for old in records.values():
                     dp.same_workload(a, old["profile"])
@@ -156,9 +174,11 @@ def main():
                     if rep % 2: order.reverse()
                     orders.append(order)
                     for v in order:
-                        trial = execute([plain[v], *CASES[case]], run=True)
+                        trial = execute([plain[v], *ALL_CASES[case]], run=True)
                         dp.same_workload(trial, records[v]["profile"])
                         assert trial["configuration"] == result["variants"][v]["configuration"]
+                        if "scan_budget" in trial:
+                            assert trial["scan_budget"] == result["variants"][v]["scan_budget"]
                         samples[v].append(trial["event_ns"])
                 result["timing"][case] = {"orders": orders, "event_ns": samples,
                     "run_mean_ns": {v: dp.summarize([statistics.mean(r) for r in runs]) for v, runs in samples.items()}}

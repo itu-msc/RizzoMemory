@@ -12,6 +12,11 @@ churn_name=ASan/UBSan
 modes=(0 1 2 3 4 4-heads 3-stable 4-stable 4-defer 4-defer-stable 3-single 4-single 4-defer-single 4-heads-stable 4-heads-defer-single
        0-dest 1-dest 2-dest 3-dest 4-dest 3-single-dest 4-stable-dest 4-single-dest
        4-defer-dest 4-defer-stable-dest 4-defer-single-dest 4-heads-defer-single-dest)
+if [[ ${RZ_TEST_ADAPTIVE:-0} == 1 ]]; then
+    for budget in scan 5 10 20 40 80; do
+        modes+=("4-budget$budget" "4-budget$budget-defer-single-dest" "4-budget$budget-heads-defer-single-dest")
+    done
+fi
 seeds=()
 steps=20000
 if [[ $# == 1 && $1 == --production ]]; then

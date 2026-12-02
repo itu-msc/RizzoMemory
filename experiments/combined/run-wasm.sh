@@ -31,13 +31,15 @@ manifest="$output.builds.txt"
     sha256sum src/runtime/*.h src/lib/backend_c.ml web/spreadsheet-host.c web/spreadsheet.rizz
 } > "$manifest"
 for name in "${names[@]}"; do
-    mode=4 dest=0 defer=0 stable=0 heads=0
+    mode=4 dest=0 defer=0 stable=0 heads=0 budget=0
     case "$name" in scan*) mode=0;; delta*) mode=3;; esac
     if [[ $name == *-dest ]]; then dest=1; fi
     if [[ $name == *deferred* ]]; then defer=1; fi
     if [[ $name == *single* ]]; then stable=2; elif [[ $name == *stable* ]]; then stable=1; fi
     if [[ $name == *heads* ]]; then heads=1; fi
-    flags="-DRZ_HEAP_DESTINATION=$dest -DRZ_HEAP_DEFER_BLOCKS=$defer -DRZ_HEAP_STABLE_TAIL=$stable -DRZ_HEAP_CHANNEL_HEADS=$heads"
+    if [[ $name == *budgetscan* ]]; then budget=-1
+    elif [[ $name =~ budget([0-9]+) ]]; then budget=${BASH_REMATCH[1]}; fi
+    flags="-DRZ_HEAP_SCAN_BUDGET=$budget -DRZ_HEAP_DESTINATION=$dest -DRZ_HEAP_DEFER_BLOCKS=$defer -DRZ_HEAP_STABLE_TAIL=$stable -DRZ_HEAP_CHANNEL_HEADS=$heads"
     echo "$name scheduler=$mode $flags" >> "$manifest"
     EMCC_CFLAGS="$flags" RZ_HEAP_SCHEDULER="$mode" \
         SHEET_BUILD_DIR="$scratch/c-$name" SHEET_GENERATED_DIR="$scratch/$name" \
