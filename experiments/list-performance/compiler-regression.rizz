@@ -1,0 +1,39 @@
+// Native oracles use well-typed List, ordinary constructor and Signal values.
+fun lp_map_string xs = list_map (fun x -> x + "!") xs
+fun lp_map_int xs = list_map (fun x -> x + 1) xs
+fun lp_capture prefix xs : String -> List String -> List String = list_map (fun x -> prefix + x) xs
+fun lp_fold_int xs = list_fold (fun acc x -> acc + x) 0 xs
+fun lp_append xs ys = list_append xs ys
+fun lp_reverse xs = list_reverse xs
+
+type LPRecord = LPRecord (String, String)
+fun lp_record p = match p with | LPRecord (a, b) -> LPRecord (b, a)
+type LPWide = LPWide (String, String, String)
+fun lp_wide p = match p with | LPWide (a, b, c) -> LPWide (c, a, b)
+fun lp_record_head p = match p with | LPRecord (a, b) -> a
+fun lp_signal ch s = init_signal ch s
+fun lp_signal_fields p : Signal String -> (String * String) =
+    match p with
+    | s :: rest -> (s, s)
+
+@effectful fun lp_signal_consume p observe : Signal String -> (String -> String) -> String =
+    match p with
+    | s :: rest -> observe s
+
+@effectful fun lp_nonterminal f a b observe =
+    let p = f a in
+    let x = observe b in
+    (p x, f)
+
+@effectful fun lp_escape f a b =
+    let p = f a in
+    (p b, p, f)
+
+@effectful fun lp_owned f a = f a
+@effectful fun lp_borrowed f a = (f a, f)
+
+@effectful fun lp_retain _ = 0
+fun entry _ =
+    lp_retain (lp_map_string, lp_map_int, lp_capture, lp_fold_int, lp_append, lp_reverse,
+               lp_record, lp_wide, lp_record_head, lp_signal, lp_signal_fields, lp_signal_consume,
+               lp_nonterminal, lp_escape, lp_owned, lp_borrowed)
