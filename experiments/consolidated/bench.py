@@ -155,7 +155,7 @@ def main():
                 (True, counted, tmp / "runtime", tmp / policy / "counted")]:
                 binary = tmp / f"{policy}-{mode}-{'counted' if is_counted else 'plain'}{suffix}"
                 execute([*cc, *flags, *mode_flags, *(["-DDP_PROFILE", "-DRZ_HEAP_STATS"] if is_counted else []),
-                         f"-I{runtime_dir}", f"-I{generated_dir}", f"-I{HERE}", driver, "-o", binary, "-lm"])
+                         f"-I{runtime_dir}", f"-I{generated_dir}", f"-I{HERE}", f"-I{tmp}", driver, "-o", binary, "-lm"])
                 bins[v] = binary
         for case in cases:
             records = result["cases"].setdefault(case, {})
