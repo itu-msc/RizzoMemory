@@ -130,3 +130,55 @@ retaining those physical slots produces the same constructor fields
 and reachable reactive state on a successful reaction. Borrowed aliases
 require a live owner; nonunique owners use the original path. This does
 not establish productivity or a uniform native stack bound.
+
+## Pinned baseline opportunity
+
+[baseline.json](baseline.json) observes the actual compiler output at
+`16bcd28`, before store elision. It evaluates ordinary reuse sites and
+checks the projected box bits against the retained physical field,
+without changing the original constructor operation. The narrower
+candidate matches the implemented transfer-and-private-token contract.
+Selected drop-guided/drop results:
+
+| Workload | Unique ordinary reuse payload stores | Narrow omitted-store opportunity |
+|---|---:|---:|
+| 64-node string map | 128 | 0 |
+| 64-node append | 128 | 64 |
+| 64-node reverse | 128 | 64 |
+| Depth-five persistent path update | 28 | 22 |
+| Shared append or reverse | 0 | 0 |
+| Shared path update | 0 | 0 |
+| Reactive mixed | 3,072 | 0 |
+| Reactive list-heavy | 0 | 0 |
+
+Shared rows have no unique reuse stores, not no stores: their
+null-token fallback allocates and writes all fields. The conditional
+BST update has 25 unique ordinary reuse stores in eager mode but none
+in guided mode and no eligible straight-line sites in either. This
+illustrates the separate effects of frame-limited pairing and store
+specialization, and the deliberately conservative branch boundary.
+
+The previous drop mode already cancels eligible balanced pointer RC
+operations and avoids the allocation of each successfully reused node.
+The additional pass is only a field-store reduction, so RC and
+allocation counts must remain exactly unchanged relative to drop or
+both mode. It does not prove that the CPU executes fewer total store
+instructions: argument-array construction, guards, metadata assignments
+and native optimizer decisions remain relevant.
+
+## Wasm entry-point verification
+
+The actual web suite passed in eager/both-stores with the default
+runtime and in drop-guided/both-stores combined with scheduler 4 and
+destination passing. Each passed 35 Chromium tests, the Wasm ABI
+and spreadsheet value/update oracles, and the cleanup checks.
+
+Only the generated list reversal has a masked reuse site in the
+standard web models, with mask 1. All other web models have unchanged
+generated C relative to their prior both mode. An instrumented Wasm
+Node run observes 1,077 standard ABI masked-reuse attempts, all
+fallbacks. A direct call to the compiler-generated list reversal in
+each Wasm configuration confirms two unique store-preserving hits
+and two shared fallbacks with the expected values and no live
+signals. This distinguishes successful activation from merely
+compiling a guarded site; it does not establish a browser speedup.
