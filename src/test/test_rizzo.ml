@@ -176,7 +176,7 @@ let test_projection_partial_app_survives_refcount () =
   List.iter (fun reuse_mode ->
     ignore (Rizzoc.ref_count ~reuse_mode
       (TypeCheck.type_definitions_to_ctor_mappings type_definitions) lowered_program))
-    [RefCount.Eager; RefCount.Drop_guided; RefCount.Disabled];
+    [RefCount.Eager; RefCount.Drop_guided; RefCount.Hybrid; RefCount.Disabled];
   Alcotest.(check pass) "projection partial application reaches RC" () ()
 
 let test_annotated_list_map_typechecks () =

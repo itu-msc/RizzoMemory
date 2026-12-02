@@ -1,0 +1,27 @@
+// A persistent binary-search tree with a key, payload and metadata.
+// Update an existing key without changing the shape or other entries.
+type StoreTree = StoreEmpty | StoreNode (StoreTree, Int, String, String, StoreTree)
+fun store_update t k v =
+    match t with
+    | StoreEmpty -> StoreEmpty
+    | StoreNode (l, key, value, metadata, r) ->
+        if k < key then StoreNode (store_update l k v, key, value, metadata, r)
+        else if key < k then StoreNode (l, key, value, metadata, store_update r k v)
+        else StoreNode (l, key, v, metadata, r)
+
+// Explicit same-slot projection at a signal-origin ordinary reuse must not
+// infer an ordinary layout from the destination.
+type StoreFields = StoreFields (String, String, String, String, String)
+fun store_from_signal p : Signal String -> StoreFields =
+    match p with
+    | s :: rest -> StoreFields (s, "b", "c", "d", "e")
+
+fun store_signal ch = init_signal ch "signal"
+
+// Update the leftmost leaf of a persistent interval tree. Internal nodes
+// retain their separator, label, metadata and right subtree.
+type StorePath = StoreLeaf (Int, String, String) | StoreBranch (StorePath, Int, String, String, StorePath)
+fun store_leftmost t v =
+    match t with
+    | StoreLeaf (key, old, label) -> StoreLeaf (key, v, label)
+    | StoreBranch (l, key, label, metadata, r) -> StoreBranch (store_leftmost l v, key, label, metadata, r)

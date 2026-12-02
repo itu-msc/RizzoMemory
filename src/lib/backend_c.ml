@@ -63,7 +63,7 @@ and collect_primitive_string_const p = match p with
   | _ -> None
 
 
-let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
+let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false) (RefProg{functions; globals} as p:program) (filename:string) =
   let module M = Map.Make(String) in
   let module S = Set.Make(String) in
   let builtin_arity_map =
@@ -75,6 +75,95 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
   let arity_map =
     M.of_list (List.map (fun (name, Fun (params, _)) -> (name, List.length params)) functions)
     |> M.union (fun key _ _ -> failwith (Printf.sprintf "Duplicate function name %s" key)) builtin_arity_map
+  in
+
+  (* Only transfer ownership across a contiguous sequence of projections and
+     their immediate increments, followed by the last use of the owner. A
+     projection whose increment was omitted for an immediate value contributes
+     no bit to the transfer mask. *)
+  let global_names = S.of_list
+      (List.map (fun ({name; _} : Rizzo_builtins.builtin_info) -> name) Rizzo_builtins.builtins
+       @ List.map fst globals) in
+  let uses_primitive owner = function Var x -> x = owner | Const _ -> false in
+  let uses_ctor owner = function
+    | Ctor {fields; _} -> List.exists (uses_primitive owner) fields
+    | Signal {head; tail} -> uses_primitive owner head || uses_primitive owner tail
+  in
+  let uses_rhs owner = function
+    | RConst _ -> false
+    | RCall (f, args) | RPartialApp (f, args) ->
+        f = owner || List.exists (uses_primitive owner) args
+    | RVarApp (f, arg) -> f = owner || uses_primitive owner arg
+    | RProj (_, x) | RReset x -> x = owner
+    | RCtor ctor -> uses_ctor owner ctor
+    | RReuse (x, ctor) -> x = owner || uses_ctor owner ctor
+  in
+  let rec uses_owner owner = function
+    | FnRet value -> uses_primitive owner value
+    | FnLet (x, rhs, rest) -> x = owner || uses_rhs owner rhs || uses_owner owner rest
+    | FnCase (x, arms) -> x = owner || List.exists (fun { body; _ } -> uses_owner owner body) arms
+    | FnInc (x, rest) | FnDec (x, rest) -> x = owner || uses_owner owner rest
+  in
+  let perceus_site fn =
+    match fn with
+    | FnLet (_, RProj (_, owner), _)
+      when not (S.mem owner global_names || M.mem owner arity_map)
+           && Option.is_none (int_of_string_opt owner) ->
+        let rec collect seen mask projections increments = function
+          | FnLet (child, RProj (index, parent), rest)
+            when parent = owner && child <> owner && index >= 0 && index < 64 ->
+              let bit = Int64.shift_left 1L index in
+              if Int64.logand seen bit <> 0L then None
+              else
+                let seen = Int64.logor seen bit in
+                let projections = (child, index) :: projections in
+                (match rest with
+                 | FnInc (x, rest) when x = child && Option.is_none (int_of_string_opt x) ->
+                     collect seen (Int64.logor mask bit) projections (child :: increments) rest
+                 | _ -> collect seen mask projections increments rest)
+          | FnDec (x, rest) when x = owner && mask <> 0L && not (uses_owner owner rest) ->
+              Some (owner, mask, List.rev projections, List.rev increments, None, rest)
+          | FnLet (token, RReset x, rest)
+            when x = owner && token <> owner && mask <> 0L && not (uses_owner owner rest) ->
+              Some (owner, mask, List.rev projections, List.rev increments, Some token, rest)
+          | _ -> None
+        in
+        collect 0L 0L [] [] fn
+    | _ -> None
+  in
+
+  (* The reset token must reach one ordinary reuse without escaping. Track
+     unchanged transferred projections independently; the exact reuse node
+     identifies the consumer, even if another scope uses the same name. *)
+  let preserving_reuse_site token mask projections rest =
+    let names = List.map fst projections in
+    if List.mem token names || List.length names <> S.cardinal (S.of_list names) then None
+    else
+      let candidates = List.filter (fun (child, index) ->
+        not (M.mem child arity_map || S.mem child global_names)
+        && Int64.logand mask (Int64.shift_left 1L index) <> 0L
+      ) projections in
+      let rec find candidates = function
+        | FnLet (x, RReuse (n, (Ctor { fields; _ } as ctor)), after) as site
+          when n = token && x <> token && not (uses_ctor token ctor)
+               && not (uses_owner token after) ->
+            let count = List.length fields in
+            if count = 0 || count > 64 then None
+            else
+              let retained = List.fold_left (fun retained (child, index) ->
+                if List.nth_opt fields index = Some (Var child)
+                then Int64.logor retained (Int64.shift_left 1L index)
+                else retained
+              ) 0L candidates in
+              if retained = 0L then None else Some (site, retained)
+        | FnRet _ | FnCase _ | FnLet (_, (RReset _ | RReuse _), _) -> None
+        | FnLet (x, rhs, next) when x <> token && not (uses_rhs token rhs) ->
+            find (List.filter (fun (child, _) -> x <> child && not (uses_rhs child rhs)) candidates) next
+        | (FnInc (x, next) | FnDec (x, next)) when x <> token ->
+            find (List.filter (fun (child, _) -> x <> child) candidates) next
+        | _ -> None
+      in
+      find candidates rest
   in
 
   (* Keep recursive direct calls on the boxed path to avoid increasing their
@@ -216,14 +305,45 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
     ) params;
     emit_fn_body ~destination standard_indent body;
     write "}\n\n"
-  and emit_fn_body ?return_to:(return_to = None) ?(destination = false) indent fn =
-    let emit_fn_body = emit_fn_body ~return_to ~destination in
-    match fn with
-    | FnRet x -> 
+  and emit_fn_body ?return_to:(return_to = None) ?(destination = false) ?(preserving_reuse = None) indent fn =
+    let emit_fn_body ?(preserving_reuse = preserving_reuse) =
+      emit_fn_body ~return_to ~destination ~preserving_reuse in
+    match (if perceus_drop && return_to = None then perceus_site fn else None), fn with
+    | Some (owner, mask, projections, increments, token, rest), _ ->
+      List.iter (fun (child, index) ->
+        write ~indent (Printf.sprintf "rz_box_t %s = " (mangle child));
+        emit_rexpr (RProj (index, owner)); write ";\n"
+      ) projections;
+      let indent_inner = indent + standard_indent in
+      let attempt keep_storage = Printf.sprintf "rz_perceus_try_drop(%s, UINT64_C(0x%Lx), %s)"
+          (mangle owner) mask (if keep_storage then "true" else "false") in
+      (match token with
+       | None -> write ~indent (Printf.sprintf "if (!%s) {\n" (attempt false))
+       | Some token ->
+           write ~indent (Printf.sprintf "rz_box_t %s;\n" (mangle token));
+           write ~indent (Printf.sprintf "if (%s) {\n" (attempt true));
+           write ~indent:indent_inner (Printf.sprintf "%s = %s;\n" (mangle token) (mangle owner));
+           write ~indent "} else {\n");
+      List.iter (fun child ->
+        write ~indent:indent_inner (Printf.sprintf "rz_refcount_inc_box(%s);\n" (mangle child))
+      ) increments;
+      (match token with
+       | None -> write ~indent:indent_inner (Printf.sprintf "rz_refcount_dec_box(%s);\n" (mangle owner))
+       | Some token ->
+           write ~indent:indent_inner (Printf.sprintf "%s = " (mangle token));
+           emit_rexpr (RReset owner); write ";\n");
+      write ~indent "}\n";
+      let preserving_reuse =
+        match token with
+        | Some token when perceus_stores -> preserving_reuse_site token mask projections rest
+        | _ -> preserving_reuse
+      in
+      emit_fn_body ~preserving_reuse indent rest
+    | None, FnRet x ->
       (match return_to with
       | None -> write ~indent (Printf.sprintf "return %s;\n" (emit_primitive x))
       | Some var -> write ~indent (Printf.sprintf "%s = %s;\n" (mangle var) (emit_primitive x)))
-    | FnLet (var, e, body) ->
+    | None, FnLet (var, e, body) ->
       let destination_site = destination && returns_result var body && destination_expr eligible e in
       if destination_site then (
         write "#if RZ_HEAP_DESTINATION\n";
@@ -232,10 +352,19 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
         write ";\n";
         write "#else\n"
       );
-      write ~indent (Printf.sprintf "rz_box_t %s = " (mangle var)); emit_rexpr e; write ";\n";
+      write ~indent (Printf.sprintf "rz_box_t %s = " (mangle var));
+      let preserving_reuse =
+        match preserving_reuse, e with
+        | Some (site, mask), RReuse (n, Ctor {tag; fields}) when site == fn ->
+            write (Printf.sprintf "rz_make_ptr(rz_reuse_object_preserving(rz_unbox_ptr(%s), %d, %d, UINT64_C(0x%Lx), (rz_box_t[]){%s}))"
+              (mangle n) tag (List.length fields) mask (mk_args_string fields));
+            None
+        | _ -> emit_rexpr e; preserving_reuse
+      in
+      write ";\n";
       if destination_site then write "#endif\n";
-      emit_fn_body indent body
-    | FnCase (scrutinee, branches) ->
+      emit_fn_body ~preserving_reuse indent body
+    | None, FnCase (scrutinee, branches) ->
       write ~indent (Printf.sprintf "switch (rz_object_tag(rz_unbox_ptr(%s))) {\n" (mangle scrutinee));
       let indent_inner = indent + standard_indent in
       let default_branch, tagged_branches =
@@ -266,11 +395,11 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
           write (Printf.sprintf "rz_object_tag(rz_unbox_ptr(%s)));\n" (mangle scrutinee));
           write ~indent:indent_inner "exit(1);\n");
       write ~indent "}}\n"
-    | FnDec (x, f) -> 
+    | None, FnDec (x, f) ->
       if Option.is_none (int_of_string_opt x) then
         write ~indent (Printf.sprintf "rz_refcount_dec_box(%s);\n" (mangle x));
       emit_fn_body indent f
-    | FnInc (x,f) -> 
+    | None, FnInc (x,f) ->
       if Option.is_none (int_of_string_opt x) then
         write ~indent (Printf.sprintf "rz_refcount_inc_box(%s);\n" (mangle x));
       emit_fn_body indent f

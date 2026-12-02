@@ -1,0 +1,39 @@
+cc (Debian 14.2.0-19) 14.2.0
+PASS exact RC decisions and ownership: eager
+PASS exact RC decisions and ownership: drop-guided
+PASS exact RC decisions and ownership: hybrid
+PASS exact RC decisions and ownership: disabled
+PASS native eager/scheduler=0/destination=0/fields=5
+PASS native eager/scheduler=0/destination=0/fields=6
+PASS native eager/scheduler=0/destination=1/fields=5
+PASS native eager/scheduler=0/destination=1/fields=6
+PASS native eager/scheduler=4/destination=0/fields=5
+PASS native eager/scheduler=4/destination=0/fields=6
+PASS native eager/scheduler=4/destination=1/fields=5
+PASS native eager/scheduler=4/destination=1/fields=6
+PASS native drop-guided/scheduler=0/destination=0/fields=5
+PASS native drop-guided/scheduler=0/destination=0/fields=6
+PASS native drop-guided/scheduler=0/destination=1/fields=5
+PASS native drop-guided/scheduler=0/destination=1/fields=6
+PASS native drop-guided/scheduler=4/destination=0/fields=5
+PASS native drop-guided/scheduler=4/destination=0/fields=6
+PASS native drop-guided/scheduler=4/destination=1/fields=5
+PASS native drop-guided/scheduler=4/destination=1/fields=6
+PASS native hybrid/scheduler=0/destination=0/fields=5
+PASS native hybrid/scheduler=0/destination=0/fields=6
+PASS native hybrid/scheduler=0/destination=1/fields=5
+PASS native hybrid/scheduler=0/destination=1/fields=6
+PASS native hybrid/scheduler=4/destination=0/fields=5
+PASS native hybrid/scheduler=4/destination=0/fields=6
+PASS native hybrid/scheduler=4/destination=1/fields=5
+PASS native hybrid/scheduler=4/destination=1/fields=6
+PASS native disabled/scheduler=0/destination=0/fields=5
+PASS native disabled/scheduler=0/destination=0/fields=6
+PASS native disabled/scheduler=0/destination=1/fields=5
+PASS native disabled/scheduler=0/destination=1/fields=6
+PASS native disabled/scheduler=4/destination=0/fields=5
+PASS native disabled/scheduler=4/destination=0/fields=6
+PASS native disabled/scheduler=4/destination=1/fields=5
+PASS native disabled/scheduler=4/destination=1/fields=6
+PASS: 4 exact RC checks; 32 ASan/UBSan native configurations.
+Eager list_filter: static check only; no native execution of its incomplete token group.

@@ -299,6 +299,35 @@ static rz_object_t* rz_reset_object(rz_object_t* obj) {
     return obj;
 }
 
+/* Transfer the selected fields of a unique ordinary constructor. On failure
+   the caller must perform the original increments and drop or reset. */
+static inline bool rz_perceus_try_drop(rz_box_t owner, uint64_t mask, bool keep_storage) {
+    if (owner.kind != RZ_BOX_PTR || owner.as.obj == NULL || mask == 0)
+        return false;
+    rz_object_t *obj = owner.as.obj;
+    if (obj->header.obj_type != RZ_OBJECT || obj->header.refcount != 1)
+        return false;
+    uint16_t count = obj->header.num_fields;
+    if (count > 64)
+        return false;
+    uint64_t all = count == 64 ? UINT64_MAX : (UINT64_C(1) << count) - 1;
+    if ((mask & ~all) != 0)
+        return false;
+
+    if (!keep_storage)
+        obj->header.refcount = 0;
+    if (mask != all) {
+        rz_object_fields_t *objf = (rz_object_fields_t*)obj;
+        for (uint16_t i = 0; i < count; i++) {
+            if ((mask & (UINT64_C(1) << i)) == 0)
+                rz_refcount_dec_box(objf->fields[i]);
+        }
+    }
+    if (!keep_storage)
+        rz_free(obj);
+    return true;
+}
+
 /* assuming obj.num_fields = len(args) - that should've been guaranteed by the refcount module */
 static rz_object_t* rz_reuse_object(rz_object_t* obj, int16_t tag, int16_t num_fields, rz_box_t* args) {
     /* reuse-shared */
@@ -311,6 +340,31 @@ static rz_object_t* rz_reuse_object(rz_object_t* obj, int16_t tag, int16_t num_f
     size_t end = obj->header.num_fields;
     for (size_t i = 0; i < end; i++) {
         objf->fields[i] = args[i];
+    }
+#ifdef __RZ_DEBUG_MALLOC
+    printf("reuse: %p with tag %d and %d fields\n", (void*)obj, obj->header.tag, obj->header.num_fields);
+#endif
+    return obj;
+}
+
+/* The compiler guarantees that the masked arguments are unchanged projections
+   of the reset object's fields. Only an exact ordinary layout can retain them. */
+static inline rz_object_t* rz_reuse_object_preserving(rz_object_t* obj, int16_t tag, int16_t num_fields, uint64_t mask, rz_box_t* args) {
+    if (obj == NULL || obj->header.obj_type != RZ_OBJECT || obj->header.refcount != 1
+        || num_fields <= 0 || num_fields > 64 || obj->header.num_fields != num_fields
+        || obj->header.tag != tag || mask == 0)
+        return rz_reuse_object(obj, tag, num_fields, args);
+    uint64_t all = num_fields == 64 ? UINT64_MAX : (UINT64_C(1) << num_fields) - 1;
+    if ((mask & ~all) != 0)
+        return rz_reuse_object(obj, tag, num_fields, args);
+
+    obj->header.obj_type = RZ_OBJECT;
+    obj->header.tag = tag;
+    obj->header.num_fields = num_fields;
+    rz_object_fields_t* objf = (rz_object_fields_t*)obj;
+    for (int i = 0; i < num_fields; i++) {
+        if ((mask & (UINT64_C(1) << i)) == 0)
+            objf->fields[i] = args[i];
     }
 #ifdef __RZ_DEBUG_MALLOC
     printf("reuse: %p with tag %d and %d fields\n", (void*)obj, obj->header.tag, obj->header.num_fields);

@@ -1,0 +1,64 @@
+// Keep all functions in the RC dump through an entry point.
+// Positive control for issue #9: Int -> Option Int.
+fun imm_issue9 x : Int -> Option Int =
+    if x > 0 then Some (x) else None
+
+fun imm_alias x : Int -> Int * Int =
+    let y = x in
+    (y, y)
+
+fun imm_concrete x : Int -> Int = x + 1
+fun imm_call x =
+    let y = imm_concrete x in
+    (y, y)
+
+fun imm_builtin_result x =
+    let y = random_int x in
+    y + 1
+fun imm_unit x : Unit -> Unit * Unit = (x, x)
+
+let imm_global = random_int 100
+fun imm_global_pair _ = (imm_global, imm_global)
+
+fun imm_tuple (x, _) : (Int * String) -> Int * Int = (x, x)
+fun imm_signal s : Signal Int -> Int * Int =
+    let x = head s in
+    (x, x)
+
+fun imm_channel _ = (keyboard, keyboard)
+
+// Negative controls. A parameter or a let must mask the global fact.
+fun imm_shadow imm_global : String -> String * String =
+    (imm_global, imm_global)
+fun imm_shadow_let f x =
+    let imm_global = f x in
+    (imm_global, imm_global)
+
+// A generic function and an indirect call must not supply immediate facts.
+fun imm_poly x = (x, x)
+fun imm_id x = x
+fun imm_poly_result x : Int -> Int * Int =
+    let y = imm_id x in
+    (y, y)
+fun imm_indirect f x =
+    let y = f x in
+    (y, y)
+
+fun imm_bool x : Bool -> Bool * Bool = (x, x)
+fun imm_string x =
+    let s = string_of_int x in
+    (s, s)
+fun imm_nil _ =
+    let xs = Nil in
+    (xs, xs)
+
+// The consecutive-lambda pass changes this original function's arity.
+fun imm_changed_arity x =
+    fun y -> (add x y, x)
+
+@effectful fun imm_retain _ = 0
+fun entry _ =
+    imm_retain (imm_issue9, imm_alias, imm_call, imm_builtin_result, imm_unit, imm_global_pair,
+                imm_tuple, imm_signal, imm_channel, imm_shadow, imm_shadow_let,
+                imm_poly, imm_poly_result, imm_indirect, imm_bool, imm_string,
+                imm_nil, imm_changed_arity)

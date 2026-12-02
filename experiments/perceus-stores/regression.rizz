@@ -1,0 +1,69 @@
+// The native oracle supplies owning references unless the inferred parameter
+// convention is borrowed. Use distinct input objects, not only equal values.
+type RegWide = RegWide (Int, String, Bool, String, String)
+type RegPair = RegPair (String, String)
+type RegSignal = RegSignal (String, String, Signal Int)
+type RegFields = RegFields (String, String, String, String, String)
+type RegTree = RegLeaf (Int, String, String) | RegNode (RegTree, Int, String, String, RegTree)
+
+fun reg_wide p =
+    match p with
+    | RegWide (i, lit, b, managed, old) ->
+        RegWide (i, lit, b, managed, old + "!")
+
+fun reg_swap p =
+    match p with
+    | RegPair (a, b) -> RegPair (b, a)
+
+fun reg_equal_new p =
+    match p with
+    | RegPair (a, b) -> RegPair (a + "", b)
+
+fun reg_branch p flag =
+    match p with
+    | RegPair (a, b) -> if flag then RegPair (a, b + "!") else RegPair (b, a)
+
+// Eager reuse can allocate its reset token before a call and then
+// encounter two possible consumers. A branch must reject specialization.
+fun reg_token_branch p =
+    match p with
+    | RegPair (a, b) ->
+        let flag = b == "other" in
+        if flag then RegPair (a, b + "!") else RegPair (b, a)
+
+fun reg_append xs ys = list_append xs ys
+fun reg_reverse xs = list_reverse xs
+
+fun reg_tree t v =
+    match t with
+    | RegLeaf (i, old, meta) -> RegLeaf (i, v, meta)
+    | RegNode (l, i, label, meta, r) -> RegNode (reg_tree l v, i, label, meta, r)
+
+@effectful fun reg_signal_child p observe ch =
+    match p with
+    | RegSignal (s, marker, _) ->
+        let initial = observe marker in
+        RegSignal (s, marker, init_signal ch initial)
+
+fun reg_to_signal p ch =
+    match p with
+    | RegFields (a, b, c, d, e) -> (a + b + c + d + e) :: mk_sig_of_channel ch
+
+fun reg_from_signal p : Signal String -> RegFields =
+    match p with
+    | s :: rest -> RegFields (s, s, s, s, s)
+
+// Same-index provenance is present, but signal storage cannot retain it.
+fun reg_from_signal_once p : Signal String -> RegFields =
+    match p with
+    | s :: rest -> RegFields (s, "b", "c", "d", "e")
+
+fun reg_mapped ch = map (fun x -> x + 1) (init_signal ch 10)
+fun reg_equal a b = a == b
+fun reg_join a b : String -> String -> String = a + b
+fun reg_pap s = reg_join s
+let reg_global = reg_join "global" "-heap"
+fun reg_from_global _ = Some (reg_global)
+
+@effectful fun reg_retain _ = 0
+fun entry _ = reg_retain (reg_wide, reg_swap, reg_equal_new, reg_branch, reg_token_branch, reg_append, reg_reverse, reg_tree, reg_signal_child, reg_to_signal, reg_from_signal, reg_from_signal_once, reg_mapped, reg_equal, reg_pap, reg_from_global)

@@ -1,0 +1,73 @@
+// The native regression supplies one owning reference unless noted otherwise.
+type RegRecord = RegRecord (String, String)
+type RegPartial = RegPartial (String, Signal Int)
+type RegFields = RegFields (String, String, String, String, String)
+type RegTriple = RegTriple (String, String, String)
+
+fun reg_swap p =
+    match p with
+    | RegRecord (a, b) -> RegRecord (b, a)
+
+fun reg_reverse xs = list_reverse xs
+
+fun reg_mixed p : (Int * String) -> (String * Int) =
+    match p with
+    | (a, b) -> (b, a)
+
+fun reg_borrowed p : (String * String) -> Bool =
+    match p with
+    | (a, b) -> a == b
+
+fun reg_repeat_output flag p =
+    if flag then
+        match p with
+        | RegTriple (a, _, _) -> RegTriple (a, a, a)
+    else p
+
+fun reg_repeat_projection p =
+    match p with
+    | (a, _) ->
+        match p with
+        | (b, _) -> (a, b)
+
+// An indirect call is effectful. Its native callback checks heap membership
+// before returning, so a delayed drop of the discarded signal fails.
+@effectful fun reg_partial p observe =
+    match p with
+    | RegPartial (s, _) -> observe s
+
+@effectful fun reg_partial_reset p observe ch =
+    match p with
+    | RegPartial (s, _) -> RegPartial (observe s, init_signal ch 10)
+
+@effectful fun reg_from_signal p observe : Signal String -> (String -> String) -> String =
+    match p with
+    | s :: rest -> observe s
+
+fun reg_to_signal p ch =
+    match p with
+    | RegFields (a, b, c, d, e) -> (a + b + c + d + e) :: mk_sig_of_channel ch
+
+fun reg_from_signal_layout p : Signal String -> RegFields =
+    match p with
+    | s :: rest -> RegFields (s, s, s, s, s)
+
+fun reg_signal ch = init_signal ch 10
+fun reg_mapped ch = map (fun x -> x + 1) (reg_signal ch)
+
+fun reg_equal a b = a == b
+
+fun reg_int x : Int -> Option Int = Some (x)
+fun reg_unit x : Unit -> Option Unit = Some (x)
+fun reg_channel x = (Some (x), wait x)
+fun reg_poly x = Some (x)
+fun reg_string x : String -> Option String = Some (x)
+fun reg_bool x : Bool -> Option Bool = Some (x)
+
+fun reg_join a b : String -> String -> String = a + b
+fun reg_pap s = reg_join s
+let reg_global = reg_join "global" "-heap"
+fun reg_from_global _ = Some (reg_global)
+
+@effectful fun reg_retain _ = 0
+fun entry _ = reg_retain (reg_swap, reg_reverse, reg_mixed, reg_borrowed, reg_repeat_output, reg_repeat_projection, reg_partial, reg_partial_reset, reg_from_signal, reg_to_signal, reg_from_signal_layout, reg_signal, reg_mapped, reg_equal, reg_int, reg_unit, reg_channel, reg_poly, reg_string, reg_bool, reg_pap, reg_from_global)

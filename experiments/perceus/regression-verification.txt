@@ -1,0 +1,111 @@
+cc (Debian 14.2.0-19) 14.2.0
+Build compiler: opam exec -- dune build src/bin/main.exe
+PASS generated C off/eager
+PASS generated C off/drop-guided
+PASS generated C off/disabled
+PASS generated C drop/eager
+PASS generated C drop/drop-guided
+PASS generated C drop/disabled
+PASS generated C immediate/eager
+PASS generated C immediate/drop-guided
+PASS generated C immediate/disabled
+PASS generated C both/eager
+PASS generated C both/drop-guided
+PASS generated C both/disabled
+off/eager/scheduler=0/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/eager/scheduler=0/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/eager/scheduler=0/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/eager/scheduler=0/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/eager/scheduler=4/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/eager/scheduler=4/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/eager/scheduler=4/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/eager/scheduler=4/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/drop-guided/scheduler=0/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/drop-guided/scheduler=0/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/drop-guided/scheduler=0/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/drop-guided/scheduler=0/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/drop-guided/scheduler=4/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/drop-guided/scheduler=4/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/drop-guided/scheduler=4/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/drop-guided/scheduler=4/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/disabled/scheduler=0/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/disabled/scheduler=0/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/disabled/scheduler=0/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/disabled/scheduler=0/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/disabled/scheduler=4/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/disabled/scheduler=4/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+off/disabled/scheduler=4/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+off/disabled/scheduler=4/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+drop/eager/scheduler=0/destination=0/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+drop/eager/scheduler=0/destination=0/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+drop/eager/scheduler=0/destination=1/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+drop/eager/scheduler=0/destination=1/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+drop/eager/scheduler=4/destination=0/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+drop/eager/scheduler=4/destination=0/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+drop/eager/scheduler=4/destination=1/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+drop/eager/scheduler=4/destination=1/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+drop/drop-guided/scheduler=0/destination=0/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+drop/drop-guided/scheduler=0/destination=0/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+drop/drop-guided/scheduler=0/destination=1/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+drop/drop-guided/scheduler=0/destination=1/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+drop/drop-guided/scheduler=4/destination=0/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+drop/drop-guided/scheduler=4/destination=0/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+drop/drop-guided/scheduler=4/destination=1/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+drop/disabled/scheduler=0/destination=0/fields=5: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=0
+drop/drop-guided/scheduler=4/destination=1/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+drop/disabled/scheduler=0/destination=0/fields=6: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=0
+drop/disabled/scheduler=0/destination=1/fields=6: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=19
+drop/disabled/scheduler=0/destination=1/fields=5: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=19
+drop/disabled/scheduler=4/destination=0/fields=5: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=0
+drop/disabled/scheduler=4/destination=0/fields=6: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=0
+drop/disabled/scheduler=4/destination=1/fields=5: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=19
+drop/disabled/scheduler=4/destination=1/fields=6: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=19
+immediate/eager/scheduler=0/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/eager/scheduler=0/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/eager/scheduler=0/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/eager/scheduler=0/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/eager/scheduler=4/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/eager/scheduler=4/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/eager/scheduler=4/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/eager/scheduler=4/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/drop-guided/scheduler=0/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/drop-guided/scheduler=0/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/drop-guided/scheduler=0/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/drop-guided/scheduler=0/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/drop-guided/scheduler=4/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/drop-guided/scheduler=4/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/drop-guided/scheduler=4/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/drop-guided/scheduler=4/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/disabled/scheduler=0/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/disabled/scheduler=0/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/disabled/scheduler=0/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/disabled/scheduler=0/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/disabled/scheduler=4/destination=0/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/disabled/scheduler=4/destination=0/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=0
+immediate/disabled/scheduler=4/destination=1/fields=5: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+immediate/disabled/scheduler=4/destination=1/fields=6: PASS: helper attempts=0 drops=0 resets=0 shared=0 signal=0 destination=19
+both/eager/scheduler=0/destination=0/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+both/eager/scheduler=0/destination=0/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+both/eager/scheduler=0/destination=1/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+both/eager/scheduler=0/destination=1/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+both/eager/scheduler=4/destination=0/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+both/eager/scheduler=4/destination=0/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+both/eager/scheduler=4/destination=1/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+both/eager/scheduler=4/destination=1/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+both/drop-guided/scheduler=0/destination=0/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+both/drop-guided/scheduler=0/destination=0/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+both/drop-guided/scheduler=0/destination=1/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+both/drop-guided/scheduler=0/destination=1/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+both/drop-guided/scheduler=4/destination=0/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+both/drop-guided/scheduler=4/destination=0/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=0
+both/drop-guided/scheduler=4/destination=1/fields=5: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+both/drop-guided/scheduler=4/destination=1/fields=6: PASS: helper attempts=26 drops=1 resets=10 shared=11 signal=4 destination=19
+both/disabled/scheduler=0/destination=0/fields=5: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=0
+both/disabled/scheduler=0/destination=0/fields=6: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=0
+both/disabled/scheduler=0/destination=1/fields=5: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=19
+both/disabled/scheduler=0/destination=1/fields=6: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=19
+both/disabled/scheduler=4/destination=0/fields=5: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=0
+both/disabled/scheduler=4/destination=0/fields=6: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=0
+both/disabled/scheduler=4/destination=1/fields=5: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=19
+both/disabled/scheduler=4/destination=1/fields=6: PASS: helper attempts=26 drops=11 resets=0 shared=11 signal=4 destination=19
+PASS: 12 generated C checks; 96 ASan/UBSan native configurations.

@@ -1,0 +1,116 @@
+timing repetitions 0 timing data {}
+hash changes in provenance:
+('rizzoc_source_sha256.src/lib/refcount_private/hybrid_reuse.ml', 'd164fc439e7d53ae7fe51250bc803b16846f062fae02b4f31acd1697535c724c', 'c2608e267c8679d8d621fa5ccbac0bc8efb878f20772a07f34d49675aa73bef7')
+('rizzoc_source_sha256.src/lib/refcount_private/refcount_insert.ml', 'e5c4a000ac53ddb3cae4548aee40095e23314526e2c3f044d5f3c894e009f4c3', 'f14247e23e58ef55a613d960ce485ed743edaf912570b552e90efa9d4a0d11c5')
+generated:
+eager sha256 d990683790672f8cecf21cf4ac9d8f1d175487dfce966e3a3f8947d20ec7f09d same
+eager instrumented_sha256 5296c6d3702465a4da2acca89d55aefffa19fc3e4d485dd0f1839db71184128f same
+eager {'rz_reset_object': (19, 19), 'rz_reset_signal': (0, 0), 'rz_reuse_object': (16, 16), 'rz_reuse_signal': (3, 3), 'rz_destination_reuse_signal': (3, 3)}
+drop-guided sha256 fe4d554c5871c0d6319a91ad791d7b2bcafa421d5dbb17a0228b6ff6cf827cba same
+drop-guided instrumented_sha256 7ef2b6442b6c9105b80d10e068260f6b6a6245269beabd15b5e5bf3706006cc4 same
+drop-guided {'rz_reset_object': (10, 10), 'rz_reset_signal': (0, 0), 'rz_reuse_object': (10, 10), 'rz_reuse_signal': (0, 0), 'rz_destination_reuse_signal': (0, 0)}
+hybrid sha256 7c6ab8eb1734c1d0cce78d75a51a4432df2925d52728173e971cfae80b7bd773 changed
+hybrid instrumented_sha256 89f40e165a7bb8b57d8bb0875baf3f5c5279126da3ae9e0d6c8fbfc9bc4cdd94 changed
+hybrid {'rz_reset_object': (12, 16), 'rz_reset_signal': (0, 0), 'rz_reuse_object': (12, 16), 'rz_reuse_signal': (0, 0), 'rz_destination_reuse_signal': (0, 0)}
+disabled sha256 c9935f455a4824b76cd95550b28fd6446955274c6b7c87c61d6df0f75eed4600 same
+disabled instrumented_sha256 d2db9b99a6922a581f261b41a4111b30ae44533dbfe98bbc4379ce571bbad8a1 same
+disabled {'rz_reset_object': (0, 0), 'rz_reset_signal': (0, 0), 'rz_reuse_object': (0, 0), 'rz_reuse_signal': (0, 0), 'rz_destination_reuse_signal': (0, 0)}
+profiles:
+mixed hybrid/4
+   ('.event_delta.compiler_object_reset_shared', 0, 640)
+   ('.event_delta.object_reset_shared', 0, 640)
+   ('.events.profile.counts.compiler_object_reset_shared', 0, 896)
+   ('.events.profile.counts.object_reset_shared', 0, 896)
+   ('.setup.profile.counts.compiler_object_reset_shared', 0, 256)
+   ('.setup.profile.counts.object_reset_shared', 0, 256)
+   ('.teardown.profile.counts.compiler_object_reset_shared', 0, 896)
+   ('.teardown.profile.counts.object_reset_shared', 0, 896)
+mixed hybrid/4-defer-single-dest
+   ('.event_delta.compiler_object_reset_shared', 0, 640)
+   ('.event_delta.object_reset_shared', 0, 640)
+   ('.events.profile.counts.compiler_object_reset_shared', 0, 896)
+   ('.events.profile.counts.object_reset_shared', 0, 896)
+   ('.setup.profile.counts.compiler_object_reset_shared', 0, 256)
+   ('.setup.profile.counts.object_reset_shared', 0, 256)
+   ('.teardown.profile.counts.compiler_object_reset_shared', 0, 896)
+   ('.teardown.profile.counts.object_reset_shared', 0, 896)
+dashboard-sparse hybrid/4
+   ('.event_delta.compiler_object_reset_shared', 4608, 7168)
+   ('.event_delta.object_reset_shared', 4608, 7168)
+   ('.events.profile.counts.compiler_object_reset_shared', 5120, 7680)
+   ('.events.profile.counts.object_reset_shared', 5120, 7680)
+   ('.teardown.profile.counts.compiler_object_reset_shared', 5120, 7680)
+   ('.teardown.profile.counts.object_reset_shared', 5120, 7680)
+dashboard-sparse hybrid/4-defer-single-dest
+   ('.event_delta.compiler_object_reset_shared', 4608, 7168)
+   ('.event_delta.object_reset_shared', 4608, 7168)
+   ('.events.profile.counts.compiler_object_reset_shared', 5120, 7680)
+   ('.events.profile.counts.object_reset_shared', 5120, 7680)
+   ('.teardown.profile.counts.compiler_object_reset_shared', 5120, 7680)
+   ('.teardown.profile.counts.object_reset_shared', 5120, 7680)
+dashboard-dense hybrid/4
+   ('.event_delta.compiler_object_reset_shared', 289536, 544768)
+   ('.event_delta.object_reset_shared', 289536, 544768)
+   ('.events.profile.counts.compiler_object_reset_shared', 290048, 545280)
+   ('.events.profile.counts.object_reset_shared', 290048, 545280)
+   ('.teardown.profile.counts.compiler_object_reset_shared', 290048, 545280)
+   ('.teardown.profile.counts.object_reset_shared', 290048, 545280)
+dashboard-dense hybrid/4-defer-single-dest
+   ('.event_delta.compiler_object_reset_shared', 289536, 544768)
+   ('.event_delta.object_reset_shared', 289536, 544768)
+   ('.events.profile.counts.compiler_object_reset_shared', 290048, 545280)
+   ('.events.profile.counts.object_reset_shared', 290048, 545280)
+   ('.teardown.profile.counts.compiler_object_reset_shared', 290048, 545280)
+   ('.teardown.profile.counts.object_reset_shared', 290048, 545280)
+Counter({'total': 80, 'digest equal': 80, 'exact equal': 74, 'eager exact': 20, 'drop-guided exact': 20, 'disabled exact': 20, 'hybrid exact': 14})
+combined runtime event counts (malloc, successful object reuse, failed object reset, failed signal reset, increment, decrement):
+mk-sparse
+eager 14336 0 0 0 21504 35840
+drop-guided 14336 0 0 0 21504 35840
+hybrid 14336 0 0 0 21504 35840
+disabled 14336 0 0 0 21504 35840
+mk-dense
+eager 458752 0 0 0 688128 1146880
+drop-guided 458752 0 0 0 688128 1146880
+hybrid 458752 0 0 0 688128 1146880
+disabled 458752 0 0 0 688128 1146880
+map-sparse
+eager 32256 0 0 3584 50176 82432
+drop-guided 32256 0 0 0 46592 78848
+hybrid 32256 0 0 0 46592 78848
+disabled 32256 0 0 0 46592 78848
+map-dense
+eager 1032192 0 0 114688 1605632 2637824
+drop-guided 1032192 0 0 0 1490944 2523136
+hybrid 1032192 0 0 0 1490944 2523136
+disabled 1032192 0 0 0 1490944 2523136
+mixed
+eager 198912 10752 640 12800 369792 571264
+drop-guided 198912 10752 0 0 356992 558464
+hybrid 198912 10752 640 0 356992 558464
+disabled 209664 0 0 0 356992 569216
+list-heavy
+eager 1290240 0 258048 86016 1892352 3182592
+drop-guided 1290240 0 229376 0 1806336 3096576
+hybrid 1290240 0 258048 0 1806336 3096576
+disabled 1290240 0 0 0 1806336 3096576
+dashboard-sparse
+eager 145408 7168 7168 2048 273344 421824
+drop-guided 146432 6144 3584 0 271296 420800
+hybrid 145408 7168 7168 0 271296 419776
+disabled 152576 0 0 0 271296 426944
+dashboard-dense
+eager 2037120 482304 544768 65536 3850688 6190144
+drop-guided 2038656 480768 256768 0 3785152 6126144
+hybrid 2037120 482304 544768 0 3785152 6124608
+disabled 2519424 0 0 0 3785152 6606912
+todo
+eager 12203 0 0 256 25824 52538
+drop-guided 12203 0 0 0 25568 52282
+hybrid 12203 0 0 0 25568 52282
+disabled 12203 0 0 0 25568 52282
+web-frp
+eager 9696 192 672 1024 17472 28032
+drop-guided 9600 288 576 0 16448 26912
+hybrid 9696 192 672 0 16448 27008
+disabled 9888 0 0 0 16448 27200

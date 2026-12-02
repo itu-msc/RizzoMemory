@@ -1,0 +1,69 @@
+// Keep source-level controls independent of the dashboard and benchmarks.
+fun map_match f s : ('a -> 'b) -> Signal 'a -> Signal 'b =
+    match s with
+    | x :: xs -> f x :: (map_match f |> xs)
+
+fun map_no_match f s : ('a -> 'b) -> Signal 'a -> Signal 'b =
+    f (head s) :: (map_no_match f |> tail s)
+
+type RegPair = RegPair (String, String)
+type RegTree = RegLeaf (Int, String) | RegNode (RegTree, RegTree)
+type RegSignal = RegSignal (String, Signal Int)
+type RegFields = RegFields (String, String, String, String, String)
+
+fun reg_pair p flag =
+    match p with
+    | RegPair (a, b) -> if flag then RegPair (a, b + "!") else RegPair (b, a)
+
+// The reset precedes a computed predicate, with one consumer in each arm.
+fun reg_token_branch p =
+    match p with
+    | RegPair (a, b) ->
+        let flag = b == "south" in
+        if flag then RegPair (a, b + "!") else RegPair (b, a)
+
+fun reg_tree t flag =
+    match t with
+    | RegLeaf (i, s) -> if flag then RegLeaf (i, s + "!") else RegLeaf (i, s)
+    | RegNode (l, r) -> RegNode (reg_tree l flag, reg_tree r flag)
+
+fun make_pair a b = (a, b)
+fun reg_outside a b =
+    let p = make_pair a b in
+    (snd p, fst p)
+
+fun reg_heap_string s = s + "-heap"
+let reg_global = make_pair (reg_heap_string "north") (reg_heap_string "south")
+fun reg_global_pair _ =
+    match reg_global with
+    | (a, b) -> (b, a)
+
+fun reg_equal a b = a == b
+fun reg_borrowed p = fst p == "north-heap"
+fun reg_borrowed_pap _ = reg_borrowed
+fun reg_capture a p = fst p == a
+fun reg_owned_pap a = reg_capture a
+
+fun reg_bool b : Bool -> List Int =
+    if b then [] else []
+
+fun reg_known_bool a b : Int -> Int -> List Int =
+    if a == b then [] else []
+
+@effectful fun reg_signal_child p observe ch =
+    match p with
+    | RegSignal (marker, _) ->
+        let initial = observe marker in
+        RegSignal (marker, init_signal ch initial)
+
+fun reg_to_signal p ch =
+    match p with
+    | RegFields (a, b, c, d, e) -> (a + b + c + d + e) :: mk_sig_of_channel ch
+
+fun reg_from_signal p : Signal String -> RegFields =
+    match p with
+    | s :: rest -> RegFields (s, s, s, s, s)
+
+@effectful fun reg_retain _ = 0
+fun entry _ =
+    reg_retain (map_match, map_no_match, stop, list_map, list_filter, list_append, reg_pair, reg_token_branch, reg_tree, reg_outside, reg_global_pair, reg_equal, reg_borrowed_pap, reg_owned_pap, reg_bool, reg_known_bool, reg_signal_child, reg_to_signal, reg_from_signal)
