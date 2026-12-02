@@ -244,8 +244,8 @@ def main():
     baseline_path = PRIOR / "baseline.json"
     baseline = json.loads(baseline_path.read_text())
     scheduler_source = ROOT / "src/test/scheduler_model.rizz"
-    source = dp.replace_one(scheduler_source.read_text(),
-                            "fun entry _ = retain_scheduler_model (scheduler_model, scheduler_fields, scheduler_reuse)", "")
+    source, entries = re.subn(r"^fun entry _ = retain_scheduler_model \(.*\)$", "", scheduler_source.read_text(), flags=re.M)
+    assert entries == 1
     source += "\n" + (PRIOR / "model.rizz").read_text()
     source += "\nfun entry _ = retain_scheduler_model (scheduler_model, dp_mk, dp_map, dp_heavy)\n"
     compiler_files = [p for folder in ("src/bin", "src/lib", "src/stdlib")

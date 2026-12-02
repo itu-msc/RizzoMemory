@@ -117,25 +117,27 @@ PY
 
 flags=(-g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined
        -fno-sanitize-recover=all -fno-pie -no-pie -DRZ_HEAP_STATS)
+source src/test/scheduler-mode-flags.sh
 for reuse in eager drop-guided disabled; do
     enabled=1
     [[ "$reuse" != disabled ]] || enabled=0
-    for scheduler in 0 3 4; do
-        for dest in 0 1; do
-            for layout in normal debug; do
-                defines=(-DRZ_HEAP_SCHEDULER="$scheduler" -DRZ_HEAP_DESTINATION="$dest" -DFRAME_REUSE="$enabled")
-                [[ "$layout" != debug ]] || defines+=(-D__RZ_DEBUG_INFO)
-                name="$reuse-$scheduler-$dest-$layout"
-                "${CC:-cc}" "${flags[@]}" "${defines[@]}" -Isrc/runtime -I"$tmp/$reuse" \
-                    "$here/native-regression.c" -o "$tmp/$name" -lm
-                if ! "$tmp/$name" > "$tmp/$name.log"; then
-                    cat "$tmp/$name.log" >&2
-                    exit 1
-                fi
-                grep '^FRAME TRACE ' "$tmp/$name.log" > "$tmp/$name.trace"
-                diff -u "$tmp/eager-0-0-normal.trace" "$tmp/$name.trace"
-                echo "ASan/UBSan native checks passed: $name"
-            done
+    for mode in 0 0-dest 3 3-dest 4 4-dest 4-defer-single-dest 4-heads-defer-single-dest; do
+        mode_defines "$mode"
+        for layout in normal debug; do
+            layout_flags=()
+            [[ "$layout" != debug ]] || layout_flags+=(-D__RZ_DEBUG_INFO)
+            name="$reuse-$mode-$layout"
+            "${CC:-cc}" "${flags[@]}" "${defines[@]}" -DFRAME_REUSE="$enabled" "${layout_flags[@]}" -Isrc/runtime -I"$tmp/$reuse" \
+                "$here/native-regression.c" -o "$tmp/$name" -lm
+            actual=$("$tmp/$name" --configuration)
+            [[ $actual == "$expected_config" ]]
+            if ! "$tmp/$name" > "$tmp/$name.log"; then
+                cat "$tmp/$name.log" >&2
+                exit 1
+            fi
+            grep '^FRAME TRACE ' "$tmp/$name.log" > "$tmp/$name.trace"
+            diff -u "$tmp/eager-0-normal.trace" "$tmp/$name.trace"
+            echo "ASan/UBSan native checks passed: $name configuration $actual"
         done
     done
 done

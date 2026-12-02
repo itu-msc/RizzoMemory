@@ -4,7 +4,17 @@ if [[ $# -lt 1 ]]; then echo "Usage: $0 OUTPUT.json [--timing]" >&2; exit 2; fi
 output=$(realpath -m "$1")
 shift
 options=(--verify-only)
-if [[ $# == 1 && $1 == --timing ]]; then options=(--cold-samples 2); elif [[ $# != 0 ]]; then exit 2; fi
+names=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --timing) options=(--cold-samples 2); shift ;;
+        --mode) names+=("$2"); shift 2 ;;
+        *) echo "Unknown option: $1" >&2; exit 2 ;;
+    esac
+done
+if [[ ${#names[@]} == 0 ]]; then
+    names=(scan scan-dest delta delta-dest delta-single-dest ready-blocks ready-dest singleton singleton-dest deferred-blocks deferred-dest deferred-single deferred-single-dest deferred-stable deferred-stable-dest heads-deferred-single-dest)
+fi
 cd -- "$(dirname -- "$0")/../.."
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/rizzo-combined-wasm.XXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
@@ -16,10 +26,11 @@ manifest="$output.builds.txt"
 {
     git rev-parse HEAD
     git status --porcelain
+    echo "reuse_mode=${RIZZO_REUSE_MODE:-eager}"
     "${EMCC:-emcc}" --version
     sha256sum src/runtime/*.h src/lib/backend_c.ml web/spreadsheet-host.c web/spreadsheet.rizz
 } > "$manifest"
-for name in scan scan-dest delta delta-dest delta-single-dest ready-blocks ready-dest singleton singleton-dest deferred-blocks deferred-dest deferred-single deferred-single-dest deferred-stable deferred-stable-dest heads-deferred-single-dest; do
+for name in "${names[@]}"; do
     mode=4 dest=0 defer=0 stable=0 heads=0
     case "$name" in scan*) mode=0;; delta*) mode=3;; esac
     if [[ $name == *-dest ]]; then dest=1; fi
@@ -32,6 +43,11 @@ for name in scan scan-dest delta delta-dest delta-single-dest ready-blocks ready
         SHEET_BUILD_DIR="$scratch/c-$name" SHEET_GENERATED_DIR="$scratch/$name" \
         SHEET_CLOCK_DELTA_WORKLOAD=1 SHEET_CLOCK_DELTA_STATS=1 SHEET_READY_BLOCK_STATS=1 \
         bash web/build-spreadsheet.sh
+    if [[ ${RIZZO_REUSE_MODE:-eager} == disabled ]]; then
+        if grep -Eq '\brz_(reset_(object|signal)|reuse_(object|signal)|destination_reuse_signal)\(' "$scratch/c-$name/spreadsheet.c"; then
+            echo "Disabled compiler emitted reset/reuse" >&2; exit 1
+        fi
+    fi
     sha256sum "$scratch/c-$name/spreadsheet.c" "$scratch/$name/"*.wasm >> "$manifest"
     args+=("--$name-dir" "$scratch/$name")
 done
