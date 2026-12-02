@@ -25,7 +25,10 @@ spec.loader.exec_module(frame)
 dp = frame.dp
 CASES = {**dp.CASES, "dashboard-sparse": ["dashboard", 256, 32, 256],
          "dashboard-dense": ["dashboard", 256, 1, 256],
-         "todo": ["todo", 128, 0, 256], "web-frp": ["web-frp", 1, 0, 512]}
+         "todo": ["todo", 128, 0, 256], "web-frp": ["web-frp", 1, 0, 512],
+         "sheet-sparse": ["spreadsheet", 1280, 0, 128], "sheet-dense": ["spreadsheet", 1280, 1, 64],
+         "sheet-mixed": ["spreadsheet", 1280, 2, 128],
+         "list-unique": ["pure-list", 64, 0, 256], "list-shared": ["pure-list", 64, 1, 256]}
 # Factor compiler policy at the same combined scheduler. Cross representative
 # endpoints with static scan/delta and isolate prior runtime options.
 COMBINED = "4-defer-single-dest"
