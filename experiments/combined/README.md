@@ -2,7 +2,7 @@
 
 ## Scope
 
-This local branch combines `b5578df` (deferred blocks and singleton refresh) with `59f960a` (destination passing from `9ca71aa`, hardened at `600f49c`). The merge commit is `25219406764b92a1e3be0b3f02198e8c69fe168c`. Both original branch tips remain unchanged. No published branch, compiler default or scheduler default changed.
+This local branch combines `b5578df` (deferred blocks and singleton refresh) with `59f960a` (destination passing from `9ca71aa`, hardened at `600f49c`). The merge commit is `25219406764b92a1e3be0b3f02198e8c69fe168c`. This merge did not move either parent branch. The separate compiler lane can continue advancing from its original destination branch. No published branch, compiler default or scheduler default changed.
 
 Related reports: [stable-tail Council](../stable-tail-council/README.md), [destination stepping](../destination-passing/README.md), [destination Council and refinement limits](../destination-passing/council-review.md).
 
@@ -56,9 +56,9 @@ The staged destination consumes the entire block-move opportunity on these workb
 ## Verification
 
 - All 186 normal tests passed with defaults off and with scheduler 4, destination 1, defer 1, singleton 2 and heads 1. The all-on compiler wrapper was invoked 30 times; it passes explicit flags to the actual GCC subprocess. [Off](results/normal.log), [on](results/normal-all-confirmed.log), [wrapper log](results/normal-all-gcc.log).
-- All 27 native configurations passed three 20,000-event seeds under ASan/UBSan/leak detection and production O3 without runtime counters. The destination probe runs with counters in both invocations to verify staging as well as semantics. It includes nested survivors, source retirement, successful/failed reset, recursive fallback, structural equality, seeded independent effects and the new staged rewire failure. [Sanitized](results/sanitize-final.log), [production](results/production.log).
+- All 27 distinct native configurations passed three 20,000-event seeds under ASan/UBSan/leak detection and production O3 without runtime counters. Both native binaries also report and check their exact configuration before each trace; the full runs were repeated after the Council correction. The destination probe runs with counters in both invocations to verify staging as well as semantics. It includes nested survivors, source retirement, successful/failed reset, recursive fallback, structural equality, seeded independent effects and the new staged rewire failure. [Sanitized](results/sanitize-final.log), [production](results/production.log).
 - Existing block probes passed 4,511 events. The 8,192-owner dense probe matched all five counted modes with zero block moves for both destination and deferral. [Block trace](results/blocks.log), [dense probe](results/dense-probe.json.gz).
-- The same compiled differential and seeded effect trace passed three 20,000-event seeds for 22 Wasm variants. The exact five cursor effects match native; Emscripten's Node console flush appends one newline to the last line. [Log](results/wasm-differential-final.log).
+- The initial Wasm differential runner missed stable-tail flags for five names ending in `-dest`, yielding 18 distinct configurations under 22 labels. The Council caught this coverage error. Commit `3756868` parses whole option tokens and verifies both executable configurations via `--configuration`. The corrected trace and seeded effect replay passed three 20,000-event seeds for 22 distinct Wasm variants; the all-on case reports scheduler 4, destination 1, defer 1, singleton 2, heads 1. The independent allocation and workbook matrices were unaffected. The [initial mislabelled log](results/wasm-differential-initial-mislabelled.log) is retained as evidence of the error. The exact five cursor effects match native; Emscripten's Node console flush appends one newline to the last line. [Log](results/wasm-differential-final.log).
 - The actual web production entry point passed 35 Playwright tests in each of six configurations (210 tests), including scan, ready blocks, destination, deferred singleton, both and all-on with heads, plus Wasm smoke and workbook core suites. [Browser build/test logs](results/browser/).
 
 No C refinement proof, uniform stack bound or equivalence under allocation exhaustion is claimed. The destination branch's GCC recursion-depth caveat still applies.
@@ -67,7 +67,56 @@ No C refinement proof, uniform stack bound or equivalence under allocation exhau
 
 Destination passing removes the entire eligible temporary signal construction, which also avoids the block insertion and removal work targeted by deferral. Therefore the timing gains from the two separate experiments cannot simply be added together. The mixed workload retains boxed results and surviving nested signals; those are precisely where deferral can still remove work. Singleton refresh operates on the new owned tail independent of whether the result was staged or boxed. It does not eliminate the language-level allocation of the tail or cache the Later application.
 
-The original dense p95 outlier is not resolved by this argument. The earlier repeat had all 39 samples at or above the combined variant's dense p95 in a single process rotation, while standalone deferral also had a scattered p95 regression. That supports run-level variability as a hypothesis, not proof of noise. The combined evaluation needs a new uncontended timing matrix and per-event samples before any latency or default recommendation. I coordinated the timing order with the frame-limited compiler lane; it has the first quiet window. At the time of these counts no repeated timing was run.
+The original dense p95 outlier is not resolved by this argument. The earlier repeat had all 39 samples at or above the combined variant's dense p95 in a single process rotation, while standalone deferral also had a scattered p95 regression. That supports run-level variability as a hypothesis, not proof of noise. The original regression did not reproduce in the new dense trials below. That is evidence against a repeatable large regression under this particular configuration, not evidence that the original outlier was harmless or that all latency regressions are resolved.
+
+## Coordinated timing
+
+The frame-limited compiler lane confirmed its own timing finished at 21:02:36 local on December 2, 2026. This lane ran its serial timing window from 21:02:54 to 21:06:18, then explicitly released the window. The compiler lane agreed to avoid heavy compilation and tests during it. This coordination does not establish absence of other host/VM variability. [Window log](results/timing-window.log).
+
+All timings use clean revision `b5002e1116b4b95dcf509d9197033e0d543ab55f` before the later differential test-driver correction. The runtime and compiler code are unchanged by the correction. Native uses GCC 14.2.0 at `-O3 -std=c11`, CPU 4, 24 serial rotations across 19 configurations. The profiler compares every event's checked output outside its timed region. Raw event times are saved; run-mean medians are not pooled individual-event medians.
+
+Median of run means, microseconds per event:
+
+| Compiled workload | Scan | Delta | Ready 4 | Defer | Singleton | Defer + singleton | Destination | Combined |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sparse mk_sig | 18.884 | 2.506 | 3.131 | 2.667 | 2.987 | 2.519 | 2.407 | 2.329 |
+| Dense mk_sig | 55.417 | 83.322 | 90.110 | 78.127 | 87.137 | 74.512 | 71.201 | 69.040 |
+| Sparse map | 36.794 | 5.349 | 6.635 | 5.781 | 6.468 | 5.485 | 5.334 | 4.968 |
+| Dense map | 118.481 | 191.266 | 194.034 | 170.059 | 188.915 | 160.663 | 157.158 | 146.291 |
+| Mixed | 58.779 | 78.259 | 83.790 | 76.510 | 81.306 | 74.053 | 73.444 | 69.208 |
+| List-heavy | 152.771 | 190.100 | 194.948 | 182.530 | 193.200 | 178.583 | 179.652 | 174.046 |
+
+Combined paired mean-time reduction relative to ready 4: 25.7%, 23.3%, 25.4%, 24.7%, 17.2%, 10.7% in table order. Relative to destination alone: 3.5%, 3.3%, 6.5%, 6.6%, 6.2%, 3.5%. Destination alone already removes all measured block moves in four stable cases and the list-heavy case. Deferral alone with destination can be slightly slower: list-heavy median 184.880 µs versus 179.652 µs without deferral. The combined guard's incremental gain is not a second allocation reduction. Scan still wins the dense, mixed and list-heavy native cases even compared with all-on ready blocks. All 114 counted profiles in the timing invocation match the earlier untimed profiles. All 2,736 timed runs retain their individual event samples. [Native timing raw data](results/native-timing.json.gz).
+
+The 8,192-owner compiled dense retest repeats the original stable-tail workload, with the current generated C and runtime. Individual event median / pooled nearest-rank p95, µs, across 24 rotations:
+
+| Mode | Wall time | Thread CPU time |
+| --- | ---: | ---: |
+| Plain 4 | 838.686 / 910.986 | 837.963 / 874.179 |
+| 4-defer | 734.896 / 805.225 | 730.424 / 773.348 |
+| 4-defer-single | 674.450 / 734.696 | 670.809 / 707.129 |
+| 4-dest | 681.185 / 740.165 | 679.774 / 707.749 |
+| 4-defer-single-dest | 661.590 / 701.974 | 658.979 / 702.619 |
+
+The previous 1,131.56 µs p95 regression for deferral + singleton versus 859.51 µs for plain 4 did not reproduce in either clock repeat. At or above pooled p95, the three runs with the most tail observations account for 70-92% of wall observations across these modes, and 62-95% of thread CPU observations. Thread CPU time excludes time a thread is descheduled, but clustering persists. The cause is still unresolved; no hardware counters or other machine were available. The original scattered-deferral regression was not retested here. [Wall samples](results/dense-tail-wall.json.gz), [thread CPU samples](results/dense-tail-thread.json.gz).
+
+The same quiet window includes the 16-build actual Wasm workbook comparison at 128 and 1,280 rows. Core replay durations use 21 warm samples and two separate cold samples. Values below are median / nearest-rank p95 of summed core time across each 1,280-row replay, milliseconds:
+
+| Replay | Scan | Delta | Ready 4 | Defer + singleton | Destination | Combined |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sparse | 3.679 / 3.727 | 0.099 / 0.120 | 0.118 / 0.140 | 0.107 / 0.121 | 0.099 / 0.111 | 0.102 / 0.124 |
+| Dense | 3.427 / 3.468 | 3.483 / 3.535 | 4.143 / 4.201 | 3.744 / 4.160 | 3.491 / 3.508 | 3.397 / 3.513 |
+| Stable dense | 3.204 / 3.287 | 3.296 / 3.405 | 3.829 / 4.095 | 3.478 / 3.658 | 3.296 / 3.525 | 3.155 / 3.347 |
+| High rewiring | 4.610 / 4.661 | 5.761 / 5.820 | 6.400 / 6.478 | 5.861 / 5.951 | 5.366 / 5.554 | 5.265 / 5.389 |
+| Mixed | 11.745 / 12.194 | 9.658 / 10.590 | 11.063 / 11.324 | 10.213 / 10.358 | 9.213 / 9.363 | 9.130 / 9.220 |
+
+Combined is slightly slower than destination alone on sparse and has only a modest additional advantage on dense, rewire and mixed. Delta with singleton and destination beats combined ready blocks on stable dense (2.787 ms) and mixed (8.757 ms). Scan and destination beats all ready-block options on high rewiring (4.339 ms). This does not support a single universal scheduler. All timed workbook variants again passed their production and counted traces and actual macro checks. [Wasm timing](results/wasm-timing.json.gz), [build manifest](results/wasm-timing-builds.txt).
+
+## Recommendation
+
+Keep destination passing, deferred registration and singleton refresh independently selectable. Destination passing has the greatest measured extra allocation saving and already eliminates most temporary block maintenance. Deferral is still useful for boxed results and nested survivors; it does not need to be bundled with destination passing. Singleton refresh remains a separate descriptor-work optimization. Native sparse and dense cases, mixed graphs and Wasm replay evidence do not justify promoting a single scheduler or enabling any of these options by default.
+
+Carry the combined tests and evidence forward. Recheck the original scattered-tail regression on another machine and compare any later frame-limited compiler prototype against this exact factorial baseline. Do not add the frame-limited changes to this branch without separate review.
 
 ## Reproduction
 
@@ -75,6 +124,15 @@ Use the same compiler, opam switch, Emscripten and browser setup described in th
 
 ```sh
 opam exec -- dune runtest --force
+# Repeat the ordinary compiler-driven suite with all opt-ins.
+wrapper=$(mktemp -d)
+python3 - "$wrapper/gcc" <<'PYWRAPPER'
+import os, sys
+fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o700)
+with os.fdopen(fd, "w") as f:
+    f.write('#!/bin/sh\nexec /usr/bin/gcc "$@" -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=1\n')
+PYWRAPPER
+PATH="$wrapper:$PATH" opam exec -- dune runtest --force
 opam exec -- bash src/test/run_scheduler_tests.sh --sanitize
 opam exec -- bash src/test/run_scheduler_tests.sh --production
 bash experiments/ready-blocks/test-blocks.sh
@@ -96,4 +154,15 @@ npm --prefix web ci
 bash experiments/combined/run-browser-checks.sh /tmp/combined-browser
 ```
 
-For timing, coordinate a quiet window before invoking the native profiler with `--timing-repetitions 24 --cpu 4` or the Wasm workbook runner with `--timing`. The native timing output includes raw per-event samples and paired run means, with output checking outside each timed region. Do not use the incidental single-run timestamps collected during correctness verification as latency evidence.
+For timing, coordinate a quiet window before invoking the native profiler with `--timing-repetitions 24 --cpu 4` or the Wasm workbook runner with `--timing`. The native timing output includes raw per-event samples and paired run means, with output checking outside each timed region. Reproduce the dense retest with:
+
+```sh
+for clock in wall thread; do
+    flags=(); if [[ $clock == thread ]]; then flags=(--cpu-clock); fi
+    taskset -c 4 python3 experiments/ready-blocks/bench.py \
+        --modes 4 4-defer 4-defer-single 4-dest 4-defer-single-dest \
+        --case stable-dense --repetitions 24 --raw-samples "${flags[@]}" \
+        --output "/tmp/combined-dense-$clock.json"
+done
+```
+Do not use the incidental single-run timestamps collected during correctness verification as latency evidence.
