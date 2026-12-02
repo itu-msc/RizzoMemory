@@ -199,11 +199,12 @@ let apply_transforms p =
 
 let ref_count ?reuse_mode p = Transformations.auto_ref_count ?reuse_mode p
 
-let reuse_mode_options = ["eager"; "drop-guided"; "disabled"]
+let reuse_mode_options = ["eager"; "drop-guided"; "hybrid"; "disabled"]
 
 let reuse_mode_of_string = function
   | "eager" -> RefCount.Eager
   | "drop-guided" -> RefCount.Drop_guided
+  | "hybrid" -> RefCount.Hybrid
   | "disabled" -> RefCount.Disabled
   | value ->
       invalid_arg (Printf.sprintf "Invalid reuse mode %S. Expected %s"

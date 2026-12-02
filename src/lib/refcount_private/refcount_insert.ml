@@ -212,10 +212,13 @@ let reference_count_program ?(reuse_mode = Eager) ownerships projection_map (Ref
   (* Retain the eager ownership convention (including wrappers and callers)
      even when reset/reuse is postponed or disabled. *)
   let func_ownerships = Analysis.infer_all ~builtins:ownerships reset_reuse_program in
-  let program = match reuse_mode with Eager -> reset_reuse_program | Drop_guided | Disabled -> p in
+  let program = match reuse_mode with Eager | Hybrid -> reset_reuse_program | Drop_guided | Disabled -> p in
   let func_ownerships, counted = insert_dup_drop ownerships projection_map globals func_ownerships program in
   let counted = match reuse_mode with
     | Drop_guided -> Drop_guided_reuse.run_drop_guided_reuse counted
+    | Hybrid ->
+        Hybrid_reuse.run_hybrid_reuse ~builtins:ownerships counted
+        |> Drop_guided_reuse.run_drop_guided_reuse
     | Eager | Disabled -> counted
   in
   (func_ownerships, counted)

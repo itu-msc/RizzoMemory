@@ -1,0 +1,1757 @@
+------- Reference counted -------
+input: Owned
+fun web_list_model_ALL_OWNED856(input) =
+  let var857 = web_list_model(input) in
+  dec input;
+  ret var857
+
+input: Owned
+fun web_model_ALL_OWNED854(input) =
+  let var855 = web_model(input) in
+  dec input;
+  ret var855
+
+op: Owned, key: Owned, complete: Owned, title: Owned
+fun todo_event_ALL_OWNED852(op, key, complete, title) =
+  let var853 = todo_event(op, key, complete, title) in
+  dec title;
+  dec complete;
+  dec key;
+  dec op;
+  ret var853
+
+input: Owned
+fun todo_model_ALL_OWNED850(input) =
+  let var851 = todo_model(input) in
+  dec input;
+  ret var851
+
+channel: Owned
+fun sheet_global_ALL_OWNED848(channel) =
+  let var849 = sheet_global(channel) in
+  dec channel;
+  ret var849
+
+a_channel: Owned, b_channel: Owned, select_channel: Owned, global: Owned, row: Owned
+fun dashboard_panel_ALL_OWNED846(a_channel, b_channel, select_channel, global, row) =
+  let var847 = dashboard_panel(a_channel, b_channel, select_channel, global, row) in
+  dec row;
+  dec b_channel;
+  dec a_channel;
+  ret var847
+
+channel: Owned
+fun dp_heavy_ALL_OWNED844(channel) =
+  let var845 = dp_heavy(channel) in
+  dec channel;
+  ret var845
+
+channel: Owned
+fun dp_map_ALL_OWNED842(channel) =
+  let var843 = dp_map(channel) in
+  dec channel;
+  ret var843
+
+channel: Owned
+fun dp_mk_ALL_OWNED840(channel) =
+  let var841 = dp_mk(channel) in
+  dec channel;
+  ret var841
+
+x_channel: Owned, y_channel: Owned, old_channel: Owned, new_channel: Owned, switch_channel: Owned
+fun scheduler_model_ALL_OWNED838(x_channel, y_channel, old_channel, new_channel, switch_channel) =
+  let var839 = scheduler_model(x_channel, y_channel, old_channel, new_channel, switch_channel) in
+  dec switch_channel;
+  dec old_channel;
+  dec y_channel;
+  dec x_channel;
+  ret var839
+
+x: Owned
+fun lifted_fun1_ALL_OWNED836(x) =
+  let var837 = lifted_fun1(x) in
+  dec x;
+  ret var837
+
+previous: Owned, x: Owned
+fun dashboard_push_ALL_OWNED834(previous, x) =
+  let var835 = dashboard_push(previous, x) in
+  dec x;
+  ret var835
+
+sum: Owned, x: Owned
+fun lifted_fun2_ALL_OWNED832(sum, x) =
+  let var833 = lifted_fun2(sum, x) in
+  dec x;
+  dec sum;
+  ret var833
+
+fst_arg0: Owned
+fun fst_PROJ830(fst_arg0) =
+  let var831 = proj_0 fst_arg0 in
+  inc var831;
+  dec fst_arg0;
+  ret var831
+
+state: Owned, op: Owned
+fun apply_list_op_ALL_OWNED828(state, op) =
+  let var829 = apply_list_op(state, op) in
+  dec op;
+  ret var829
+
+value: Owned, twice: Owned
+fun lifted_fun5_ALL_OWNED826(value, twice) =
+  let var827 = lifted_fun5(value, twice) in
+  dec twice;
+  dec value;
+  ret var827
+
+value: Owned
+fun lifted_fun4_ALL_OWNED824(value) =
+  let var825 = lifted_fun4(value) in
+  dec value;
+  ret var825
+
+acc: Owned, delta: Owned
+fun lifted_fun3_ALL_OWNED822(acc, delta) =
+  let var823 = lifted_fun3(acc, delta) in
+  dec delta;
+  dec acc;
+  ret var823
+
+state: Owned, event: Owned
+fun todo_apply_ALL_OWNED820(state, event) =
+  let var821 = todo_apply(state, event) in
+  dec event;
+  dec state;
+  ret var821
+
+continue: Owned, unit_arg8: Owned
+fun thunk_7_ALL_OWNED818(continue, unit_arg8) =
+  let var819 = thunk_7(continue, unit_arg8) in
+  dec unit_arg8;
+  dec continue;
+  ret var819
+
+continue: Owned, unit_arg8: Owned
+fun thunk_7_ALL_OWNED816(continue, unit_arg8) =
+  let var817 = thunk_7(continue, unit_arg8) in
+  dec unit_arg8;
+  dec continue;
+  ret var817
+
+acc: Owned, x: Owned
+fun lifted_fun11_ALL_OWNED814(acc, x) =
+  let var815 = lifted_fun11(acc, x) in
+  dec x;
+  dec acc;
+  ret var815
+
+x: Owned
+fun lifted_fun10_ALL_OWNED812(x) =
+  let var813 = lifted_fun10(x) in
+  dec x;
+  ret var813
+
+x: Owned
+fun lifted_fun9_ALL_OWNED810(x) =
+  let var811 = lifted_fun9(x) in
+  dec x;
+  ret var811
+
+x: Owned
+fun lifted_fun12_ALL_OWNED808(x) =
+  let var809 = lifted_fun12(x) in
+  dec x;
+  ret var809
+
+total: Owned, x: Owned
+fun lifted_fun33_ALL_OWNED806(total, x) =
+  let var807 = lifted_fun33(total, x) in
+  dec x;
+  dec total;
+  ret var807
+
+new_channel: Owned, unit_arg30: Owned
+fun thunk_29_ALL_OWNED804(new_channel, unit_arg30) =
+  let var805 = thunk_29(new_channel, unit_arg30) in
+  dec unit_arg30;
+  ret var805
+
+x: Owned
+fun lifted_fun28_ALL_OWNED802(x) =
+  let var803 = lifted_fun28(x) in
+  dec x;
+  ret var803
+
+new_channel: Owned, unit_arg25: Owned
+fun thunk_24_ALL_OWNED800(new_channel, unit_arg25) =
+  let var801 = thunk_24(new_channel, unit_arg25) in
+  dec unit_arg25;
+  ret var801
+
+x: Owned
+fun lifted_fun23_ALL_OWNED798(x) =
+  let var799 = lifted_fun23(x) in
+  dec x;
+  ret var799
+
+event: Owned
+fun lifted_fun22_ALL_OWNED796(event) =
+  let var797 = lifted_fun22(event) in
+  dec event;
+  ret var797
+
+event: Owned
+fun lifted_fun21_ALL_OWNED794(event) =
+  let var795 = lifted_fun21(event) in
+  dec event;
+  ret var795
+
+a: Owned, b: Owned
+fun lifted_fun20_ALL_OWNED792(a, b) =
+  let var793 = lifted_fun20(a, b) in
+  dec b;
+  dec a;
+  ret var793
+
+x: Owned
+fun lifted_fun19_ALL_OWNED790(x) =
+  let var791 = lifted_fun19(x) in
+  dec x;
+  ret var791
+
+x: Owned
+fun lifted_fun18_ALL_OWNED788(x) =
+  let var789 = lifted_fun18(x) in
+  dec x;
+  ret var789
+
+var114: Owned
+fun lifted_fun17_ALL_OWNED786(var114) =
+  let var787 = lifted_fun17(var114) in
+  dec var114;
+  ret var787
+
+event: Owned
+fun lifted_fun16_ALL_OWNED784(event) =
+  let var785 = lifted_fun16(event) in
+  dec event;
+  ret var785
+
+f: Owned, xs: Owned, ys: Owned, unit_arg35: Owned
+fun thunk_34_ALL_OWNED782(f, xs, ys, unit_arg35) =
+  let var783 = thunk_34(f, xs, ys, unit_arg35) in
+  dec unit_arg35;
+  ret var783
+
+f: Owned, xs_: Owned, ys_: Owned, unit_arg41: Owned
+fun thunk_40_ALL_OWNED780(f, xs_, ys_, unit_arg41) =
+  let var781 = thunk_40(f, xs_, ys_, unit_arg41) in
+  dec unit_arg41;
+  ret var781
+
+f: Owned, xs: Owned, ys_: Owned, unit_arg39: Owned
+fun thunk_38_ALL_OWNED778(f, xs, ys_, unit_arg39) =
+  let var779 = thunk_38(f, xs, ys_, unit_arg39) in
+  dec unit_arg39;
+  ret var779
+
+f: Owned, xs_: Owned, ys: Owned, unit_arg37: Owned
+fun thunk_36_ALL_OWNED776(f, xs_, ys, unit_arg37) =
+  let var777 = thunk_36(f, xs_, ys, unit_arg37) in
+  dec unit_arg37;
+  ret var777
+
+b_: Owned, f: Owned, unit_arg69: Owned
+fun thunk_68_ALL_OWNED774(b_, f, unit_arg69) =
+  let var775 = thunk_68(b_, f, unit_arg69) in
+  dec unit_arg69;
+  ret var775
+
+cont: Owned, unit_arg78: Owned
+fun thunk_77_ALL_OWNED772(cont, unit_arg78) =
+  let var773 = thunk_77(cont, unit_arg78) in
+  dec unit_arg78;
+  dec cont;
+  ret var773
+
+cont: Owned, unit_arg89: Owned
+fun thunk_88_ALL_OWNED770(cont, unit_arg89) =
+  let var771 = thunk_88(cont, unit_arg89) in
+  dec unit_arg89;
+  dec cont;
+  ret var771
+
+ys: Owned, x: Owned
+fun lifted_fun96_ALL_OWNED768(ys, x) =
+  let var769 = lifted_fun96(ys, x) in
+  dec x;
+  dec ys;
+  ret var769
+
+f: Owned, unit_arg100: Owned
+fun thunk_99_ALL_OWNED766(f, unit_arg100) =
+  let var767 = thunk_99(f, unit_arg100) in
+  dec unit_arg100;
+  ret var767
+
+later: Owned, unit_arg102: Owned
+fun thunk_101_ALL_OWNED764(later, unit_arg102) =
+  let var765 = thunk_101(later, unit_arg102) in
+  dec unit_arg102;
+  ret var765
+
+later: Owned, a: Owned
+fun lifted_fun103_ALL_OWNED762(later, a) =
+  let var763 = lifted_fun103(later, a) in
+  dec a;
+  ret var763
+
+new_channel: Owned, x: Owned
+fun lifted_fun31_ALL_OWNED760(new_channel, x) =
+  let var761 = lifted_fun31(new_channel, x) in
+  dec x;
+  dec new_channel;
+  ret var761
+
+n: Owned
+fun lifted_fun32_ALL_OWNED758(n) =
+  let var759 = lifted_fun32(n) in
+  dec n;
+  ret var759
+
+new_channel: Owned, x: Owned
+fun lifted_fun26_ALL_OWNED756(new_channel, x) =
+  let var757 = lifted_fun26(new_channel, x) in
+  dec x;
+  dec new_channel;
+  ret var757
+
+n: Owned
+fun lifted_fun27_ALL_OWNED754(n) =
+  let var755 = lifted_fun27(n) in
+  dec n;
+  ret var755
+
+x: Borrowed
+fun lifted_fun1(x) =
+  let var641 = mul(x, 2) in
+  ret var641
+
+sum: Borrowed, x: Borrowed
+fun lifted_fun2(sum, x) =
+  let var640 = add(sum, x) in
+  ret var640
+
+acc: Borrowed, delta: Borrowed
+fun lifted_fun3(acc, delta) =
+  let var639 = add(acc, delta) in
+  ret var639
+
+value: Borrowed
+fun lifted_fun4(value) =
+  let var638 = mul(value, 2) in
+  ret var638
+
+value: Borrowed, twice: Borrowed
+fun lifted_fun5(value, twice) =
+  inc value;
+  inc twice;
+  let var637 = Ctor0(value, twice) in
+  ret var637
+
+a: Owned, b: Owned, selector: Owned, switch_channel: Owned, update: Owned
+fun lifted_fun6(a, b, selector, switch_channel, update) =
+  match update with
+  | #0 dec update;
+       let var633 = sheet_selected(switch_channel, a, b, selector) in
+       ret var633
+  | #1 dec selector;
+       let ctor_field106 = proj_0 update in
+       inc ctor_field106;
+       dec update;
+       let var634 = sheet_selected(switch_channel, a, b, ctor_field106) in
+       ret var634
+  | #2 dec selector;
+       let ctor_field108 = proj_1 update in
+       inc ctor_field108;
+       dec update;
+       let var635 = sheet_selected(switch_channel, a, b, ctor_field108) in
+       ret var635
+  | default dec update;
+            dec switch_channel;
+            dec selector;
+            dec b;
+            dec a;
+            let var636 = match_fail("Non-exhaustive pattern match") in
+            ret var636
+
+continue: Borrowed, unit_arg8: Borrowed
+fun thunk_7(continue, unit_arg8) =
+  inc continue;
+  ret continue
+
+x: Borrowed
+fun lifted_fun9(x) =
+  let var228 = add(x, 1) in
+  let var229 = add(x, 2) in
+  let var230 = add(x, 3) in
+  let var231 = add(x, 4) in
+  let var232 = add(x, 5) in
+  let var233 = add(x, 6) in
+  let var234 = add(x, 7) in
+  let var235 = Ctor0() in
+  let var236 = Ctor1(var234, var235) in
+  let var237 = Ctor1(var233, var236) in
+  let var238 = Ctor1(var232, var237) in
+  let var239 = Ctor1(var231, var238) in
+  let var240 = Ctor1(var230, var239) in
+  let var241 = Ctor1(var229, var240) in
+  let var242 = Ctor1(var228, var241) in
+  inc x;
+  let var632 = Ctor1(x, var242) in
+  ret var632
+
+x: Borrowed
+fun lifted_fun10(x) =
+  let var631 = mul(2, x) in
+  ret var631
+
+acc: Borrowed, x: Borrowed
+fun lifted_fun11(acc, x) =
+  let var630 = add(acc, x) in
+  ret var630
+
+x: Borrowed
+fun lifted_fun12(x) =
+  let var243 = mul(3, x) in
+  let var629 = add(var243, 1) in
+  dec var243;
+  ret var629
+
+event: Borrowed
+fun lifted_fun16(event) =
+  match event with
+  | #0 let ctor_field110 = proj_0 event in
+       let var625 = add(100, ctor_field110) in
+       ret var625
+  | #1 let ctor_field111 = proj_0 event in
+       let var626 = add(200, ctor_field111) in
+       ret var626
+  | #2 let ctor_field112 = proj_0 event in
+       let ctor_field113 = proj_1 event in
+       let var244 = add(300, ctor_field112) in
+       let var627 = add(var244, ctor_field113) in
+       dec var244;
+       ret var627
+  | default let var628 = match_fail("Non-exhaustive pattern match") in
+            ret var628
+
+var114: Borrowed
+fun lifted_fun17(var114) =
+  match var114 with
+  | #0 let tuple_left116 = proj_0 var114 in
+       let tuple_right115 = proj_1 var114 in
+       let var245 = mul(10000, tuple_left116) in
+       let var623 = add(var245, tuple_right115) in
+       dec var245;
+       ret var623
+  | default let var624 = match_fail("Non-exhaustive pattern match") in
+            ret var624
+
+x: Borrowed
+fun lifted_fun18(x) =
+  let var622 = add(x, 1) in
+  ret var622
+
+x: Borrowed
+fun lifted_fun19(x) =
+  let var621 = mul(2, x) in
+  ret var621
+
+a: Borrowed, b: Borrowed
+fun lifted_fun20(a, b) =
+  let var620 = add(a, b) in
+  ret var620
+
+event: Borrowed
+fun lifted_fun21(event) =
+  match event with
+  | #0 let ctor_field118 = proj_0 event in
+       inc ctor_field118;
+       ret ctor_field118
+  | #1 let ctor_field119 = proj_0 event in
+       inc ctor_field119;
+       ret ctor_field119
+  | #2 let ctor_field120 = proj_0 event in
+       inc ctor_field120;
+       ret ctor_field120
+  | default let var619 = match_fail("Non-exhaustive pattern match") in
+            ret var619
+
+event: Borrowed
+fun lifted_fun22(event) =
+  match event with
+  | #0 let ctor_field123 = proj_0 event in
+       let var615 = add(1000, ctor_field123) in
+       ret var615
+  | #1 let ctor_field124 = proj_0 event in
+       let var616 = add(2000, ctor_field124) in
+       ret var616
+  | #2 let ctor_field125 = proj_0 event in
+       let ctor_field126 = proj_1 event in
+       let var246 = mul(1000, ctor_field125) in
+       let var247 = add(3000, var246) in
+       dec var246;
+       let var617 = add(var247, ctor_field126) in
+       dec var247;
+       ret var617
+  | default let var618 = match_fail("Non-exhaustive pattern match") in
+            ret var618
+
+x: Borrowed
+fun lifted_fun23(x) =
+  let var248 = eq(x, 0) in
+  match var248 with
+  | #0 dec var248;
+       let var614 = Ctor0() in
+       ret var614
+  | #1 dec var248;
+       let var613 = Ctor1(7) in
+       ret var613
+
+n: Borrowed
+fun lifted_fun27(n) =
+  let var612 = add(1000, n) in
+  ret var612
+
+new_channel: Borrowed, x: Borrowed
+fun lifted_fun26(new_channel, x) =
+  let fresh = init_signal(new_channel, x) in
+  let var249 = pap lifted_fun27_ALL_OWNED754() in
+  let var611 = map(var249, fresh) in
+  ret var611
+
+new_channel: Owned, unit_arg25: Borrowed
+fun thunk_24(new_channel, unit_arg25) =
+  let var610 = pap lifted_fun26_ALL_OWNED756(new_channel) in
+  ret var610
+
+x: Borrowed
+fun lifted_fun28(x) =
+  let var250 = lt(x, 1) in
+  match var250 with
+  | #0 dec var250;
+       let var609 = Ctor0() in
+       ret var609
+  | #1 dec var250;
+       inc x;
+       let var608 = Ctor1(x) in
+       ret var608
+
+n: Borrowed
+fun lifted_fun32(n) =
+  let var607 = add(2000, n) in
+  ret var607
+
+new_channel: Borrowed, x: Borrowed
+fun lifted_fun31(new_channel, x) =
+  let fresh = init_signal(new_channel, x) in
+  let var251 = pap lifted_fun32_ALL_OWNED758() in
+  let var606 = map(var251, fresh) in
+  ret var606
+
+new_channel: Owned, unit_arg30: Borrowed
+fun thunk_29(new_channel, unit_arg30) =
+  let var605 = pap lifted_fun31_ALL_OWNED760(new_channel) in
+  ret var605
+
+total: Borrowed, x: Borrowed
+fun lifted_fun33(total, x) =
+  let var604 = add(total, x) in
+  ret var604
+
+f: Owned, xs: Owned, ys: Owned, unit_arg35: Borrowed
+fun thunk_34(f, xs, ys, unit_arg35) =
+  let var603 = pap merge_events_from(f, xs, ys) in
+  ret var603
+
+f: Owned, xs_: Owned, ys: Owned, unit_arg37: Borrowed
+fun thunk_36(f, xs_, ys, unit_arg37) =
+  let var602 = pap merge_events_from(f, xs_, ys) in
+  ret var602
+
+f: Owned, xs: Owned, ys_: Owned, unit_arg39: Borrowed
+fun thunk_38(f, xs, ys_, unit_arg39) =
+  let var601 = pap merge_events_from(f, xs, ys_) in
+  ret var601
+
+f: Owned, xs_: Owned, ys_: Owned, unit_arg41: Borrowed
+fun thunk_40(f, xs_, ys_, unit_arg41) =
+  let var600 = pap merge_events_from(f, xs_, ys_) in
+  ret var600
+
+b_: Owned, f: Owned, unit_arg69: Borrowed
+fun thunk_68(b_, f, unit_arg69) =
+  let var599 = pap scan(f, b_) in
+  ret var599
+
+d: Owned, mysync: Owned
+fun lifted_fun76(d, mysync) =
+  match mysync with
+  | #0 let ctor_field128 = proj_0 mysync in
+       inc ctor_field128;
+       dec mysync;
+       let var597 = switch(ctor_field128, d) in
+       ret var597
+  | #1 dec d;
+       let ctor_field129 = proj_0 mysync in
+       inc ctor_field129;
+       dec mysync;
+       ret ctor_field129
+  | #2 dec d;
+       let ctor_field131 = proj_1 mysync in
+       inc ctor_field131;
+       dec mysync;
+       ret ctor_field131
+  | default dec mysync;
+            dec d;
+            let var598 = match_fail("Non-exhaustive pattern match") in
+            ret var598
+
+cont: Borrowed, unit_arg78: Borrowed
+fun thunk_77(cont, unit_arg78) =
+  inc cont;
+  ret cont
+
+f: Owned, xs: Owned, ys: Owned, mysync: Owned
+fun lifted_fun87(f, xs, ys, mysync) =
+  match mysync with
+  | #0 dec xs;
+       let ctor_field133 = proj_0 mysync in
+       inc ctor_field133;
+       dec mysync;
+       let var593 = map2(f, ctor_field133, ys) in
+       ret var593
+  | #1 dec ys;
+       let ctor_field134 = proj_0 mysync in
+       inc ctor_field134;
+       dec mysync;
+       let var594 = map2(f, xs, ctor_field134) in
+       ret var594
+  | #2 dec ys;
+       dec xs;
+       let ctor_field135 = proj_0 mysync in
+       inc ctor_field135;
+       let ctor_field136 = proj_1 mysync in
+       inc ctor_field136;
+       dec mysync;
+       let var595 = map2(f, ctor_field135, ctor_field136) in
+       ret var595
+  | default dec ys;
+            dec xs;
+            dec mysync;
+            dec f;
+            let var596 = match_fail("Non-exhaustive pattern match") in
+            ret var596
+
+cont: Borrowed, unit_arg89: Borrowed
+fun thunk_88(cont, unit_arg89) =
+  inc cont;
+  ret cont
+
+ys: Borrowed, x: Borrowed
+fun lifted_fun96(ys, x) =
+  let var252 = proj_0 ys in
+  inc x;
+  inc var252;
+  let var592 = Ctor0(x, var252) in
+  ret var592
+
+f: Owned, unit_arg100: Borrowed
+fun thunk_99(f, unit_arg100) =
+  let var591 = pap map(f) in
+  ret var591
+
+later: Owned, a: Borrowed
+fun lifted_fun103(later, a) =
+  let var253 = mk_sig(later) in
+  inc a;
+  let var590 = Signal(a, var253) in
+  ret var590
+
+later: Owned, unit_arg102: Borrowed
+fun thunk_101(later, unit_arg102) =
+  let var589 = pap lifted_fun103_ALL_OWNED762(later) in
+  ret var589
+
+f: Owned, acc: Owned, lst: Owned
+fun list_fold(f, acc, lst) =
+  match lst with
+  | #0 dec lst;
+       dec f;
+       ret acc
+  | #1 let ctor_field138 = proj_0 lst in
+       inc ctor_field138;
+       let ctor_field139 = proj_1 lst in
+       inc ctor_field139;
+       dec lst;
+       inc f;
+       let f587 = f acc in
+       let var254 = f587 ctor_field138 in
+       let var586 = list_fold(f, var254, ctor_field139) in
+       ret var586
+  | default dec lst;
+            dec f;
+            dec acc;
+            let var588 = match_fail("Non-exhaustive pattern match") in
+            ret var588
+
+lst1: Owned, lst2: Borrowed
+fun list_append(lst1, lst2) =
+  match lst1 with
+  | #0 dec lst1;
+       inc lst2;
+       ret lst2
+  | #1 let ctor_field141 = proj_0 lst1 in
+       inc ctor_field141;
+       let ctor_field142 = proj_1 lst1 in
+       inc ctor_field142;
+       let var858 = reset lst1 in
+       let var255 = list_append(ctor_field142, lst2) in
+       let var584 = reuse var858 in Ctor1(ctor_field141, var255) in
+       ret var584
+  | default dec lst1;
+            let var585 = match_fail("Non-exhaustive pattern match") in
+            ret var585
+
+acc: Borrowed, lst: Owned
+fun list_reverse_acc(acc, lst) =
+  match lst with
+  | #0 dec lst;
+       inc acc;
+       ret acc
+  | #1 let ctor_field144 = proj_0 lst in
+       inc ctor_field144;
+       let ctor_field145 = proj_1 lst in
+       inc ctor_field145;
+       let var859 = reset lst in
+       inc acc;
+       let var256 = reuse var859 in Ctor1(ctor_field144, acc) in
+       let var582 = list_reverse_acc(var256, ctor_field145) in
+       dec var256;
+       ret var582
+  | default dec lst;
+            let var583 = match_fail("Non-exhaustive pattern match") in
+            ret var583
+
+lst: Owned
+fun list_reverse(lst) =
+  let var257 = Ctor0() in
+  let var581 = list_reverse_acc(var257, lst) in
+  dec var257;
+  ret var581
+
+f: Owned, lst: Owned
+fun list_map(f, lst) =
+  match lst with
+  | #0 dec lst;
+       dec f;
+       let var578 = Ctor0() in
+       ret var578
+  | #1 let ctor_field147 = proj_0 lst in
+       inc ctor_field147;
+       let ctor_field148 = proj_1 lst in
+       inc ctor_field148;
+       let var860 = reset lst in
+       inc f;
+       let var258 = f ctor_field147 in
+       let var259 = list_map(f, ctor_field148) in
+       let var579 = reuse var860 in Ctor1(var258, var259) in
+       ret var579
+  | default dec lst;
+            dec f;
+            let var580 = match_fail("Non-exhaustive pattern match") in
+            ret var580
+
+later: Owned
+fun mk_sig(later) =
+  inc later;
+  let var260 = pap thunk_101_ALL_OWNED764(later) in
+  let var261 = Ctor0(var260) in
+  let var577 = Ctor6(var261, later) in
+  ret var577
+
+c: Borrowed
+fun mk_sig_of_channel(c) =
+  inc c;
+  let var262 = Ctor1(c) in
+  let var576 = mk_sig(var262) in
+  ret var576
+
+c: Borrowed, x: Borrowed
+fun init_signal(c, x) =
+  let var263 = mk_sig_of_channel(c) in
+  inc x;
+  let var575 = Signal(x, var263) in
+  ret var575
+
+f: Owned, s: Owned
+fun map(f, s) =
+  match s with
+  | #0 let sig_head151 = proj_0 s in
+       inc sig_head151;
+       let sig_tail150 = Ctor2(s) in
+       inc f;
+       let var264 = f sig_head151 in
+       let var265 = pap thunk_99_ALL_OWNED766(f) in
+       let var266 = Ctor0(var265) in
+       let var267 = Ctor6(var266, sig_tail150) in
+       let var573 = Signal(var264, var267) in
+       ret var573
+  | default dec s;
+            dec f;
+            let var574 = match_fail("Non-exhaustive pattern match") in
+            ret var574
+
+xs: Owned, ys: Owned
+fun sample(xs, ys) =
+  let var268 = pap lifted_fun96_ALL_OWNED768(ys) in
+  let var572 = map(var268, xs) in
+  ret var572
+
+f: Owned, xs: Owned, ys: Owned
+fun map2(f, xs, ys) =
+  inc f;
+  inc xs;
+  inc ys;
+  let cont = pap lifted_fun87(f, xs, ys) in
+  let var269 = proj_0 xs in
+  inc var269;
+  let var270 = proj_0 ys in
+  inc var270;
+  let f571 = f var269 in
+  let var271 = f571 var270 in
+  let var272 = pap thunk_88_ALL_OWNED770(cont) in
+  let var273 = Ctor0(var272) in
+  let var274 = Ctor2(xs) in
+  let var275 = Ctor2(ys) in
+  let var276 = Ctor4(var274, var275) in
+  let var277 = Ctor6(var273, var276) in
+  let var570 = Signal(var271, var277) in
+  ret var570
+
+s: Owned, d: Owned
+fun switch(s, d) =
+  match s with
+  | #0 let sig_head154 = proj_0 s in
+       inc sig_head154;
+       inc d;
+       let cont = pap lifted_fun76(d) in
+       let sig_tail153 = Ctor2(s) in
+       let var278 = pap thunk_77_ALL_OWNED772(cont) in
+       let var279 = Ctor0(var278) in
+       let var280 = Ctor4(sig_tail153, d) in
+       let var281 = Ctor6(var279, var280) in
+       let var568 = Signal(sig_head154, var281) in
+       ret var568
+  | default dec s;
+            dec d;
+            let var569 = match_fail("Non-exhaustive pattern match") in
+            ret var569
+
+f: Owned, b: Owned, var155: Owned
+fun scan(f, b, var155) =
+  match var155 with
+  | #0 let sig_head157 = proj_0 var155 in
+       inc sig_head157;
+       inc f;
+       let f566 = f b in
+       let b_ = f566 sig_head157 in
+       let sig_tail156 = Ctor2(var155) in
+       inc b_;
+       let var282 = pap thunk_68_ALL_OWNED774(b_, f) in
+       let var283 = Ctor0(var282) in
+       let var284 = Ctor6(var283, sig_tail156) in
+       let var565 = Signal(b_, var284) in
+       ret var565
+  | default dec var155;
+            dec f;
+            dec b;
+            let var567 = match_fail("Non-exhaustive pattern match") in
+            ret var567
+
+f: Owned, xs: Owned, ys: Owned, changed: Owned
+fun merge_events_from(f, xs, ys, changed) =
+  match changed with
+  | #0 dec xs;
+       let ctor_field159 = proj_0 changed in
+       inc ctor_field159;
+       let var861 = reset changed in
+       let var285 = proj_0 ctor_field159 in
+       inc var285;
+       let var286 = reuse var861 in Ctor0(var285) in
+       inc f;
+       let var287 = f var286 in
+       inc ctor_field159;
+       inc ys;
+       let var288 = pap thunk_36_ALL_OWNED776(f, ctor_field159, ys) in
+       let var289 = Ctor0(var288) in
+       let var290 = Ctor2(ctor_field159) in
+       let var291 = Ctor2(ys) in
+       let var292 = Ctor4(var290, var291) in
+       let var293 = Ctor6(var289, var292) in
+       let var561 = Signal(var287, var293) in
+       ret var561
+  | #1 dec ys;
+       let ctor_field160 = proj_0 changed in
+       inc ctor_field160;
+       let var862 = reset changed in
+       let var294 = proj_0 ctor_field160 in
+       inc var294;
+       let var295 = reuse var862 in Ctor1(var294) in
+       inc f;
+       let var296 = f var295 in
+       inc xs;
+       inc ctor_field160;
+       let var297 = pap thunk_38_ALL_OWNED778(f, xs, ctor_field160) in
+       let var298 = Ctor0(var297) in
+       let var299 = Ctor2(xs) in
+       let var300 = Ctor2(ctor_field160) in
+       let var301 = Ctor4(var299, var300) in
+       let var302 = Ctor6(var298, var301) in
+       let var562 = Signal(var296, var302) in
+       ret var562
+  | #2 dec ys;
+       dec xs;
+       let ctor_field161 = proj_0 changed in
+       inc ctor_field161;
+       let ctor_field162 = proj_1 changed in
+       inc ctor_field162;
+       let var863 = reset changed in
+       let var303 = proj_0 ctor_field161 in
+       inc var303;
+       let var304 = proj_0 ctor_field162 in
+       inc var304;
+       let var305 = reuse var863 in Ctor2(var303, var304) in
+       inc f;
+       let var306 = f var305 in
+       inc ctor_field161;
+       inc ctor_field162;
+       let var307 = pap thunk_40_ALL_OWNED780(f, ctor_field161, ctor_field162) in
+       let var308 = Ctor0(var307) in
+       let var309 = Ctor2(ctor_field161) in
+       let var310 = Ctor2(ctor_field162) in
+       let var311 = Ctor4(var309, var310) in
+       let var312 = Ctor6(var308, var311) in
+       let var563 = Signal(var306, var312) in
+       ret var563
+  | default dec ys;
+            dec xs;
+            dec f;
+            dec changed;
+            let var564 = match_fail("Non-exhaustive pattern match") in
+            ret var564
+
+f: Owned, initial: Borrowed, xs: Owned, ys: Owned
+fun merge_events(f, initial, xs, ys) =
+  inc xs;
+  inc ys;
+  let var313 = pap thunk_34_ALL_OWNED782(f, xs, ys) in
+  let var314 = Ctor0(var313) in
+  let var315 = Ctor2(xs) in
+  let var316 = Ctor2(ys) in
+  let var317 = Ctor4(var315, var316) in
+  let var318 = Ctor6(var314, var317) in
+  inc initial;
+  let var560 = Signal(initial, var318) in
+  ret var560
+
+x_channel: Borrowed, y_channel: Borrowed, old_channel: Borrowed, new_channel: Owned, switch_channel: Borrowed
+fun scheduler_model(x_channel, y_channel, old_channel, new_channel, switch_channel) =
+  let xs = init_signal(x_channel, 0) in
+  let same_channel = init_signal(x_channel, 0) in
+  let y_only = init_signal(y_channel, 0) in
+  let var319 = pap lifted_fun16_ALL_OWNED784() in
+  let ys = merge_events(var319, 100, same_channel, y_only) in
+  let var320 = pap lifted_fun17_ALL_OWNED786() in
+  inc xs;
+  inc ys;
+  let var321 = sample(xs, ys) in
+  let sampled = map(var320, var321) in
+  let var322 = pap lifted_fun18_ALL_OWNED788() in
+  inc xs;
+  let left = map(var322, xs) in
+  let var323 = pap lifted_fun19_ALL_OWNED790() in
+  inc xs;
+  let right = map(var323, xs) in
+  let var324 = pap lifted_fun20_ALL_OWNED792() in
+  let diamond = map2(var324, left, right) in
+  let old = init_signal(old_channel, 0) in
+  let var325 = pap lifted_fun21_ALL_OWNED794() in
+  inc xs;
+  inc old;
+  let select_left = merge_events(var325, 0, xs, old) in
+  let var326 = pap lifted_fun22_ALL_OWNED796() in
+  let selected = merge_events(var326, 0, select_left, ys) in
+  let var327 = pap lifted_fun23_ALL_OWNED798() in
+  inc xs;
+  let options = map(var327, xs) in
+  let var328 = Ctor5(options) in
+  let var329 = mk_sig(var328) in
+  let watched = Signal(0, var329) in
+  inc new_channel;
+  let var330 = pap thunk_24_ALL_OWNED800(new_channel) in
+  let var331 = Ctor0(var330) in
+  inc switch_channel;
+  let var332 = Ctor1(switch_channel) in
+  let var333 = Ctor6(var331, var332) in
+  inc old;
+  let switched = switch(old, var333) in
+  let var334 = pap lifted_fun28_ALL_OWNED802() in
+  inc old;
+  let var335 = map(var334, old) in
+  let both_trigger = Ctor5(var335) in
+  let var336 = pap thunk_29_ALL_OWNED804(new_channel) in
+  let var337 = Ctor0(var336) in
+  let var338 = Ctor6(var337, both_trigger) in
+  let switched_both = switch(old, var338) in
+  let var339 = pap lifted_fun33_ALL_OWNED806() in
+  let state = scan(var339, 0, xs) in
+  let var340 = Ctor0(switched_both, state) in
+  let var341 = Ctor0(switched, var340) in
+  let var342 = Ctor0(watched, var341) in
+  let var343 = Ctor0(selected, var342) in
+  let var344 = Ctor0(diamond, var343) in
+  let var559 = Ctor0(sampled, var344) in
+  ret var559
+
+var163: Borrowed
+fun retain_scheduler_model(var163) =
+  ret 0
+
+channel: Borrowed
+fun dp_mk(channel) =
+  inc channel;
+  let var345 = Ctor1(channel) in
+  let var346 = mk_sig(var345) in
+  let var558 = Signal(0, var346) in
+  ret var558
+
+channel: Borrowed
+fun dp_map(channel) =
+  let source = dp_mk(channel) in
+  let var347 = pap lifted_fun12_ALL_OWNED808() in
+  inc source;
+  let var348 = map(var347, source) in
+  let var557 = Ctor0(source, var348) in
+  ret var557
+
+channel: Borrowed
+fun dp_heavy(channel) =
+  let source = dp_mk(channel) in
+  let var349 = pap lifted_fun9_ALL_OWNED810() in
+  inc source;
+  let values = map(var349, source) in
+  let var350 = pap lifted_fun10_ALL_OWNED812() in
+  let var351 = pap list_map(var350) in
+  inc values;
+  let doubled = map(var351, values) in
+  let var352 = pap lifted_fun11_ALL_OWNED814() in
+  let var353 = pap list_fold(var352, 0) in
+  inc doubled;
+  let total = map(var353, doubled) in
+  let var354 = Ctor0(doubled, total) in
+  let var355 = Ctor0(values, var354) in
+  let var556 = Ctor0(source, var355) in
+  ret var556
+
+channel: Borrowed, row: Borrowed
+fun sheet_input_a(channel, row) =
+  let var356 = mod(row, 31) in
+  let var555 = init_signal(channel, var356) in
+  dec var356;
+  ret var555
+
+channel: Borrowed, row: Borrowed
+fun sheet_input_b(channel, row) =
+  let var357 = mod(row, 17) in
+  let var358 = sub(0, var357) in
+  dec var357;
+  let var554 = init_signal(channel, var358) in
+  dec var358;
+  ret var554
+
+channel: Borrowed
+fun sheet_global(channel) =
+  let var553 = init_signal(channel, 0) in
+  ret var553
+
+selector: Borrowed, value: Borrowed
+fun sheet_selected_value(selector, value) =
+  let var359 = eq(selector, 0) in
+  match var359 with
+  | #0 dec var359;
+       let var360 = mul(value, 7) in
+       let var552 = add(var360, 3) in
+       dec var360;
+       ret var552
+  | #1 dec var359;
+       let var361 = mul(value, 11) in
+       let var551 = sub(var361, 4) in
+       dec var361;
+       ret var551
+
+switch_channel: Owned, a: Owned, b: Owned, selector: Owned
+fun sheet_selected(switch_channel, a, b, selector) =
+  let var362 = eq(selector, 0) in
+  match var362 with
+  | #0 dec var362;
+       inc a;
+       inc selector;
+       inc switch_channel;
+       let continue = pap lifted_fun6(a, b, selector, switch_channel) in
+       let var363 = proj_0 a in
+       inc var363;
+       let var364 = sheet_selected_value(selector, var363) in
+       dec var363;
+       dec selector;
+       let var365 = pap thunk_7_ALL_OWNED816(continue) in
+       let var366 = Ctor0(var365) in
+       let var367 = Ctor2(a) in
+       let var368 = Ctor1(switch_channel) in
+       let var369 = Ctor4(var367, var368) in
+       let var370 = Ctor6(var366, var369) in
+       let var550 = Signal(var364, var370) in
+       ret var550
+  | #1 dec var362;
+       inc b;
+       inc selector;
+       inc switch_channel;
+       let continue = pap lifted_fun6(a, b, selector, switch_channel) in
+       let var371 = proj_0 b in
+       inc var371;
+       let var372 = sheet_selected_value(selector, var371) in
+       dec var371;
+       dec selector;
+       let var373 = pap thunk_7_ALL_OWNED818(continue) in
+       let var374 = Ctor0(var373) in
+       let var375 = Ctor2(b) in
+       let var376 = Ctor1(switch_channel) in
+       let var377 = Ctor4(var375, var376) in
+       let var378 = Ctor6(var374, var377) in
+       let var549 = Signal(var372, var378) in
+       ret var549
+
+value: Borrowed, low: Borrowed, high: Borrowed
+fun todo_in_range(value, low, high) =
+  let var379 = lt(value, low) in
+  match var379 with
+  | #0 dec var379;
+       ret false
+  | #1 dec var379;
+       let var548 = leq(value, high) in
+       ret var548
+
+var164: Borrowed
+fun todo_no_update(var164) =
+  let var547 = Ctor0() in
+  ret var547
+
+var165: Borrowed
+fun todo_unchanged(var165) =
+  let var546 = Ctor1() in
+  ret var546
+
+item: Borrowed, rest: Borrowed, remaining_delta: Borrowed, total_delta: Borrowed, delta: Borrowed
+fun todo_rebuild_prefix(item, rest, remaining_delta, total_delta, delta) =
+  inc item;
+  inc rest;
+  let var380 = Ctor1(item, rest) in
+  inc remaining_delta;
+  inc total_delta;
+  inc delta;
+  let var545 = Ctor2(var380, remaining_delta, total_delta, delta) in
+  ret var545
+
+rest: Borrowed, op: Borrowed, old_title: Borrowed, new_title: Borrowed, id: Borrowed, complete: Borrowed
+fun todo_update_row(rest, op, old_title, new_title, id, complete) =
+  let var381 = eq(op, 2) in
+  match var381 with
+  | #0 dec var381;
+       let var382 = eq(old_title, new_title) in
+       match var382 with
+       | #0 dec var382;
+            let var544 = todo_unchanged(0) in
+            ret var544
+       | #1 dec var382;
+            inc id;
+            inc complete;
+            inc new_title;
+            let updated = Ctor0(id, complete, new_title) in
+            inc rest;
+            let var383 = Ctor1(updated, rest) in
+            inc id;
+            inc complete;
+            inc new_title;
+            let var384 = Ctor0(1, id, complete, new_title) in
+            let var543 = Ctor2(var383, 0, 0, var384) in
+            ret var543
+  | #1 dec var381;
+       let var385 = eq(op, 3) in
+       match var385 with
+       | #0 dec var385;
+            let toggled = sub(1, complete) in
+            inc id;
+            inc toggled;
+            inc old_title;
+            let updated = Ctor0(id, toggled, old_title) in
+            inc rest;
+            let var386 = Ctor1(updated, rest) in
+            let var387 = sub(complete, toggled) in
+            inc id;
+            inc old_title;
+            let var388 = Ctor0(1, id, toggled, old_title) in
+            let var542 = Ctor2(var386, var387, 0, var388) in
+            ret var542
+       | #1 dec var385;
+            let var389 = sub(complete, 1) in
+            inc id;
+            let var390 = Ctor0(2, id, 0, "") in
+            inc rest;
+            let var541 = Ctor2(rest, var389, -1, var390) in
+            ret var541
+
+rows: Borrowed, op: Borrowed, key: Borrowed, title: Borrowed
+fun todo_update_rows(rows, op, key, title) =
+  match rows with
+  | #0 let var535 = todo_no_update(0) in
+       ret var535
+  | #1 let ctor_field176 = proj_0 rows in
+       let ctor_field177 = proj_1 rows in
+       match ctor_field176 with
+       | #0 let ctor_field173 = proj_0 ctor_field176 in
+            let ctor_field174 = proj_1 ctor_field176 in
+            let ctor_field175 = proj_2 ctor_field176 in
+            let var391 = eq(ctor_field173, key) in
+            match var391 with
+            | #0 dec var391;
+                 let var538 = todo_update_row(ctor_field177, op, ctor_field175, title, ctor_field173, ctor_field174) in
+                 ret var538
+            | #1 dec var391;
+                 let result = todo_update_rows(ctor_field177, op, key, title) in
+                 match result with
+                 | #0 ret result
+                 | #1 ret result
+                 | #2 let ctor_field169 = proj_0 result in
+                      inc ctor_field169;
+                      let ctor_field170 = proj_1 result in
+                      inc ctor_field170;
+                      let ctor_field171 = proj_2 result in
+                      inc ctor_field171;
+                      let ctor_field172 = proj_3 result in
+                      inc ctor_field172;
+                      dec result;
+                      let var536 = todo_rebuild_prefix(ctor_field176, ctor_field169, ctor_field170, ctor_field171, ctor_field172) in
+                      dec ctor_field172;
+                      dec ctor_field171;
+                      dec ctor_field170;
+                      dec ctor_field169;
+                      ret var536
+                 | default dec result;
+                           let var537 = match_fail("Non-exhaustive pattern match") in
+                           ret var537
+       | default let var539 = match_fail("Non-exhaustive pattern match") in
+                 ret var539
+  | default let var540 = match_fail("Non-exhaustive pattern match") in
+            ret var540
+
+rest: Borrowed, count: Borrowed, rows: Borrowed, remaining_delta: Borrowed, total_delta: Borrowed, delta: Borrowed
+fun todo_replace_block(rest, count, rows, remaining_delta, total_delta, delta) =
+  let updated_count = add(count, total_delta) in
+  let var392 = eq(updated_count, 0) in
+  match var392 with
+  | #0 dec var392;
+       dec updated_count;
+       inc rest;
+       inc remaining_delta;
+       inc total_delta;
+       inc delta;
+       let var534 = Ctor2(rest, remaining_delta, total_delta, delta) in
+       ret var534
+  | #1 dec var392;
+       inc rows;
+       let var393 = Ctor0(updated_count, rows) in
+       let var533 = todo_rebuild_prefix(var393, rest, remaining_delta, total_delta, delta) in
+       dec var393;
+       ret var533
+
+blocks: Borrowed, op: Borrowed, key: Borrowed, title: Borrowed
+fun todo_update_blocks(blocks, op, key, title) =
+  match blocks with
+  | #0 let var525 = todo_no_update(0) in
+       ret var525
+  | #1 let ctor_field192 = proj_0 blocks in
+       let ctor_field193 = proj_1 blocks in
+       match ctor_field192 with
+       | #0 let ctor_field190 = proj_0 ctor_field192 in
+            let ctor_field191 = proj_1 ctor_field192 in
+            let row_result = todo_update_rows(ctor_field191, op, key, title) in
+            match row_result with
+            | #2 let ctor_field186 = proj_0 row_result in
+                 inc ctor_field186;
+                 let ctor_field187 = proj_1 row_result in
+                 inc ctor_field187;
+                 let ctor_field188 = proj_2 row_result in
+                 inc ctor_field188;
+                 let ctor_field189 = proj_3 row_result in
+                 inc ctor_field189;
+                 dec row_result;
+                 let var526 = todo_replace_block(ctor_field193, ctor_field190, ctor_field186, ctor_field187, ctor_field188, ctor_field189) in
+                 dec ctor_field189;
+                 dec ctor_field188;
+                 dec ctor_field187;
+                 dec ctor_field186;
+                 ret var526
+            | #1 dec row_result;
+                 let var527 = todo_unchanged(0) in
+                 ret var527
+            | #0 dec row_result;
+                 let result = todo_update_blocks(ctor_field193, op, key, title) in
+                 match result with
+                 | #0 ret result
+                 | #1 ret result
+                 | #2 let ctor_field182 = proj_0 result in
+                      inc ctor_field182;
+                      let ctor_field183 = proj_1 result in
+                      inc ctor_field183;
+                      let ctor_field184 = proj_2 result in
+                      inc ctor_field184;
+                      let ctor_field185 = proj_3 result in
+                      inc ctor_field185;
+                      dec result;
+                      let var528 = todo_rebuild_prefix(ctor_field192, ctor_field182, ctor_field183, ctor_field184, ctor_field185) in
+                      dec ctor_field185;
+                      dec ctor_field184;
+                      dec ctor_field183;
+                      dec ctor_field182;
+                      ret var528
+                 | default dec result;
+                           let var529 = match_fail("Non-exhaustive pattern match") in
+                           ret var529
+            | default dec row_result;
+                      let var530 = match_fail("Non-exhaustive pattern match") in
+                      ret var530
+       | default let var531 = match_fail("Non-exhaustive pattern match") in
+                 ret var531
+  | default let var532 = match_fail("Non-exhaustive pattern match") in
+            ret var532
+
+row: Borrowed, count: Borrowed, rows: Borrowed, older: Borrowed
+fun todo_prepend_block(row, count, rows, older) =
+  let var394 = add(count, 1) in
+  inc row;
+  inc rows;
+  let var395 = Ctor1(row, rows) in
+  let var396 = Ctor0(var394, var395) in
+  inc older;
+  let var524 = Ctor1(var396, older) in
+  ret var524
+
+row: Borrowed, older: Borrowed
+fun todo_new_block(row, older) =
+  let var397 = Ctor0() in
+  let var523 = todo_prepend_block(row, 0, var397, older) in
+  dec var397;
+  ret var523
+
+row: Borrowed, blocks: Borrowed
+fun todo_prepend_row(row, blocks) =
+  match blocks with
+  | #0 let var518 = todo_new_block(row, blocks) in
+       ret var518
+  | #1 let ctor_field198 = proj_0 blocks in
+       let ctor_field199 = proj_1 blocks in
+       match ctor_field198 with
+       | #0 let ctor_field196 = proj_0 ctor_field198 in
+            let ctor_field197 = proj_1 ctor_field198 in
+            let var398 = lt(ctor_field196, 64) in
+            match var398 with
+            | #0 dec var398;
+                 let var520 = todo_prepend_block(row, ctor_field196, ctor_field197, ctor_field199) in
+                 ret var520
+            | #1 dec var398;
+                 let var519 = todo_new_block(row, blocks) in
+                 ret var519
+       | default let var521 = match_fail("Non-exhaustive pattern match") in
+                 ret var521
+  | default let var522 = match_fail("Non-exhaustive pattern match") in
+            ret var522
+
+blocks: Borrowed, next_id: Borrowed, filter: Borrowed, remaining: Borrowed, total: Borrowed, id: Borrowed, complete: Borrowed, title: Borrowed
+fun todo_prepend(blocks, next_id, filter, remaining, total, id, complete, title) =
+  inc id;
+  inc complete;
+  inc title;
+  let row = Ctor0(id, complete, title) in
+  let var399 = add(remaining, 1) in
+  let var400 = sub(var399, complete) in
+  dec var399;
+  let var401 = add(total, 1) in
+  inc id;
+  inc complete;
+  inc title;
+  let var402 = Ctor0(1, id, complete, title) in
+  let var403 = todo_prepend_row(row, blocks) in
+  dec row;
+  inc next_id;
+  inc filter;
+  let var517 = Ctor0(next_id, filter, var400, var401, var402, var403) in
+  ret var517
+
+next_id: Borrowed, filter: Borrowed, remaining: Borrowed, total: Borrowed, blocks: Borrowed
+fun todo_unchanged_state(next_id, filter, remaining, total, blocks) =
+  let var404 = Ctor0(0, 0, 0, "") in
+  inc next_id;
+  inc filter;
+  inc remaining;
+  inc total;
+  inc blocks;
+  let var516 = Ctor0(next_id, filter, remaining, total, var404, blocks) in
+  ret var516
+
+next_id: Borrowed, filter: Borrowed, remaining: Borrowed, total: Borrowed, blocks: Borrowed, op: Borrowed, key: Borrowed, complete: Borrowed, title: Borrowed
+fun todo_apply_fields(next_id, filter, remaining, total, blocks, op, key, complete, title) =
+  let var405 = eq(op, 1) in
+  match var405 with
+  | #0 dec var405;
+       let var406 = lt(next_id, 2147483647) in
+       match var406 with
+       | #0 dec var406;
+            let var407 = add(next_id, 1) in
+            let var515 = todo_prepend(blocks, var407, filter, remaining, total, next_id, 0, title) in
+            dec var407;
+            ret var515
+       | #1 dec var406;
+            let var514 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+            ret var514
+  | #1 dec var405;
+       let var408 = todo_in_range(op, 2, 4) in
+       match var408 with
+       | #0 dec var408;
+            let scrut200 = todo_update_blocks(blocks, op, key, title) in
+            match scrut200 with
+            | #0 dec scrut200;
+                 let var510 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+                 ret var510
+            | #1 dec scrut200;
+                 let var511 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+                 ret var511
+            | #2 let ctor_field201 = proj_0 scrut200 in
+                 inc ctor_field201;
+                 let ctor_field202 = proj_1 scrut200 in
+                 inc ctor_field202;
+                 let ctor_field203 = proj_2 scrut200 in
+                 inc ctor_field203;
+                 let ctor_field204 = proj_3 scrut200 in
+                 inc ctor_field204;
+                 dec scrut200;
+                 let var409 = add(remaining, ctor_field202) in
+                 dec ctor_field202;
+                 let var410 = add(total, ctor_field203) in
+                 dec ctor_field203;
+                 inc next_id;
+                 inc filter;
+                 let var512 = Ctor0(next_id, filter, var409, var410, ctor_field204, ctor_field201) in
+                 ret var512
+            | default dec scrut200;
+                      let var513 = match_fail("Non-exhaustive pattern match") in
+                      ret var513
+       | #1 dec var408;
+            let var411 = eq(op, 5) in
+            match var411 with
+            | #0 dec var411;
+                 let var412 = eq(key, filter) in
+                 match var412 with
+                 | #0 dec var412;
+                      let var509 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+                      ret var509
+                 | #1 dec var412;
+                      let var414 = todo_in_range(key, 0, 2) in
+                      match var414 with
+                      | #0 dec var414;
+                           let var415 = Ctor0(3, 0, 0, "") in
+                           inc next_id;
+                           inc key;
+                           inc remaining;
+                           inc total;
+                           inc blocks;
+                           let var508 = Ctor0(next_id, key, remaining, total, var415, blocks) in
+                           ret var508
+                      | #1 dec var414;
+                           let var507 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+                           ret var507
+            | #1 dec var411;
+                 let var416 = eq(op, 6) in
+                 match var416 with
+                 | #0 dec var416;
+                      let var417 = gt(key, next_id) in
+                      match var417 with
+                      | #0 dec var417;
+                           let var506 = todo_unchanged_state(key, filter, remaining, total, blocks) in
+                           ret var506
+                      | #1 dec var417;
+                           let var505 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+                           ret var505
+                 | #1 dec var416;
+                      let var418 = eq(op, 7) in
+                      match var418 with
+                      | #0 dec var418;
+                           let var419 = todo_in_range(key, 1, 2147483646) in
+                           match var419 with
+                           | #0 dec var419;
+                                let var420 = todo_in_range(complete, 0, 1) in
+                                match var420 with
+                                | #0 dec var420;
+                                     let var421 = geq(key, next_id) in
+                                     match var421 with
+                                     | #0 dec var421;
+                                          let raised = add(key, 1) in
+                                          let var504 = todo_prepend(blocks, raised, filter, remaining, total, key, complete, title) in
+                                          dec raised;
+                                          ret var504
+                                     | #1 dec var421;
+                                          let var503 = todo_prepend(blocks, next_id, filter, remaining, total, key, complete, title) in
+                                          ret var503
+                                | #1 dec var420;
+                                     let var502 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+                                     ret var502
+                           | #1 dec var419;
+                                let var501 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+                                ret var501
+                      | #1 dec var418;
+                           let var500 = todo_unchanged_state(next_id, filter, remaining, total, blocks) in
+                           ret var500
+
+state: Borrowed, op: Borrowed, key: Borrowed, complete: Borrowed, title: Borrowed
+fun todo_apply_event(state, op, key, complete, title) =
+  match state with
+  | #0 let ctor_field206 = proj_0 state in
+       let ctor_field207 = proj_1 state in
+       let ctor_field208 = proj_2 state in
+       let ctor_field209 = proj_3 state in
+       let ctor_field211 = proj_5 state in
+       let var498 = todo_apply_fields(ctor_field206, ctor_field207, ctor_field208, ctor_field209, ctor_field211, op, key, complete, title) in
+       ret var498
+  | default let var499 = match_fail("Non-exhaustive pattern match") in
+            ret var499
+
+state: Borrowed, event: Borrowed
+fun todo_apply(state, event) =
+  match event with
+  | #0 let ctor_field213 = proj_0 event in
+       let ctor_field214 = proj_1 event in
+       let ctor_field215 = proj_2 event in
+       let ctor_field216 = proj_3 event in
+       let var496 = todo_apply_event(state, ctor_field213, ctor_field214, ctor_field215, ctor_field216) in
+       ret var496
+  | default let var497 = match_fail("Non-exhaustive pattern match") in
+            ret var497
+
+op: Borrowed, key: Borrowed, complete: Borrowed, title: Borrowed
+fun todo_event(op, key, complete, title) =
+  inc op;
+  inc key;
+  inc complete;
+  inc title;
+  let var495 = Ctor0(op, key, complete, title) in
+  ret var495
+
+input: Borrowed
+fun todo_model(input) =
+  let var423 = Ctor0(0, 0, 0, "") in
+  let events = init_signal(input, var423) in
+  dec var423;
+  let var424 = Ctor0() in
+  let initial = todo_unchanged_state(1, 0, 0, 0, var424) in
+  dec var424;
+  let var425 = pap todo_apply_ALL_OWNED820() in
+  let var494 = scan(var425, initial, events) in
+  ret var494
+
+input: Borrowed
+fun web_model(input) =
+  let deltas = init_signal(input, 0) in
+  let var426 = pap lifted_fun3_ALL_OWNED822() in
+  let total = scan(var426, 0, deltas) in
+  let var427 = pap lifted_fun4_ALL_OWNED824() in
+  inc total;
+  let doubled = map(var427, total) in
+  let var428 = pap lifted_fun5_ALL_OWNED826() in
+  let var493 = map2(var428, total, doubled) in
+  ret var493
+
+state: Owned, op: Borrowed
+fun apply_list_op(state, op) =
+  match state with
+  | #0 let tuple_left223 = proj_0 state in
+       inc tuple_left223;
+       let tuple_right222 = proj_1 state in
+       inc tuple_right222;
+       let var429 = eq(op, 1) in
+       match var429 with
+       | #0 dec var429;
+            let var864 = reset state in
+            inc tuple_right222;
+            let var430 = reuse var864 in Ctor1(tuple_right222, tuple_left223) in
+            let var431 = add(tuple_right222, 1) in
+            dec tuple_right222;
+            let var491 = Ctor0(var430, var431) in
+            ret var491
+       | #1 dec var429;
+            let var432 = eq(op, 2) in
+            match var432 with
+            | #0 dec var432;
+                 let var865 = reset state in
+                 let var433 = list_reverse(tuple_left223) in
+                 let var490 = reuse var865 in Ctor0(var433, tuple_right222) in
+                 ret var490
+            | #1 dec var432;
+                 let var434 = eq(op, 3) in
+                 match var434 with
+                 | #0 dec var434;
+                      match tuple_left223 with
+                      | #0 dec tuple_right222;
+                           dec tuple_left223;
+                           ret state
+                      | #1 let var866 = reset state in
+                           let ctor_field221 = proj_1 tuple_left223 in
+                           inc ctor_field221;
+                           dec tuple_left223;
+                           let var488 = reuse var866 in Ctor0(ctor_field221, tuple_right222) in
+                           ret var488
+                      | default dec tuple_right222;
+                                dec tuple_left223;
+                                dec state;
+                                let var489 = match_fail("Non-exhaustive pattern match") in
+                                ret var489
+                 | #1 dec var434;
+                      dec tuple_right222;
+                      dec tuple_left223;
+                      ret state
+  | default dec state;
+            let var492 = match_fail("Non-exhaustive pattern match") in
+            ret var492
+
+input: Borrowed
+fun web_list_model(input) =
+  let ops = init_signal(input, 0) in
+  let var435 = pap apply_list_op_ALL_OWNED828() in
+  let var436 = Ctor0() in
+  let var437 = Ctor1(3, var436) in
+  let var438 = Ctor1(2, var437) in
+  let var439 = Ctor1(1, var438) in
+  let var440 = Ctor0(var439, 4) in
+  let state = scan(var435, var440, ops) in
+  let var441 = pap fst_PROJ830() in
+  let var487 = map(var441, state) in
+  ret var487
+
+xs: Owned, n: Borrowed
+fun dashboard_take(xs, n) =
+  let var442 = leq(n, 0) in
+  match var442 with
+  | #0 dec xs;
+       dec var442;
+       let var486 = Ctor0() in
+       ret var486
+  | #1 dec var442;
+       match xs with
+       | #0 dec xs;
+            let var483 = Ctor0() in
+            ret var483
+       | #1 let ctor_field225 = proj_0 xs in
+            inc ctor_field225;
+            let ctor_field226 = proj_1 xs in
+            inc ctor_field226;
+            let var867 = reset xs in
+            let var443 = Ctor0() in
+            let var444 = reuse var867 in Ctor1(ctor_field225, var443) in
+            let var445 = sub(n, 1) in
+            let var446 = dashboard_take(ctor_field226, var445) in
+            dec var445;
+            let var484 = list_append(var444, var446) in
+            dec var446;
+            ret var484
+       | default dec xs;
+                 let var485 = match_fail("Non-exhaustive pattern match") in
+                 ret var485
+
+previous: Owned, x: Borrowed
+fun dashboard_push(previous, x) =
+  let var447 = Ctor0() in
+  inc x;
+  let var448 = Ctor1(x, var447) in
+  let var449 = dashboard_take(previous, 7) in
+  let var482 = list_append(var448, var449) in
+  dec var449;
+  ret var482
+
+values: Owned, global: Owned
+fun dashboard_score(values, global) =
+  let var450 = pap lifted_fun2_ALL_OWNED832() in
+  let var481 = list_fold(var450, global, values) in
+  ret var481
+
+a_channel: Borrowed, b_channel: Borrowed, select_channel: Owned, global: Owned, row: Borrowed
+fun dashboard_panel(a_channel, b_channel, select_channel, global, row) =
+  let a = sheet_input_a(a_channel, row) in
+  let b = sheet_input_b(b_channel, row) in
+  inc a;
+  inc b;
+  let selected = sheet_selected(select_channel, a, b, 0) in
+  let var451 = pap dashboard_push_ALL_OWNED834() in
+  let var452 = Ctor0() in
+  inc selected;
+  let history = scan(var451, var452, selected) in
+  let var453 = pap lifted_fun1_ALL_OWNED836() in
+  let var454 = pap list_map(var453) in
+  inc history;
+  let scaled = map(var454, history) in
+  let var455 = pap dashboard_score() in
+  inc history;
+  let score = map2(var455, history, global) in
+  let var456 = Ctor0(scaled, score) in
+  let var457 = Ctor0(history, var456) in
+  let var458 = Ctor0(selected, var457) in
+  let var459 = Ctor0(b, var458) in
+  let var480 = Ctor0(a, var459) in
+  ret var480
+
+var227: Borrowed
+fun entry(var227) =
+  let var460 = pap scheduler_model_ALL_OWNED838() in
+  let var461 = pap dp_mk_ALL_OWNED840() in
+  let var462 = pap dp_map_ALL_OWNED842() in
+  let var463 = pap dp_heavy_ALL_OWNED844() in
+  let var464 = pap dashboard_panel_ALL_OWNED846() in
+  let var465 = pap sheet_global_ALL_OWNED848() in
+  let var466 = pap todo_model_ALL_OWNED850() in
+  let var467 = pap todo_event_ALL_OWNED852() in
+  let var468 = pap web_model_ALL_OWNED854() in
+  let var469 = pap web_list_model_ALL_OWNED856() in
+  let var470 = Ctor0(var468, var469) in
+  let var471 = Ctor0(var467, var470) in
+  let var472 = Ctor0(var466, var471) in
+  let var473 = Ctor0(var465, var472) in
+  let var474 = Ctor0(var464, var473) in
+  let var475 = Ctor0(var463, var474) in
+  let var476 = Ctor0(var462, var475) in
+  let var477 = Ctor0(var461, var476) in
+  let var478 = Ctor0(var460, var477) in
+  let var479 = retain_scheduler_model(var478) in
+  dec var478;
+  ret var479
+
+Compilation successful! Executable generated at: /tmp/dashboard-site-profile.uW69yR/new/drop-guided/dump-model
