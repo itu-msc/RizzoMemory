@@ -22,11 +22,13 @@ reuse after duplication and drop insertion instead.
 a concrete `Int -> Option Int` function whose borrowed integer argument
 still gets an increment when placed into a constructor. It also mentions
 static nullary constructors. In the current runtime, Int, Unit and Channel
-values use an integer box, and literal strings use a nonpointer box, but
-general strings may be heap objects. Bool and never are pointer constants;
-their counters are not currently treated as immutable by the generic RC
-operations. List Nil and other ordinary nullary constructors can be heap
-allocated. Omission based on the zero-field tag alone is not justified.
+values use an integer box, and literal strings use a non-owning static
+character pointer in a distinct box kind, but
+general strings may be heap objects. Bool uses static pointer boxes.
+The never singleton has an exceptional integer-kind pointer box in
+RZ_NEVER, and pointer-kind boxes in heap sentinels. Raw pointer RC does
+not make either static counter immutable. List Nil and other ordinary
+nullary constructors can be heap allocated. Omission based on the zero-field tag alone is not justified.
 
 The current RC insertion already transfers a reference at its last owned
 use. Its borrowing inference allows read-only callers to avoid ownership
