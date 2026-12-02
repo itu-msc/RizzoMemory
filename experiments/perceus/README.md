@@ -88,3 +88,71 @@ separate §2.5 transformation and is not required to eliminate the
 balanced reference counts. It would require preserving proof of a
 selected reset token and matching source/destination fields through
 intervening code, including safe fallback for other source layouts.
+
+## Prototype
+
+Use the compiler flag `--perceus off|drop|immediate|both` or environment
+variable `RIZZO_PERCEUS`. The default remains off and an explicit flag
+takes precedence. The reuse and destination policy settings are independent.
+
+### Ordinary constructor drop specialization
+
+The backend recognizes the final RC sequence, after the selected reuse
+policy and ownership inference. It accepts distinct field indices in
+0..63 from one local parent, each with an immediately matching increment
+if that field transfers ownership. It must end at a final drop or reset
+of the same parent. Pure projections without an increment can occur in
+the sequence, but at least one child increment is required. There can
+be no intervening call, allocation, unrelated RC operation or branch.
+The parent cannot occur later or name a global or function.
+
+The generated code evaluates the projections and calls a runtime helper
+at the original drop/reset site. The helper requires an ordinary object
+with RC exactly one and validates its physical field count and transfer
+mask. Each selected slot's existing owned reference becomes the projected
+variable's reference. It drops the other slots in index order, then
+frees the object or retains its shell as the existing reset token.
+Complete field transfer avoids traversing the children. Shared owners,
+signals, strings, PAPs, static nonpositive counters and unsupported field
+counts use the original increments, in sequence, then the original
+drop/reset. The original reset/reuse pairing and field writes remain
+unchanged, including the destination passing fallback.
+
+The representation and heap scheduler are unchanged. Selected slots are
+identified by index rather than pointer identity, since two slots can
+hold separate references to the same object. Extra increments for
+multiple later uses of a projected variable are untouched. A discarded
+signal child still retires at the original drop. A signal parent always
+uses its original runtime operation, including scheduler unlinking.
+No optimization crosses a callback or changes observable evaluation
+order. The argument assumes well-formed Rizzo values and correct ownership
+insertion; it does not establish functional equivalence for arbitrary C
+hosts, allocation failure, debug allocator traces or malformed values.
+
+### Immediate-value RC omission
+
+Issue #9 is addressed by a separate post-RC pass. The compiler consults
+typed source declarations only when the original lowered top-level name
+tuple survives the later transformations by identity, and the function
+parameter count and position agree with the final RC declaration.
+No synthetic lifted annotation is trusted. Known builtin types seed
+additional facts. Exact saturated calls, literals, known tuple projections
+and signal head projections supply local facts. A local binding with
+unknown representation masks an earlier fact of the same name. Only
+known Int, Unit, Channel and literal-string boxes lose increment or
+decrement instructions. Other values, including general strings, booleans,
+nullary constructors, unknown polymorphic values and indirect results,
+remain unchanged. Borrowing signatures, ownership wrappers, runtime ABI
+and representation are unchanged.
+
+The specialization is conservative: it does not preserve every original
+typed local annotation through lambda lifting, inference or pattern
+lowering, does not monomorphize polymorphic functions, and does not infer
+all wrapper argument types. This leaves opportunities even on known
+integer workloads. A proof of the transformation must establish that
+each erased operation sees a nonpointer representation on every
+execution, that each transferred field owns a distinct reference, that
+the unique and shared paths have equivalent owned values and persistent
+heap state, and that publication and effects occur in the original
+order. The experiment supplies tests and counts, not a formal C or Lean
+verification.

@@ -218,10 +218,32 @@ let resolve_reuse_mode = function
           try reuse_mode_of_string value with
           | Invalid_argument msg -> invalid_arg ("RIZZO_REUSE_MODE: " ^ msg)
 
+type perceus_mode = Off | Drop | Immediate | Both
+
+let perceus_mode_options = ["off"; "drop"; "immediate"; "both"]
+
+let perceus_mode_of_string = function
+  | "off" -> Off
+  | "drop" -> Drop
+  | "immediate" -> Immediate
+  | "both" -> Both
+  | value ->
+      invalid_arg (Printf.sprintf "Invalid Perceus mode %S. Expected %s"
+        value (String.concat ", " perceus_mode_options))
+
+let resolve_perceus_mode = function
+  | Some mode -> mode
+  | None ->
+      match Sys.getenv_opt "RIZZO_PERCEUS" with
+      | None -> Off
+      | Some value ->
+          try perceus_mode_of_string value with
+          | Invalid_argument msg -> invalid_arg ("RIZZO_PERCEUS: " ^ msg)
+
 let lower_typed_program = Transformations.lower_typed_program
 let apply_typed_transforms p = p |> lower_typed_program |> apply_transforms
 
-let emit = Backend_c.emit_c_code
+let emit program output_file = Backend_c.emit_c_code program output_file
 
 let source_units_for_compile ?executable_path ?stdlib_path ?(include_paths = []) input_files =
   Source_units.default_source_units ?executable_path ?stdlib_path ()
@@ -237,10 +259,10 @@ type ast_dump_format =
 
 let print_ast_dump = ref None
 
-let rec compile_from_files ?reuse_mode ?executable_path ?stdlib_path ?(include_paths = []) input_files output_file =
+let rec compile_from_files ?reuse_mode ?perceus_mode ?executable_path ?stdlib_path ?(include_paths = []) input_files output_file =
   try
     let program = Source_units.parse_source_units (source_units_for_compile ?executable_path ?stdlib_path ~include_paths input_files) in
-    compile ?reuse_mode program output_file
+    compile ?reuse_mode ?perceus_mode program output_file
   with
   | Source_units.Validation_failed errors ->
       Source_units.report_validation_errors errors;
@@ -256,13 +278,13 @@ let rec compile_from_files ?reuse_mode ?executable_path ?stdlib_path ?(include_p
       Fmt.epr "@{<red>Error@}: %s@." msg;
       failwith "Compilation failed"
 
-and compile_from_file ?reuse_mode ?executable_path ?stdlib_path ?(include_paths = []) input_file output_file =
-  compile_from_files ?reuse_mode ?executable_path ?stdlib_path ~include_paths [input_file] output_file
+and compile_from_file ?reuse_mode ?perceus_mode ?executable_path ?stdlib_path ?(include_paths = []) input_file output_file =
+  compile_from_files ?reuse_mode ?perceus_mode ?executable_path ?stdlib_path ~include_paths [input_file] output_file
   
-and compile_from_string ?reuse_mode input_string output_file =
+and compile_from_string ?reuse_mode ?perceus_mode input_string output_file =
   try
     let program = Parser.parse_string input_string in
-    compile ?reuse_mode program output_file
+    compile ?reuse_mode ?perceus_mode program output_file
   with
   | Source_units.Validation_failed errors ->
       Source_units.report_validation_errors errors;
@@ -278,8 +300,9 @@ and compile_from_string ?reuse_mode input_string output_file =
       Fmt.epr "@{<red>Error@}: %s@." msg;
       failwith "Compilation failed"
 
-and compile ?reuse_mode parsed_program output_file =
+and compile ?reuse_mode ?perceus_mode parsed_program output_file =
   let reuse_mode = resolve_reuse_mode reuse_mode in
+  let perceus_mode = resolve_perceus_mode perceus_mode in
   let print_section title pp value =
 	  Fmt.pr "@[<v>@{<cyan>%s@}@,%a@]@.@." title pp value
   in
@@ -305,14 +328,27 @@ and compile ?reuse_mode parsed_program output_file =
 			(* exit 1 *)
       failwith "Type checking failed"
 		);
-    let transformed = apply_typed_transforms typed in
+    let lowered, transformed =
+      match perceus_mode with
+      | Off | Drop -> None, apply_typed_transforms typed
+      | Immediate | Both ->
+          let lowered = lower_typed_program typed in
+          Some lowered, apply_transforms lowered
+    in
     if !print_ast_dump = Some Dump_all || !print_ast_dump = Some Dump_transformed then
       print_section "------- Transformed -------" Ast.pp_program transformed;
     let ctor_mappings = TypeCheck.type_definitions_to_ctor_mappings type_definitions in
     let rc_env, rc_program = ref_count ~reuse_mode ctor_mappings transformed in
+    let rc_program =
+      match lowered with
+      | None -> rc_program
+      | Some lowered -> Perceus_immediate.specialize ~typed ~lowered ~transformed rc_program
+    in
     if !print_ast_dump = Some Dump_all || !print_ast_dump = Some Dump_ref_counted then
       print_section "------- Reference counted -------" (RefCount.pp_ref_counted_program ~ownerships:(Some rc_env)) rc_program;
-		emit rc_program output_file
+    (match perceus_mode with
+    | Off | Immediate -> emit rc_program output_file
+    | Drop | Both -> Backend_c.emit_c_code ~perceus_drop:true rc_program output_file)
 	with
 	| Lexer.Error (loc, msg) ->
 			Location.show_error_context loc msg;
