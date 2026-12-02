@@ -145,3 +145,38 @@ The experiment supports a narrower question: where can a typed internal
 call boundary remove residual argument materialization and checks?
 Local arithmetic chains alone are weak evidence for a new backend, since
 the C optimizer already removes most of their apparent costs.
+
+## Measured feasibility
+
+The serial feasibility run used 12 alternating pairs, 1,000,000
+inputs per sample, GCC O3 and CPU 4. All semantic digests matched.
+The pure integer kernels time the call and output-store loop only.
+Other workloads use the documented process timing scope. Ratios
+are medians of paired sample ratios, less than 1 is faster.
+
+| Kernel | Compared to | Median ratio | Maximum ratio |
+|---|---|---:|---:|
+| chain, immediate | off | 1.047 | 1.146 |
+| direct, immediate | off | 0.321 | 0.345 |
+| wide, immediate | off | 1.004 | 1.059 |
+| direct, manual raw | off | 0.298 | 0.313 |
+| direct, manual raw | immediate | 0.887 | 0.950 |
+| wide, manual raw | off | 0.208 | 0.216 |
+| wide, manual raw | immediate | 0.202 | 0.209 |
+
+The existing immediate pass already helps direct calls, because
+its C shape changes the compiler's inlining decisions. The manual
+raw copies retain a material advantage on both direct and wide
+kernels against immediate. The reactive process comparison between
+off and immediate has a median ratio of 1.003; it provides no
+evidence of a reactive gain. The manual copies do not modify that
+workload.
+
+The raw timing record is [feasibility-timing.json.gz](feasibility-timing.json.gz).
+It justifies a narrow compiler prototype, rather than general
+representation changes. Restrict helpers to proven original Int
+signatures and straight-line primitive arithmetic and saturated
+calls to other eligible helpers. Keep all other paths boxed, with
+the original entry point available for closure use and a fallback
+for non-integer boxes. No Boolean, generic equality, effectful,
+recursive branch, constructor or signal layout change is required.
