@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Verify archived provenance/counts and report paired event-class timing."""
+import argparse
+import gzip
+import hashlib
+import json
+import math
+from pathlib import Path
+import statistics as st
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(path):
+    path = Path(path)
+    with (gzip.open(path, "rt") if path.suffix == ".gz" else path.open()) as f:
+        j = json.load(f)
+    assert not j["status"], (path, j["status"])
+    sources = {**j["inputs"], **j["support_sha256"],
+               "experiments/combined-frame/app-driver.c": j["driver_sha256"],
+               "experiments/combined-frame/bench.py": j["profiler_sha256"]}
+    sources.update({f"src/runtime/{name}": h for name, h in j["runtime_sha256"].items()})
+    for name, h in sources.items():
+        blob = subprocess.check_output(["git", "show", j["revision"] + ":" + name], cwd=ROOT)
+        assert hashlib.sha256(blob).hexdigest() == h, (path, name)
+    for case, variants in j["cases"].items():
+        reference = variants["eager/0"]["profile"]
+        for mode, rec in variants.items():
+            a, b = rec["profile"], rec["plain"]
+            assert a["digest"] == b["digest"] == reference["digest"], (case, mode)
+            flags = j["variants"][mode]
+            assert a["scan_budget"] == b["scan_budget"] == flags["scan_budget"]
+            assert a["configuration"] == b["configuration"] == flags["configuration"]
+            assert [e["advances"] for e in a["event_counts"]] == [e["advances"] for e in reference["event_counts"]]
+            assert sum(e["advances"] for e in a["event_counts"]) == a["event_delta"]["advances"]
+            for e in a["event_counts"]:
+                if mode.startswith("eager/4"):
+                    assert e["fallbacks"] == e["budget_seed_scans"] + e["budget_notify_scans"]
+    return j
+
+
+def compare(native, other, kind):
+    assert native["combined_source_sha256"] == other["combined_source_sha256"]
+    for reuse, generated in other["generated"].items():
+        assert generated["sha256"] == native["generated"][reuse]["sha256"]
+    n = 0
+    for case, modes in other["cases"].items():
+        for mode, rec in modes.items():
+            a = native["cases"][case][mode]["profile"]
+            b = rec["profile"]
+            assert a["digest"] == b["digest"] and a["configuration"] == b["configuration"] and a["scan_budget"] == b["scan_budget"]
+            assert a["event_counts"] == b["event_counts"], (case, mode, "event_counts")
+            if kind != "Wasm":
+                assert a["event_delta"] == b["event_delta"] and a["scheduler_delta"] == b["scheduler_delta"], (case, mode)
+            else:
+                for key in ("malloc_calls", "pointer_inc", "pointer_dec", "stage_results", "advances"):
+                    assert a["event_delta"][key] == b["event_delta"][key], (case, mode, key)
+                assert a["scheduler_delta"]["block_moves"] == b["scheduler_delta"]["block_moves"]
+            n += 1
+    print(f"{n} native/{kind} case/variant pairs matched actual configuration, digest, per-event scheduler counts and comparable allocation/RC counts")
+
+
+def median_mean(runs, indices):
+    return st.median(st.mean(run[i] for i in indices) for run in runs)
+
+
+def paired_ratio(runs, reference, indices):
+    return st.median(st.mean(run[i] for i in indices) / st.mean(ref[i] for i in indices)
+                     for run, ref in zip(runs, reference, strict=True))
+
+
+def timing(j):
+    for case, data in j["timing"].items():
+        counts = j["cases"][case]["eager/4"]["profile"]["event_counts"]
+        indices = list(range(len(counts)))
+        samples = data["event_ns"]
+        if case.startswith("dashboard"):
+            classes = {"all": indices, "global": [i for i in indices if i % 8 == 4],
+                       "miss": [i for i in indices if i % 8 == 7],
+                       "selector": [i for i in indices if i % 8 in (2, 6)],
+                       "local": [i for i in indices if i % 8 in (0, 1, 3, 5)]}
+        else:
+            classes = {"all": indices}
+        print("\n" + case)
+        print("mode,class,median_run_mean_us,paired_ratio_vs_4,pooled_event_p95_us,mean_advances,mean_wait_visits,mean_dependent_visits,mean_scan_visits,seed_scans,notify_scans,discarded")
+        for name, runs in samples.items():
+            events = j["cases"][case][name]["profile"]["event_counts"]
+            for cls, ix in classes.items():
+                raw = sorted(r[i] for r in runs for i in ix)
+                print(",".join([name, cls, f"{median_mean(runs, ix)/1000:.5f}",
+                                f"{paired_ratio(runs, samples['eager/4'], ix):.6f}", f"{raw[math.ceil(len(raw)*.95)-1]/1000:.5f}",
+                                *(f"{st.mean(events[i][k] for i in ix):.3f}" for k in
+                                  ("advances", "wait_edge_visits", "dependent_edge_visits", "scan_visits")),
+                                *(str(sum(events[i][k] for i in ix)) for k in
+                                  ("budget_seed_scans", "budget_notify_scans", "discarded_candidates"))]))
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("native")
+    p.add_argument("--wasm")
+    p.add_argument("--sanitized")
+    p.add_argument("--timing")
+    args = p.parse_args()
+    native = load(args.native)
+    for kind, path in (("Wasm", args.wasm), ("sanitized", args.sanitized), ("timing", args.timing)):
+        if path:
+            other = load(path)
+            compare(native, other, kind)
+            if kind == "timing":
+                timing(other)
+
+
+if __name__ == "__main__":
+    main()
