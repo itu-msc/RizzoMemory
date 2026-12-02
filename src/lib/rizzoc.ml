@@ -218,15 +218,17 @@ let resolve_reuse_mode = function
           try reuse_mode_of_string value with
           | Invalid_argument msg -> invalid_arg ("RIZZO_REUSE_MODE: " ^ msg)
 
-type perceus_mode = Off | Drop | Immediate | Both
+type perceus_mode = Off | Drop | Immediate | Both | Drop_stores | Both_stores
 
-let perceus_mode_options = ["off"; "drop"; "immediate"; "both"]
+let perceus_mode_options = ["off"; "drop"; "immediate"; "both"; "drop-stores"; "both-stores"]
 
 let perceus_mode_of_string = function
   | "off" -> Off
   | "drop" -> Drop
   | "immediate" -> Immediate
   | "both" -> Both
+  | "drop-stores" -> Drop_stores
+  | "both-stores" -> Both_stores
   | value ->
       invalid_arg (Printf.sprintf "Invalid Perceus mode %S. Expected %s"
         value (String.concat ", " perceus_mode_options))
@@ -330,8 +332,8 @@ and compile ?reuse_mode ?perceus_mode parsed_program output_file =
 		);
     let lowered, transformed =
       match perceus_mode with
-      | Off | Drop -> None, apply_typed_transforms typed
-      | Immediate | Both ->
+      | Off | Drop | Drop_stores -> None, apply_typed_transforms typed
+      | Immediate | Both | Both_stores ->
           let lowered = lower_typed_program typed in
           Some lowered, apply_transforms lowered
     in
@@ -348,7 +350,9 @@ and compile ?reuse_mode ?perceus_mode parsed_program output_file =
       print_section "------- Reference counted -------" (RefCount.pp_ref_counted_program ~ownerships:(Some rc_env)) rc_program;
     (match perceus_mode with
     | Off | Immediate -> emit rc_program output_file
-    | Drop | Both -> Backend_c.emit_c_code ~perceus_drop:true rc_program output_file)
+    | Drop | Both -> Backend_c.emit_c_code ~perceus_drop:true rc_program output_file
+    | Drop_stores | Both_stores ->
+        Backend_c.emit_c_code ~perceus_drop:true ~perceus_stores:true rc_program output_file)
 	with
 	| Lexer.Error (loc, msg) ->
 			Location.show_error_context loc msg;

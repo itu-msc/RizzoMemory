@@ -76,3 +76,57 @@ boxed wrappers at any higher-order boundary. They could remove box copies
 and dispatch checks, but the native optimizer already eliminates some
 of those. They are separate from this field-store experiment and need
 their own emitted-code and instruction measurements.
+
+## Prototype contract
+
+The earlier generated append and reverse C already show a useful
+positive control: the same head is written back to slot 0 on every
+successful unique two-slot reuse. The previous counted workloads exercise
+64 such reuses for each operation. A fixed-shape record update likewise
+can retain two of three fields, and a persistent path-tree update has
+several unchanged fields at every visited node. Shared controls must
+perform every ordinary allocation and store. These are material store
+counts even though the savings in execution time are unknown.
+
+The prototype adds two modes to the existing compiler selection:
+`--perceus drop-stores` builds on drop/reset transfer, and
+`--perceus both-stores` also uses the type-directed immediate pass.
+`RIZZO_PERCEUS` accepts either value; an explicit CLI or API setting
+overrides it. Default off and the previous four modes are unchanged.
+The reuse policy and destination passing remain independent settings.
+
+The backend looks for a reset already admitted by the Perceus drop
+specialization. It tracks only selected transferred projections with
+distinct indices and local identifiers. The token must reach exactly
+one consuming ordinary reuse along a straight-line continuation.
+A branch, return, other reset/reuse, token escape or rebinding stops
+eligibility; subsequent token use also rejects the site. An intervening
+call is allowed only if it does not use the token or the retained field.
+If a projected field is used or rebound before consumption, that field
+is no longer a candidate. The consuming ordinary constructor must use
+the exact same projected variable in the exact same physical slot.
+This is not a structural-equality test. It does not add or remove RC,
+move reset placement, change the selected reuse pair or create an
+allocation. Immediate projections whose increments were erased are not
+selected transferred fields, so the initial combined mode intentionally
+misses some otherwise possible stores.
+
+The runtime helper rechecks the token is nonnull, ordinary, owned with
+RC exactly one, and has exactly the destination field count and tag.
+It accepts a nonzero mask confined to 1–64 physical fields. On success
+it preserves the existing header assignments and writes only unmasked
+payload slots. On any failed guard it calls the original reuse helper,
+including its null-token allocation fallback and all field writes.
+No unchanged-store path treats signal-origin storage, strings or PAPs
+as ordinary layouts. Signal resets and cross-layout reuse continue to
+retire and register signals in the original order.
+
+The proof obligation is allocation-shell privacy and ownership:
+between reset and consuming reuse, no evaluation can read or mutate the
+private ordinary shell. The projected retained variable holds its
+original owned reference and its boxed bits are unchanged. Child
+retirement and all effects occur at the original points. Therefore
+retaining those physical slots produces the same constructor fields
+and reachable reactive state on a successful reaction. Borrowed aliases
+require a live owner; nonunique owners use the original path. This does
+not establish productivity or a uniform native stack bound.

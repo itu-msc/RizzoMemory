@@ -347,6 +347,31 @@ static rz_object_t* rz_reuse_object(rz_object_t* obj, int16_t tag, int16_t num_f
     return obj;
 }
 
+/* The compiler guarantees that the masked arguments are unchanged projections
+   of the reset object's fields. Only an exact ordinary layout can retain them. */
+static inline rz_object_t* rz_reuse_object_preserving(rz_object_t* obj, int16_t tag, int16_t num_fields, uint64_t mask, rz_box_t* args) {
+    if (obj == NULL || obj->header.obj_type != RZ_OBJECT || obj->header.refcount != 1
+        || num_fields <= 0 || num_fields > 64 || obj->header.num_fields != num_fields
+        || obj->header.tag != tag || mask == 0)
+        return rz_reuse_object(obj, tag, num_fields, args);
+    uint64_t all = num_fields == 64 ? UINT64_MAX : (UINT64_C(1) << num_fields) - 1;
+    if ((mask & ~all) != 0)
+        return rz_reuse_object(obj, tag, num_fields, args);
+
+    obj->header.obj_type = RZ_OBJECT;
+    obj->header.tag = tag;
+    obj->header.num_fields = num_fields;
+    rz_object_fields_t* objf = (rz_object_fields_t*)obj;
+    for (int i = 0; i < num_fields; i++) {
+        if ((mask & (UINT64_C(1) << i)) == 0)
+            objf->fields[i] = args[i];
+    }
+#ifdef __RZ_DEBUG_MALLOC
+    printf("reuse: %p with tag %d and %d fields\n", (void*)obj, obj->header.tag, obj->header.num_fields);
+#endif
+    return obj;
+}
+
 static inline void rz_refcount_dec_box(rz_box_t box) {
     if (!rz_is_boxed(box) && box.as.obj) {
         rz_refcount_dec(box.as.obj);

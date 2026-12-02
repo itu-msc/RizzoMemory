@@ -63,7 +63,7 @@ and collect_primitive_string_const p = match p with
   | _ -> None
 
 
-let emit_c_code ?(perceus_drop = false) (RefProg{functions; globals} as p:program) (filename:string) =
+let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false) (RefProg{functions; globals} as p:program) (filename:string) =
   let module M = Map.Make(String) in
   let module S = Set.Make(String) in
   let builtin_arity_map =
@@ -130,6 +130,40 @@ let emit_c_code ?(perceus_drop = false) (RefProg{functions; globals} as p:progra
         in
         collect 0L 0L [] [] fn
     | _ -> None
+  in
+
+  (* The reset token must reach one ordinary reuse without escaping. Track
+     unchanged transferred projections independently; the exact reuse node
+     identifies the consumer, even if another scope uses the same name. *)
+  let preserving_reuse_site token mask projections rest =
+    let names = List.map fst projections in
+    if List.mem token names || List.length names <> S.cardinal (S.of_list names) then None
+    else
+      let candidates = List.filter (fun (child, index) ->
+        not (M.mem child arity_map || S.mem child global_names)
+        && Int64.logand mask (Int64.shift_left 1L index) <> 0L
+      ) projections in
+      let rec find candidates = function
+        | FnLet (x, RReuse (n, (Ctor { fields; _ } as ctor)), after) as site
+          when n = token && x <> token && not (uses_ctor token ctor)
+               && not (uses_owner token after) ->
+            let count = List.length fields in
+            if count = 0 || count > 64 then None
+            else
+              let retained = List.fold_left (fun retained (child, index) ->
+                if List.nth_opt fields index = Some (Var child)
+                then Int64.logor retained (Int64.shift_left 1L index)
+                else retained
+              ) 0L candidates in
+              if retained = 0L then None else Some (site, retained)
+        | FnRet _ | FnCase _ | FnLet (_, (RReset _ | RReuse _), _) -> None
+        | FnLet (x, rhs, next) when x <> token && not (uses_rhs token rhs) ->
+            find (List.filter (fun (child, _) -> x <> child && not (uses_rhs child rhs)) candidates) next
+        | (FnInc (x, next) | FnDec (x, next)) when x <> token ->
+            find (List.filter (fun (child, _) -> x <> child) candidates) next
+        | _ -> None
+      in
+      find candidates rest
   in
 
   (* Keep recursive direct calls on the boxed path to avoid increasing their
@@ -271,8 +305,9 @@ let emit_c_code ?(perceus_drop = false) (RefProg{functions; globals} as p:progra
     ) params;
     emit_fn_body ~destination standard_indent body;
     write "}\n\n"
-  and emit_fn_body ?return_to:(return_to = None) ?(destination = false) indent fn =
-    let emit_fn_body = emit_fn_body ~return_to ~destination in
+  and emit_fn_body ?return_to:(return_to = None) ?(destination = false) ?(preserving_reuse = None) indent fn =
+    let emit_fn_body ?(preserving_reuse = preserving_reuse) =
+      emit_fn_body ~return_to ~destination ~preserving_reuse in
     match (if perceus_drop && return_to = None then perceus_site fn else None), fn with
     | Some (owner, mask, projections, increments, token, rest), _ ->
       List.iter (fun (child, index) ->
@@ -298,7 +333,12 @@ let emit_c_code ?(perceus_drop = false) (RefProg{functions; globals} as p:progra
            write ~indent:indent_inner (Printf.sprintf "%s = " (mangle token));
            emit_rexpr (RReset owner); write ";\n");
       write ~indent "}\n";
-      emit_fn_body indent rest
+      let preserving_reuse =
+        match token with
+        | Some token when perceus_stores -> preserving_reuse_site token mask projections rest
+        | _ -> preserving_reuse
+      in
+      emit_fn_body ~preserving_reuse indent rest
     | None, FnRet x ->
       (match return_to with
       | None -> write ~indent (Printf.sprintf "return %s;\n" (emit_primitive x))
@@ -312,9 +352,18 @@ let emit_c_code ?(perceus_drop = false) (RefProg{functions; globals} as p:progra
         write ";\n";
         write "#else\n"
       );
-      write ~indent (Printf.sprintf "rz_box_t %s = " (mangle var)); emit_rexpr e; write ";\n";
+      write ~indent (Printf.sprintf "rz_box_t %s = " (mangle var));
+      let preserving_reuse =
+        match preserving_reuse, e with
+        | Some (site, mask), RReuse (n, Ctor {tag; fields}) when site == fn ->
+            write (Printf.sprintf "rz_make_ptr(rz_reuse_object_preserving(rz_unbox_ptr(%s), %d, %d, UINT64_C(0x%Lx), (rz_box_t[]){%s}))"
+              (mangle n) tag (List.length fields) mask (mk_args_string fields));
+            None
+        | _ -> emit_rexpr e; preserving_reuse
+      in
+      write ";\n";
       if destination_site then write "#endif\n";
-      emit_fn_body indent body
+      emit_fn_body ~preserving_reuse indent body
     | None, FnCase (scrutinee, branches) ->
       write ~indent (Printf.sprintf "switch (rz_object_tag(rz_unbox_ptr(%s))) {\n" (mangle scrutinee));
       let indent_inner = indent + standard_indent in

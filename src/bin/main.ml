@@ -1,6 +1,6 @@
 open! Rizzoc
 
-let usage_msg = "Usage: rizzoc [--version] [--reuse-mode eager|drop-guided|disabled] [--perceus off|drop|immediate|both] [--overwrite-stdpath <path>] [--print-ast[:parsed|typed|transformed|rc|all]] [-I <path>] [more-files.rizz ...] <entrypoint.rizz>"
+let usage_msg = "Usage: rizzoc [--version] [--reuse-mode eager|drop-guided|disabled] [--perceus off|drop|immediate|both|drop-stores|both-stores] [--overwrite-stdpath <path>] [--print-ast[:parsed|typed|transformed|rc|all]] [-I <path>] [more-files.rizz ...] <entrypoint.rizz>"
 
 let ansi_of_tag = function
 	| "red" -> "\027[31m"
