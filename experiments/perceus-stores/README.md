@@ -229,3 +229,87 @@ rejects the nonordinary token, performs all five payload writes and
 preserves retirement. Disabled reuse produces no selected reset
 site. The earlier Perceus child-transfer and immediate modes retain
 their previous RC savings; none are attributed to §2.5.
+
+## Targeted native regression
+
+The [regression](regression.py) runs the actual compiler in drop,
+both, drop-stores and both-stores, across three reuse policies,
+schedulers 0 and 4, destination off/on and both five/six-slot signal
+layouts. All 12 generated-mask checks and 96 ASan/UBSan native
+configurations passed, with leak detection. The synthetic RC checks
+also reject token escapes before and after reuse. The unique wide
+record retains four of its five fields, including Int, literal string,
+Boolean singleton and managed string values, while the shared case
+writes every field. The test checks structural equality, equal-but-new
+allocated strings, changed field indices, shared/unique list and tree
+updates, signal-child retirement before a callback, signal-origin
+layout rejection, PAP and global behavior. The [transcript](regression-verification.txt)
+records actual attempts, hits and skipped writes.
+
+## Timing
+
+[timing.json](timing.json) records 12 paired repetitions for each of
+11 workloads across eight compiler variants (eager and drop-guided,
+with drop, drop-stores, both and both-stores). All 160 counted profiles
+in the run exactly match the prior counts record, and every generated
+C hash matches. GCC 14.2 built uninstrumented `-O3` binaries. Each
+process ran on CPU 5 of the Ryzen 5 8600G. The serial quiet window
+was 21:59:10 to 21:59:55 CET on December 2, 2026. The adaptive
+scheduler lane confirmed its heavy work had finished beforehand and
+was released afterwards. The pure driver aggregates 1,024 compiled
+transformations per sample, with input preparation and checking
+outside the timed transformation loops. The reactive driver times
+only `rz_step`. Variant order rotates and reverses across repetitions.
+
+Paired median time ratios, each relative to the same policy without
+store elision. Values below 1.0 mean faster. The nearest-rank p95
+for 12 repetitions is the largest observed paired ratio.
+
+| Workload | Eager drop-stores / drop | Eager both-stores / both | Guided drop-stores / drop | Guided both-stores / both |
+|---|---:|---:|---:|---:|
+| Unique append | 0.910 | 0.933 | 0.932 | 0.929 |
+| Shared append | 0.991 | 1.001 | 1.023 | 1.006 |
+| Unique reverse | 0.989 | 0.944 | 0.981 | 0.974 |
+| Shared reverse | 1.008 | 0.980 | 1.011 | 0.984 |
+| Unique path update | 0.809 | 0.817 | 0.832 | 0.839 |
+| Shared path update | 1.003 | 0.993 | 1.001 | 0.991 |
+| Unique map | 1.000 | 1.004 | 1.006 | 0.998 |
+| mk sparse | 0.989 | 1.003 | 1.002 | 0.961 |
+| map dense | 1.000 | 1.033 | 1.000 | 0.998 |
+| mixed | 1.013 | 1.045 | 0.996 | 1.004 |
+| list-heavy | 1.005 | 1.029 | 1.003 | 1.006 |
+
+The positive unique append controls improve by 7–9% in the paired
+median, with two of the four p95 ratios below 1.0. The positive
+path-tree controls improve by 16–19%, with a guided drop-only p95
+ratio of 0.991 but larger outliers in the other configurations.
+Reverse shows smaller median improvements, with all p95 ratios
+above 1.0. Shared and no-op controls vary near baseline. There is
+no consistent reactive speedup: none of the measured reactive
+workloads executes an eligible store. No hardware store count
+or general timing guarantee is inferred from the instrumented
+source counters.
+
+The result supports retaining a separate opt-in mode for uniquely
+owned persistent data updates, not promoting it to the default.
+The narrower straight-line proof misses conditional BST updates,
+and no further representation or runtime lifetime changes are
+needed to obtain the measured store reduction.
+
+Reproduction in an active toolchain:
+
+```bash
+opam exec -- dune build src/bin/main.exe
+python3 experiments/perceus-stores/profile.py --output /tmp/stores-baseline.json
+python3 experiments/perceus-stores/bench.py --output /tmp/stores-counts.json
+python3 experiments/perceus-stores/regression.py
+python3 experiments/perceus-stores/bench.py --output /tmp/stores-timed.json \
+  --reuse-mode eager --reuse-mode drop-guided --repetitions 12 \
+  --pure-iterations 1024 --timing-case append-unique --timing-case append-shared \
+  --timing-case reverse-unique --timing-case reverse-shared --timing-case path-unique \
+  --timing-case path-shared --timing-case map-unique --timing-case timing-mk-sparse \
+  --timing-case timing-map-dense --timing-case timing-mixed --timing-case timing-list-heavy
+```
+
+The previous native and web entry points can also use
+`RIZZO_PERCEUS=both-stores` to select the combined compiler mode.
