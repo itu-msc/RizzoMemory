@@ -96,6 +96,50 @@ def timing(j):
                                   ("budget_seed_scans", "budget_notify_scans", "discarded_candidates"))]))
 
 
+
+def predictor(j):
+    """Offline hypothetical choices: no overhead, frozen traces, no tuning claim."""
+    print("\nOffline predictor: median event-position times; indexed scan vs indexed queue")
+    print("case,features,queue_us,scan_us,oracle_us,last_channel_5pct_us,last_channel_10pct_us,last_channel_20pct_us,last_channel_40pct_us,last_channel_80pct_us")
+    for case, data in j["timing"].items():
+        if not case.startswith("dashboard"):
+            continue
+        for suffix in ("", "-defer-single-dest"):
+            queue = f"eager/4{suffix}"
+            scan = f"eager/4-budgetscan{suffix}"
+            samples = data["event_ns"]
+            if scan not in samples:
+                continue
+            profile = j["cases"][case][queue]["profile"]
+            groups = profile["idle"]
+            n = profile["setup"]["signals"]
+            counts = profile["event_counts"]
+            med = {m: [st.median(r[i] for r in samples[m]) for i in range(len(counts))]
+                   for m in (queue, scan)}
+            def channel(i):
+                g = (i * 13 + i // 8) % groups
+                kind = i % 8
+                if kind == 4:
+                    return "global"
+                if kind == 7:
+                    return "miss"
+                return g, 0 if kind in (0, 3) else 1 if kind in (1, 5) else 2
+            def predict(pct):
+                last = {}
+                cost = 0
+                for i, e in enumerate(counts):
+                    key = channel(i)
+                    # Cold keys choose the queue. An actual implementation
+                    # needs storage, lookup, and a count of completed advances.
+                    use_scan = last.get(key, 0) * 100 >= n * pct
+                    cost += med[scan if use_scan else queue][i]
+                    last[key] = e["advances"]
+                return cost / len(counts) / 1000
+            mean = lambda xs: st.mean(xs) / 1000
+            print(",".join([case, suffix or "plain", *(f"{v:.5f}" for v in
+                (mean(med[queue]), mean(med[scan]), mean(map(min, zip(med[queue], med[scan], strict=True))),
+                 *(predict(p) for p in (5, 10, 20, 40, 80))))]))
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("native")
@@ -110,6 +154,7 @@ def main():
             compare(native, other, kind)
             if kind == "timing":
                 timing(other)
+                predictor(other)
 
 
 if __name__ == "__main__":
