@@ -55,3 +55,21 @@ ABI/spreadsheet checks. All 28 compared generated C, Wasm and JavaScript
 artifacts match the earlier web run byte for byte. The native and web
 comparison logs and changed source hashes are in
 [council-verification.json](council-verification.json).
+
+## Final Council result
+
+Both independent reviewers approved revision `7382db9` in round two.
+
+| Reviewer | Score | Verdict |
+|---|---:|---|
+| Astra | 9.5/10 | APPROVE |
+| Sol | 9.3/10 | APPROVE |
+
+The default 9.0 target is met separately by each reviewer. Neither reported
+a blocking issue. The new conflicting and transitive return-shape controls
+check generated RC and successful C compilation; the native regression
+does not execute those two specific functions. They complement the
+executed outside-match pair reuse test. The reviews inspected source and
+evidence without rerunning tests or timing. The empirical correctness
+scope, allocation-failure limits, and unproven whole-program bounds
+remain unchanged. Approval applies only to the opt-in experiment.
