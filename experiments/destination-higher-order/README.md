@@ -227,3 +227,28 @@ paths, not a prediction for arbitrary higher-order programs.
 Keep the new flag opt-in. No general representation change or
 recursive destination forwarding is justified. The evidence does
 not establish a general speedup or equal native resource bounds.
+
+## Council compatibility follow-up
+
+Both initial reviewers approved `14c24b7`. One confirmed a
+pre-include guard warning with `-Werror=undef` when the flags
+were omitted. The compiler now tests whether both macros are
+defined before testing their values. The regression asserts
+presence and non-growth of the recorded ordinary recursive
+frames for this GCC toolchain.
+
+All 15 preprocessor comparisons of the three generated models
+match the timed revision byte for byte, with omitted flags,
+direct only, both enabled, higher-order only and both disabled.
+The revised preprocessor runs use `-Werror=undef`. The native
+suite passed all 187 tests again, and the revised regression
+passed all 20 sanitizer cases and four fixed-depth ordinary
+checks including the explicit frame assertions.
+[Comparison hashes](council-preprocessor.txt) and
+[revised regression](council-regression.json) retain the evidence.
+The timing and original count files remain historical at
+`14c24b7`; the active preprocessed benchmark code is unchanged.
+A fresh count-only run with the revised compiler passed all 96
+profiles. Their results match the historical count records exactly.
+The final source and compiler hashes are in
+[council-counts.json.gz](council-counts.json.gz).

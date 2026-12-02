@@ -78,7 +78,7 @@ let test_higher_order_adapters () =
     let source = In_channel.with_open_bin path In_channel.input_all in
     let contains substring = Test_end_to_end.contains_substring ~text:source ~substring in
     Alcotest.(check bool) "guarded marker before include" true
-      (contains "#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n#include \"rizzo.h\"");
+      (contains "#if defined(RZ_HEAP_DESTINATION) && defined(RZ_HEAP_DESTINATION_HO) && RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n#include \"rizzo.h\"");
     Alcotest.(check bool) "exact guarded adapter predicate" true
       (contains "#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\nstatic bool rz_destination_is_adapter(rz_fun *fn) {\n    return fn == _rizz_apply_ || fn == rizz_wrapper1 || fn == rizz_wrapper2;\n}\n#endif\n");
     Alcotest.(check bool) "ordinary apply stays boxed" true

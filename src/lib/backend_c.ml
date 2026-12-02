@@ -302,7 +302,7 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
 
   let rec emit_program (RefProg{functions; globals}:program) : unit = 
     if not (S.is_empty adapters) then
-      write "#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n";
+      write "#if defined(RZ_HEAP_DESTINATION) && defined(RZ_HEAP_DESTINATION_HO) && RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n";
     write "#include \"rizzo.h\"\n";
     write "\n";
 

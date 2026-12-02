@@ -59,7 +59,7 @@ def main():
              "-o", generated.with_suffix("")])
         src = generated.read_text()
         meta = re.findall(
-            r"(?m)^#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n"
+            r"(?m)^#if (?:defined\(RZ_HEAP_DESTINATION\) && defined\(RZ_HEAP_DESTINATION_HO\) && )?RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n"
             r"(?:#define RZ_DESTINATION_HO_ADAPTERS 1\n|"
             r"static bool rz_destination_is_adapter\(rz_fun \*fn\) \{\n[^\n]+\n\}\n)"
             r"#endif\n(?:\n(?=rz_box_t))?", src)
@@ -107,6 +107,22 @@ def main():
                 frames = ordinary_stack(su)
                 report["ordinary"].append({"flags": flags, "options": opts, "frames": frames,
                                            "stdout": run([exe, "--deep"]), "stderr": "", "exit": 0})
+        # Compare the same toolchain's ordinary frames with HO disabled and
+        # enabled at each direct-destination setting. Require the recursive
+        # controls and the existing application routine to be present.
+        # This is a local GCC resource regression check, not a stack bound.
+        for dest in (0, 1):
+            off, on = report["ordinary"][2 * dest:2 * dest + 2]
+            required = {"rizz_ho_ordinary_direct", "rizz_ho_ordinary_dynamic",
+                        "rizz_ho_ordinary_callback", "ordinary"}
+            if dest:
+                required.add("rz_apply1_destination")
+            assert required <= off["frames"].keys() and required <= on["frames"].keys()
+            for name in required:
+                assert on["frames"][name]["bytes"] <= off["frames"][name]["bytes"], (
+                    dest, name, off["frames"][name], on["frames"][name])
+                assert on["frames"][name]["kind"] == off["frames"][name]["kind"]
+        report["ordinary_frame_check"] = "required frames present; no growth with HO enabled"
     args.output.write_text(json.dumps(report, indent=2) + "\n")
     print(f"Passed {len(report['sanitized'])} sanitized variants and {len(report['ordinary'])} ordinary deep runs.")
 
