@@ -263,3 +263,49 @@ python3 experiments/typed-backend/prototype.py --count-only --output /tmp/typed-
 The [compressed static record](prototype-counts.json.gz) includes
 actual generated C bodies, assembly, code sizes, helper names,
 oracle digests and source hashes.
+
+### Correctness checks
+
+All four native compiler configurations passed 186/186 tests:
+default, typed int, typed int with Perceus both-stores, and that
+combination with hybrid reuse. Both isolated and Perceus combined
+typed modes passed all 12 scheduler variants normally and under
+ASan/UBSan with three 20,000-input seeds. All 36 compiled entry
+checks match across backend settings. CLI and environment
+precedence and invalid-value checks passed.
+
+The independent [regression](regression.py) verifies exact helper
+selection, arities, preserved fallback bodies and unchanged
+noneligible C. It checks negative controls for branches, recursion,
+division/modulo, equality, polymorphism, shadowing and mixed
+types. Valid inputs exercise borrowed and owned partial
+applications, dynamic managed strings, structural equality,
+ordered effects, reactive updates and cleanup. All 16 ASan/UBSan
+configurations passed across backend off/int, Perceus
+off/immediate, scheduler 0/4 and destination off/on. All returned
+the same digest and effect trace.
+
+The actual web test pipeline passed twice, default with typed int
+and combined with hybrid reuse, both-stores, scheduler 4 and
+destination passing. Each run passed 35 Chromium tests, 20,480
+signed ABI updates, spreadsheet oracles with 898 batches per
+engine variant, and zero-node cleanup. Both generated spreadsheet
+C files contain five typed helpers and the corresponding boxed
+wrapper calls. A separate compiler-to-Wasm Node test passed all
+nine representative oracles in both modes, including reactive
+heap teardown. The combined modules report scheduler mode 4.
+
+Retained verification:
+[native logs](native-verification.tar.gz),
+[regression transcript](regression-verification.txt),
+[regression C and commands](regression-evidence.tar.gz), and
+[Wasm/browser logs and witnesses](web-verification.tar.gz).
+
+Reproduce with the active toolchain:
+
+```sh
+opam exec -- dune build
+RIZZO_TYPED_BACKEND=int opam exec -- dune runtest --force
+RIZZO_TYPED_BACKEND=int opam exec -- bash src/test/run_scheduler_tests.sh --sanitize
+python3 experiments/typed-backend/regression.py
+```

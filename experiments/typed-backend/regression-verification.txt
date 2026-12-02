@@ -1,0 +1,19 @@
+PASS off/off/scheduler0/dest0: regression ok 1faddc621b57a443
+PASS off/off/scheduler0/dest1: regression ok 1faddc621b57a443
+PASS off/off/scheduler4/dest0: regression ok 1faddc621b57a443
+PASS off/off/scheduler4/dest1: regression ok 1faddc621b57a443
+PASS off/int/scheduler0/dest0: regression ok 1faddc621b57a443
+PASS off/int/scheduler0/dest1: regression ok 1faddc621b57a443
+PASS off/int/scheduler4/dest0: regression ok 1faddc621b57a443
+PASS off/int/scheduler4/dest1: regression ok 1faddc621b57a443
+PASS off: exact helper set, arities, guards and unchanged boxed C
+PASS immediate/off/scheduler0/dest0: regression ok 1faddc621b57a443
+PASS immediate/off/scheduler0/dest1: regression ok 1faddc621b57a443
+PASS immediate/off/scheduler4/dest0: regression ok 1faddc621b57a443
+PASS immediate/off/scheduler4/dest1: regression ok 1faddc621b57a443
+PASS immediate/int/scheduler0/dest0: regression ok 1faddc621b57a443
+PASS immediate/int/scheduler0/dest1: regression ok 1faddc621b57a443
+PASS immediate/int/scheduler4/dest0: regression ok 1faddc621b57a443
+PASS immediate/int/scheduler4/dest1: regression ok 1faddc621b57a443
+PASS immediate: exact helper set, arities, guards and unchanged boxed C
+PASS 16 ASan/UBSan variants, identical effects and semantic digest

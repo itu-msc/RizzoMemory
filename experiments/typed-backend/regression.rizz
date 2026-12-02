@@ -1,0 +1,64 @@
+// Retain exported functions for the native oracle. No invalid boxes or overflow.
+fun reg_affine x y : Int -> Int -> Int = x * 3 + y
+fun reg_chain x y : Int -> Int -> Int =
+    let a = reg_affine x y in
+    reg_affine a x - y
+fun reg_wide a b c d e f g h : Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int =
+    a * b + c * d - e * f + g * h
+fun reg_wide_call x y : Int -> Int -> Int =
+    reg_wide x y (x + 1) (y + 2) (x - 3) (y - 4) (x + 5) (y + 6)
+fun reg_constant x : Int -> Int = x * 0 - 17
+fun reg_id_int x : Int -> Int = x
+
+fun reg_branch x y : Int -> Int -> Int =
+    if x < y then x + y else x - y
+fun reg_recursive x acc : Int -> Int -> Int =
+    if x <= 0 then acc else reg_recursive (x - 1) (acc + x * 3)
+fun reg_div x y : Int -> Int -> Int = x / y
+fun reg_mod x y : Int -> Int -> Int = mod x y
+fun reg_equal x y : Int -> Int -> Bool = x == y
+fun reg_other x : Int -> Int = abs x
+fun reg_transitive_control x y : Int -> Int -> Int = reg_div x y + 7
+fun reg_id x = x
+fun reg_poly_int x : Int -> Int = reg_id x
+fun reg_poly_string x : String -> String = reg_id x
+fun reg_unit x : Unit -> Int = 8
+fun reg_mixed x label : Int -> String -> Int = x + 2
+fun reg_string x : Int -> String = string_of_int (x + 1)
+fun reg_string_eq x y : String -> String -> Bool = x == y
+fun reg_apply f x = f x
+fun reg_unknown x y : Int -> Int -> Int = reg_apply (fun z -> reg_affine z y) x
+fun reg_shadow x y : Int -> Int -> Int =
+    let reg_affine = fun a b -> a - b in
+    reg_affine x y
+fun reg_shadow_builtin x y : Int -> Int -> Int =
+    let add = fun a b -> a - b in
+    add x y
+fun reg_partial_use x y : Int -> Int -> Int =
+    let p = reg_affine x in
+    reg_apply p y + reg_apply p (y + 1)
+
+fun reg_label label n : String -> Int -> String =
+    label + ":" + string_of_int n
+fun reg_label_partial label = reg_label label
+fun reg_label_reuse label x =
+    let p = reg_label_partial label in
+    (reg_apply p x, reg_apply p (x + 1))
+
+fun reg_effect x : Int -> Int =
+    let _first = move_cursor (reg_affine x 1) 2 in
+    let _second = move_cursor 4 (reg_affine x 3) in
+    reg_chain x 2
+
+fun reg_reactive ch =
+    let source = 0 :: mk_sig (wait ch) in
+    let calibrated = map (fun x -> reg_affine x 7) source in
+    let score = map (fun x -> reg_chain x 2) calibrated in
+    (source, calibrated, score)
+
+@effectful fun reg_retain _ = 0
+fun entry _ = reg_retain (reg_affine, reg_chain, reg_wide, reg_wide_call, reg_constant, reg_id_int,
+    reg_branch, reg_recursive, reg_div, reg_mod, reg_equal, reg_other, reg_transitive_control,
+    reg_id, reg_poly_int, reg_poly_string, reg_unit, reg_mixed, reg_string, reg_string_eq,
+    reg_apply, reg_unknown, reg_shadow, reg_shadow_builtin, reg_partial_use, reg_label,
+    reg_label_partial, reg_label_reuse, reg_effect, reg_reactive)
