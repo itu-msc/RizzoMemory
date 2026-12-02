@@ -84,12 +84,12 @@ def decisions(rc, mode):
     counts("list_append", int(enabled), int(enabled))
     counts("reg_bool", 2 * int(eager), 2 * int(eager))
 
-    # Unlike a parameter or indirect call, a saturated known eq builtin
-    # produces static Bool storage. Preserve the real FnDec on each arm.
-    section = counts("reg_known_bool", 2 * int(mode == "eager"), 2 * int(mode == "eager"))
+    # A known eq result is a static Bool, but the runtime does not enforce
+    # immutable singleton ownership. Retain the eager group in hybrid.
+    section = counts("reg_known_bool", 2 * int(eager), 2 * int(eager))
     flag = require(r"let (\w+) = eq\(a, b\) in", section)[1]
     for arm in (0, 1):
-        if mode == "eager":
+        if eager:
             require(rf"\| #{arm} let (\w+) = reset {flag} in\s+let \w+ = reuse \1 in Ctor0\(\) in", section)
         else:
             require(rf"\| #{arm} dec {flag};\s+let \w+ = Ctor0\(\) in", section)

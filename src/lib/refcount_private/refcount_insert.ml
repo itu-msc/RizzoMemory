@@ -217,7 +217,7 @@ let reference_count_program ?(reuse_mode = Eager) ownerships projection_map (Ref
   let counted = match reuse_mode with
     | Drop_guided -> Drop_guided_reuse.run_drop_guided_reuse counted
     | Hybrid ->
-        Hybrid_reuse.run_hybrid_reuse ~builtins:ownerships counted
+        Hybrid_reuse.run_hybrid_reuse counted
         |> Drop_guided_reuse.run_drop_guided_reuse
     | Eager | Disabled -> counted
   in

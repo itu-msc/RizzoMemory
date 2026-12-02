@@ -1,7 +1,7 @@
 open Refcount_core
 open Collections
 
-type shape = Unknown | Positive | Static_bool
+type shape = Unknown | Positive
 
 type disposition = Keep | Drop | Null
 
@@ -21,30 +21,15 @@ let ctor_fields = function
 let positive_ctor ctor =
   if ctor_fields ctor = [] then Unknown else Positive
 
-(* These saturated runtime builtins return rz_bool_ctor's static objects,
-   whose reference counts start at -1. Under the runtime's static lifetime
-   invariant, these are never uniquely owned. They are not immediate values.
-   Keep their ordinary RC operations, but never attempt to reuse their storage. *)
-let static_bool_builtin builtins top_names env name args =
-  let arity = match name with
-    | "not" -> 1
-    | "eq" | "lt" | "leq" | "gt" | "geq" -> 2
-    | _ -> 0
-  in
-  arity > 0 && List.length args = arity
-  && not (StringSet.mem name top_names)
-  && not (StringMap.mem name env)
-  && StringMap.find_opt name builtins = Some (List.init arity (fun _ -> Borrowed))
-
-let run_hybrid_reuse ~builtins (RefProg { functions; globals }) =
-  let top_names = StringSet.of_list (List.map fst functions @ List.map fst globals) in
+(* Do not infer uniqueness from a zero-field constructor or static Boolean
+   origin. The runtime's singleton RC operations do not enforce immutability. *)
+let run_hybrid_reuse (RefProg { functions; globals }) =
   let globals_env =
     List.fold_left (fun env (name, _) -> StringMap.add name Unknown env) StringMap.empty globals
   in
   let shape env x = Option.value (StringMap.find_opt x env) ~default:Unknown in
-  let rhs_shape env = function
+  let rhs_shape = function
     | RCtor ctor | RReuse (_, ctor) -> positive_ctor ctor
-    | RCall (name, args) when static_bool_builtin builtins top_names env name args -> Static_bool
     | _ -> Unknown
   in
   (* Check every path in the original counted body before constructing its
@@ -128,8 +113,7 @@ let run_hybrid_reuse ~builtins (RefProg { functions; globals }) =
              let rest = prepare env tokens rest in
              fun () -> FnDec (x, rest ()))
     | FnLet (token, RReset source, rest) ->
-        let disposition = if shape env source = Static_bool then Drop else Keep in
-        let group, rest = prepare_reset env source token disposition rest in
+        let group, rest = prepare_reset env source token Keep rest in
         fun () ->
           (match group.disposition with
            | Keep -> FnLet (token, RReset source, rest ())
@@ -156,7 +140,7 @@ let run_hybrid_reuse ~builtins (RefProg { functions; globals }) =
          | RCtor ctor -> check_ctor ctor
          | RProj (_, name) -> reject_use name
          | RReset _ | RReuse _ -> assert false);
-        let rest = prepare (StringMap.add x (rhs_shape env rhs) env) tokens rest in
+        let rest = prepare (StringMap.add x (rhs_shape rhs) env) tokens rest in
         fun () -> FnLet (x, rhs, rest ())
   in
   let functions = List.map (fun (name, Fun (params, body)) ->

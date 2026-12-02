@@ -115,16 +115,20 @@ positive-size constructor still owns the original reference. It also
 handles the exact increment, owning one-field constructor, reset
 sequence that occurs in recursive signal combinators. The latter
 transfers the original owned reference directly into the constructor.
-For proven saturated static Boolean builtin results it replaces reset
-with ordinary decrement, rather than omitting pointer RC. Neither rule
-uses observed refcounts as proof. All associated constructors use
-ordinary allocation rather than a reuse call with a known null token.
+Neither rule uses observed refcounts as proof. All associated
+constructors use ordinary allocation rather than a reuse call with a
+known null token. The pass retains complete eager pairs on Boolean
+results, including known builtin comparisons. Static pointer storage
+does not prove a reset will return null, because the runtime does not
+enforce immutable singleton reference counts.
 
 Finally, the existing guided search can recover unpaired drops when
 no eager token is outstanding, using its positive-size and straight-line
 constraints. No runtime representation or scheduling operation changes.
 
 ## Counted comparison
+
+The initial run below is historical at `7c0f5df`; the narrowed policy is being remeasured.
 
 All 80 profiles passed their value and update-mask oracles. All 60
 historical policy profiles match every archived phase count, scheduler
@@ -235,14 +239,17 @@ a complete token group has exactly one consuming reuse per successful
 returning path; no token is used as a boxed value; any discarded group
 restores the same source decrement at its original position; a
 removed increment/reset pair has a distinct live ownership reference
-throughout the sequence. The compiler's static Boolean rule relies
-on the runtime's well-formed singleton lifetime invariant and keeps
-the original decrement. It does not change the singleton representation.
+throughout the sequence. The compiler retains complete Boolean reset
+groups and does not depend on a singleton ownership invariant. It
+does not change the runtime representation or inherited ownership
+obligations of those groups.
 The guided fill must retain its original drop location and capacity
 constraints. These obligations are design arguments and empirical
 checks, not a machine-checked semantic refinement proof.
 
 ## Serial timing
+
+The initial timing below is historical at `7c0f5df`.
 
 The native O3 timing run used 12 paired repetitions on CPU 4 after
 all local correctness builds and the companion lane had finished.
