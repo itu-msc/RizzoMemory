@@ -1,0 +1,31 @@
+{
+  "git_head": "9d09006649dfcd826b3632d89c5f1d6b64fd32c8",
+  "baseline_sha256": "66eb0f89ca55be02e393fee2f10ae945600d9fef43ee2ac3a3573ad0c2a5fd78",
+  "sanitizer_flags": [
+    "-std=c11",
+    "-O2",
+    "-DRZ_HEAP_SCHEDULER=4",
+    "-DRZ_HEAP_DESTINATION=0",
+    "-DDP_PROFILE",
+    "-O1",
+    "-g",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-fno-omit-frame-pointer",
+    "-fno-pie",
+    "-no-pie"
+  ],
+  "sanitizer_cases": 60,
+  "sanitizer_counts_and_digests_equal": true,
+  "generated_sites_equal": true,
+  "source_files_sha256": {
+    "experiments/perceus/hooks.h": "1ba5928c1af00c99d3a687376a749c52e1a9045665911ed48b0e2267bfff732b",
+    "experiments/perceus/profile.h": "d5348f821e28a81f706b204f079393246fe8e0f49ed4da5068c9cdb966801e31",
+    "experiments/perceus/profile.py": "e4e597959bff517613668abdc39d61e1ec5a27995df078b06567fdcf238f41ef",
+    "experiments/perceus/driver.c": "c45de3ab58228d11810e727b9e197ee427a5473e56aa9acecfba8b690718fde7",
+    "experiments/perceus/model.rizz": "956429acf38debbbdaefa6acd812b585fcc6efc982a33052fdfe4cde6a02311b",
+    "experiments/destination-passing/driver.c": "36e06ed027140f1e7f6118ec10841f9dd133467e3dbba21fa967df8464f3ac96",
+    "experiments/destination-passing/model.rizz": "119cf07838a8395354c5b62bcef62e21a6a0f379a5994668db34bba06b795914",
+    "src/test/scheduler_model.rizz": "9e1bda4639f2e024868525e28a62b2b5e79b7f07a259c1843d17a6d8de3f2bd5"
+  }
+}

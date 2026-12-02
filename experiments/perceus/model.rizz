@@ -1,0 +1,22 @@
+// Inputs are constructed by the native oracle, with one or two owning references.
+type PCRecord = PCRecord (String, String)
+type PCTree = PCLeaf (String) | PCBranch (PCTree, PCTree)
+
+fun pc_map xs = list_map (fun x -> x + "!") xs
+fun pc_map_int xs = list_map (fun x -> x + 1) xs
+fun pc_append xs ys = list_append xs ys
+fun pc_reverse xs = list_reverse xs
+fun pc_record p =
+    match p with
+    | PCRecord (a, b) -> PCRecord (b, a)
+fun pc_tuple (a, b) = (b, a)
+fun pc_tree t =
+    match t with
+    | PCLeaf (s) -> PCLeaf (s + "!")
+    | PCBranch (l, r) -> PCBranch (pc_tree r, pc_tree l)
+fun pc_borrow p =
+    match p with
+    | PCRecord (a, b) -> a == b
+fun pc_borrow_then_swap p =
+    let b = pc_borrow p in
+    (pc_record p, b)
