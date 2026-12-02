@@ -156,3 +156,16 @@ the unique and shared paths have equivalent owned values and persistent
 heap state, and that publication and effects occur in the original
 order. The experiment supplies tests and counts, not a formal C or Lean
 verification.
+
+## Compiled immediate controls
+
+The retained `immediate.rizz` fixture includes the issue #9 integer
+argument, concrete call results, builtin results, Unit, channel IDs,
+global values, tuple and signal projections. It also includes shadowed
+globals, polymorphic and indirect results, Bool, allocated strings, Nil
+and a function whose arity changes during lambda normalization. Run
+`bash experiments/perceus/check-immediate.sh` in the active OCaml
+environment. Each of the three reuse policies removes exactly 14
+emitted RC operations in the nine positive functions and retains all RC
+operations in the ten negative functions. All six fixture executables
+compile and exit successfully.
