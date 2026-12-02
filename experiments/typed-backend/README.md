@@ -227,3 +227,39 @@ local facts at every use, the boxed entry guard, integer operation
 equivalence, and no observable allocation, effect, RC or heap
 publication difference. These are compiler design arguments, not
 a machine-checked proof of arbitrary program semantics.
+
+### Generated-code comparison
+
+The actual compiler emits five raw helpers for the model:
+`tb_chain`, `tb_affine`, `tb_direct`, `tb_wide` and
+`tb_wide_call`. It retains the boxed recursive, closure,
+polymorphic, mixed and reactive functions. GCC inlines all five
+raw helpers. Both backend-off generated C hashes match the
+original pinned compiler. All nine workload digests match across
+four backend and Perceus choices.
+
+| Variant | Generated C bytes | Linked text bytes | Raw helpers |
+|---|---:|---:|---:|
+| Off, Perceus off | 20,819 | 28,900 | 0 |
+| Int, Perceus off | 24,943 | 27,524 | 5 |
+| Off, Perceus immediate | 19,838 | 43,428 | 0 |
+| Int, Perceus immediate | 23,962 | 43,332 | 5 |
+
+The guarded helper does not remove the fallback body. The
+full symbols for direct and wide-call have 72 and 83 static
+instructions in the prototype, compared with 35 and 47 for
+Perceus immediate with the backend off. The fast paths avoid
+the internal boxed argument arrays. The larger symbol counts
+include the unused fallback path on the well-typed inputs.
+Whole-binary text size also depends on GCC's other inlining
+decisions.
+
+Reproduce the generated C and O3 evidence:
+
+```sh
+python3 experiments/typed-backend/prototype.py --count-only --output /tmp/typed-backend-prototype.json
+```
+
+The [compressed static record](prototype-counts.json.gz) includes
+actual generated C bodies, assembly, code sizes, helper names,
+oracle digests and source hashes.
