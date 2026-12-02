@@ -128,8 +128,6 @@ constraints. No runtime representation or scheduling operation changes.
 
 ## Counted comparison
 
-The initial run below is historical at `7c0f5df`; the narrowed policy is being remeasured.
-
 All 80 profiles passed their value and update-mask oracles. All 60
 historical policy profiles match every archived phase count, scheduler
 delta, configuration and output digest. The new hybrid profiles match
@@ -151,26 +149,27 @@ These are the combined runtime event-region counts with Perceus off:
 | web-frp | 9,696 | 9,600 | 9,696 | 9,888 |
 
 The dashboard hybrid retains every eager successful object reuse and
-removes the statically futile signal and Boolean resets. Successful
+removes the statically futile signal resets. Successful
 object resets below exclude the runtime's builtin reuse.
 
 | Workload | Policy | Successful object resets | Failed object resets | Failed signal resets | Pointer increments | Pointer decrements |
 |---|---|---:|---:|---:|---:|---:|
 | Sparse dashboard | Eager | 7,168 | 7,168 | 2,048 | 273,344 | 421,824 |
 | | Guided | 6,144 | 3,584 | 0 | 271,296 | 420,800 |
-| | Hybrid | 7,168 | 4,608 | 0 | 271,296 | 419,776 |
+| | Hybrid | 7,168 | 7,168 | 0 | 271,296 | 419,776 |
 | | Disabled | 0 | 0 | 0 | 271,296 | 426,944 |
 | Dense dashboard | Eager | 482,304 | 544,768 | 65,536 | 3,850,688 | 6,190,144 |
 | | Guided | 480,768 | 256,768 | 0 | 3,785,152 | 6,126,144 |
-| | Hybrid | 482,304 | 289,536 | 0 | 3,785,152 | 6,124,608 |
+| | Hybrid | 482,304 | 544,768 | 0 | 3,785,152 | 6,124,608 |
 | | Disabled | 0 | 0 | 0 | 3,785,152 | 6,606,912 |
 
 Hybrid removes 114,688 failed signal resets and the corresponding
-increments in dense map. It matches guided's mixed workload counts.
-It retains 28,672 more failed object resets than guided in the
-list-heavy case and 32,768 more in dense dashboard, due to retained
-ordinary shared-list sites. It cannot remove these using a single
-observed refcount distribution. Hybrid also misses guided's 96
+increments in dense map. Hybrid and guided have the same mixed
+allocation and RC counts, but hybrid executes 640 more failed
+object resets. It retains 28,672 more failed object resets than
+guided in the list-heavy case and 288,000 more in dense dashboard.
+These are the retained shared-list and Boolean sites. A single
+observed refcount distribution is not a static ownership proof. Hybrid also misses guided's 96
 additional successful reuses in web-frp. Retaining eager groups can
 block alternative guided matches. We do not resolve the conflict
 using a workload-specific guess.
@@ -184,6 +183,15 @@ active OCaml toolchain and a built compiler:
 opam exec -- dune build
 python3 experiments/hybrid-reuse/bench.py --output /tmp/hybrid-counts.json
 ```
+
+The Council revision retains the complete Boolean reset groups
+that the first prototype pruned. All 80 profiles passed again; 74
+profiles are identical to the first run and six differ only in
+failed object reset counts. The comparison covers both runtime
+modes for mixed, sparse dashboard and dense dashboard. Generated
+C for all historical compiler modes is unchanged. See
+[council-count-comparison.txt](council-count-comparison.txt).
+The first results remain at `7c0f5df`.
 
 Do not infer a speedup from allocation or RC counts alone.
 
