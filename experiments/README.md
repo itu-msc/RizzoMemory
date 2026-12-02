@@ -99,3 +99,7 @@ Deferred ready-block registration removes block maintenance for temporary result
 ## Destination passing
 
 `RZ_HEAP_DESTINATION=1` lets compiler-marked terminal signal constructors stage their owned payload directly for the outer advance. The option is off by default. See the [baseline profile, implementation and measurements](destination-passing/README.md).
+
+## Combined scheduler and destination passing
+
+The [combined evaluation](combined/README.md) checks independent and combined opt-ins. Destination passing already removes the temporary block moves for eligible results; deferral still reduces moves for some residual boxed and nested results. Both remain opt-in.

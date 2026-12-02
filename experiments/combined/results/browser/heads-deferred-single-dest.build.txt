@@ -1,0 +1,7 @@
+9e808017bea08071d419a97a21871c3cf589ba26
+-DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=1
+a6c99c96e6072d6c46eb0a065695a478742b45bc5f958386050a8422138a9653  web/src/generated/nested.wasm
+042f9262ac2cce64bb4e32e2aaaabfe640f1770bac7a7d901e1019b312e3d463  web/src/generated/rizzo.wasm
+a44651e75a06afd2fc5777a8046ba3b6c0767be23a441630d15f280259b2df24  web/src/generated/spreadsheet-counted.wasm
+e31b10c3a9cdeadf1ac83a4ab6529c32d59e287329033904fae91c4cf3f7c77c  web/src/generated/spreadsheet.wasm
+31abb5a053100ea13b59f978e65a0ff7a71db54b8fccf54677863c02f95d23c7  web/src/generated/todo.wasm
