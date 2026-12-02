@@ -1,0 +1,337 @@
+------- Reference counted -------
+let shared_pair = let var161 = Ctor0("north", "south") in
+                  ret var161x: Owned
+fun lifted_fun3_ALL_OWNED214(x) =
+  let var215 = lifted_fun3(x) in
+  dec x;
+  ret var215
+
+x: Owned
+fun lifted_fun2_ALL_OWNED212(x) =
+  let var213 = lifted_fun2(x) in
+  dec x;
+  ret var213
+
+x: Owned
+fun lifted_fun1_ALL_OWNED210(x) =
+  let var211 = lifted_fun1(x) in
+  dec x;
+  ret var211
+
+a: Owned, p: Owned
+fun borrowed_capture_ALL_OWNED208(a, p) =
+  let var209 = borrowed_capture(a, p) in
+  dec p;
+  dec a;
+  ret var209
+
+p: Owned
+fun borrowed_pair_ALL_OWNED206(p) =
+  let var207 = borrowed_pair(p) in
+  dec p;
+  ret var207
+
+unit_arg5: Owned
+fun thunk_4_ALL_OWNED204(unit_arg5) =
+  let var205 = thunk_4(unit_arg5) in
+  dec unit_arg5;
+  ret var205
+
+f: Owned, unit_arg7: Owned
+fun thunk_6_ALL_OWNED202(f, unit_arg7) =
+  let var203 = thunk_6(f, unit_arg7) in
+  dec unit_arg7;
+  ret var203
+
+f: Owned, unit_arg9: Owned
+fun thunk_8_ALL_OWNED200(f, unit_arg9) =
+  let var201 = thunk_8(f, unit_arg9) in
+  dec unit_arg9;
+  ret var201
+
+f: Owned, unit_arg11: Owned
+fun thunk_10_ALL_OWNED198(f, unit_arg11) =
+  let var199 = thunk_10(f, unit_arg11) in
+  dec unit_arg11;
+  ret var199
+
+later: Owned, unit_arg80: Owned
+fun thunk_79_ALL_OWNED196(later, unit_arg80) =
+  let var197 = thunk_79(later, unit_arg80) in
+  dec unit_arg80;
+  ret var197
+
+later: Owned, a: Owned
+fun lifted_fun81_ALL_OWNED194(later, a) =
+  let var195 = lifted_fun81(later, a) in
+  dec a;
+  ret var195
+
+x: Borrowed
+fun lifted_fun1(x) =
+  let var185 = string_concat(x, "!") in
+  ret var185
+
+x: Borrowed
+fun lifted_fun2(x) =
+  let var184 = string_concat(x, "?") in
+  ret var184
+
+x: Borrowed
+fun lifted_fun3(x) =
+  let var183 = eq(x, "south") in
+  ret var183
+
+unit_arg5: Borrowed
+fun thunk_4(unit_arg5) =
+  let var182 = pap signal_of_lists() in
+  ret var182
+
+f: Owned, unit_arg7: Borrowed
+fun thunk_6(f, unit_arg7) =
+  let var181 = pap stop_case(f) in
+  ret var181
+
+f: Owned, unit_arg9: Borrowed
+fun thunk_8(f, unit_arg9) =
+  let var180 = pap map_no_match(f) in
+  ret var180
+
+f: Owned, unit_arg11: Borrowed
+fun thunk_10(f, unit_arg11) =
+  let var179 = pap map_match(f) in
+  ret var179
+
+later: Owned, a: Borrowed
+fun lifted_fun81(later, a) =
+  let var99 = mk_sig(later) in
+  inc a;
+  let var178 = Signal(a, var99) in
+  ret var178
+
+later: Owned, unit_arg80: Borrowed
+fun thunk_79(later, unit_arg80) =
+  let var177 = pap lifted_fun81_ALL_OWNED194(later) in
+  ret var177
+
+x: Borrowed
+fun const(x) =
+  inc x;
+  let var176 = Signal(x, never) in
+  ret var176
+
+later: Owned
+fun mk_sig(later) =
+  inc later;
+  let var100 = pap thunk_79_ALL_OWNED196(later) in
+  let var101 = Ctor0(var100) in
+  let var175 = Ctor6(var101, later) in
+  ret var175
+
+c: Borrowed
+fun mk_sig_of_channel(c) =
+  inc c;
+  let var102 = Ctor1(c) in
+  let var174 = mk_sig(var102) in
+  ret var174
+
+f: Owned, s: Owned
+fun map_match(f, s) =
+  match s with
+  | #0 let sig_head84 = proj_0 s in
+       inc sig_head84;
+       let sig_tail83 = Ctor2(s) in
+       inc f;
+       let var103 = f sig_head84 in
+       let var104 = pap thunk_10_ALL_OWNED198(f) in
+       let var105 = Ctor0(var104) in
+       let var106 = Ctor6(var105, sig_tail83) in
+       let var172 = Signal(var103, var106) in
+       ret var172
+  | default dec s;
+            dec f;
+            let var173 = match_fail("Non-exhaustive pattern match") in
+            ret var173
+
+f: Owned, s: Owned
+fun map_no_match(f, s) =
+  let var107 = proj_0 s in
+  inc var107;
+  inc f;
+  let var108 = f var107 in
+  let var109 = pap thunk_8_ALL_OWNED200(f) in
+  let var110 = Ctor0(var109) in
+  let var111 = Ctor2(s) in
+  let var112 = Ctor6(var110, var111) in
+  let var171 = Signal(var108, var112) in
+  ret var171
+
+f: Owned, var85: Owned
+fun stop_case(f, var85) =
+  match var85 with
+  | #0 let sig_head87 = proj_0 var85 in
+       inc sig_head87;
+       inc f;
+       inc sig_head87;
+       let var113 = f sig_head87 in
+       match var113 with
+       | #0 let var216 = reset var85 in
+            dec var113;
+            dec f;
+            let var169 = reuse var216 in Signal(sig_head87, never) in
+            ret var169
+       | #1 dec var113;
+            let sig_tail86 = Ctor2(var85) in
+            let var114 = pap thunk_6_ALL_OWNED202(f) in
+            let var115 = Ctor0(var114) in
+            let var116 = Ctor6(var115, sig_tail86) in
+            let var168 = Signal(sig_head87, var116) in
+            ret var168
+  | default dec var85;
+            dec f;
+            let var170 = match_fail("Non-exhaustive pattern match") in
+            ret var170
+
+lst1: Owned, lst2: Borrowed
+fun list_reuse(lst1, lst2) =
+  match lst1 with
+  | #0 dec lst1;
+       inc lst2;
+       ret lst2
+  | #1 let ctor_field89 = proj_0 lst1 in
+       inc ctor_field89;
+       let ctor_field90 = proj_1 lst1 in
+       inc ctor_field90;
+       let var217 = reset lst1 in
+       let var117 = list_reuse(ctor_field90, lst2) in
+       let var166 = reuse var217 in Ctor1(ctor_field89, var117) in
+       ret var166
+  | default dec lst1;
+            let var167 = match_fail("Non-exhaustive pattern match") in
+            ret var167
+
+s: Owned
+fun signal_of_lists(s) =
+  match s with
+  | #0 let sig_head93 = proj_0 s in
+       inc sig_head93;
+       let sig_tail92 = Ctor2(s) in
+       let var118 = Ctor0() in
+       let var119 = Ctor1(1, var118) in
+       let var120 = list_reuse(sig_head93, var119) in
+       let var218 = reset var119 in
+       let var121 = pap thunk_4_ALL_OWNED204() in
+       let var122 = Ctor0(var121) in
+       let var123 = reuse var218 in Ctor6(var122, sig_tail92) in
+       let var164 = Signal(var120, var123) in
+       ret var164
+  | default dec s;
+            let var165 = match_fail("Non-exhaustive pattern match") in
+            ret var165
+
+a: Borrowed, b: Borrowed
+fun make_pair(a, b) =
+  inc a;
+  inc b;
+  let var163 = Ctor0(a, b) in
+  ret var163
+
+a: Borrowed, b: Borrowed
+fun type_known_outside_match(a, b) =
+  let p = make_pair(a, b) in
+  let var124 = proj_1 p in
+  inc var124;
+  let var125 = proj_0 p in
+  inc var125;
+  let var219 = reset p in
+  let var162 = reuse var219 in Ctor0(var124, var125) in
+  ret var162
+
+p: Borrowed
+fun borrowed_pair(p) =
+  let var126 = proj_0 p in
+  let var160 = eq(var126, "north") in
+  ret var160
+
+p: Owned
+fun borrowed_pap(p) =
+  let f = pap borrowed_pair_ALL_OWNED206() in
+  let var159 = f p in
+  ret var159
+
+a: Borrowed, p: Borrowed
+fun borrowed_capture(a, p) =
+  let var127 = proj_0 p in
+  let var158 = eq(var127, a) in
+  ret var158
+
+a: Owned
+fun owned_pap(a) =
+  let var157 = pap borrowed_capture_ALL_OWNED208(a) in
+  ret var157
+
+var94: Borrowed
+fun global_pair(var94) =
+  match shared_pair with
+  | #0 let tuple_left97 = proj_0 shared_pair in
+       let tuple_right96 = proj_1 shared_pair in
+       inc tuple_right96;
+       inc tuple_left97;
+       let var155 = Ctor0(tuple_right96, tuple_left97) in
+       ret var155
+  | default let var156 = match_fail("Non-exhaustive pattern match") in
+            ret var156
+
+var98: Borrowed
+fun entry(var98) =
+  let var128 = mk_sig_of_channel(console) in
+  dec console;
+  let s = Signal("north", var128) in
+  let var129 = pap lifted_fun1_ALL_OWNED210() in
+  inc s;
+  let var130 = map_match(var129, s) in
+  let _a = console_out_signal(var130) in
+  let var131 = pap lifted_fun2_ALL_OWNED212() in
+  inc s;
+  let var132 = map_no_match(var131, s) in
+  let _b = console_out_signal(var132) in
+  let var133 = pap lifted_fun3_ALL_OWNED214() in
+  let var134 = stop_case(var133, s) in
+  let _c = console_out_signal(var134) in
+  let var135 = Ctor0() in
+  let var136 = Ctor1(0, var135) in
+  let var137 = Signal(var136, never) in
+  let var138 = signal_of_lists(var137) in
+  let _d = console_out_signal(var138) in
+  let var139 = Ctor0() in
+  let var140 = Ctor1(2, var139) in
+  let var141 = Ctor0() in
+  let var142 = Ctor1(3, var141) in
+  let var143 = list_reuse(var140, var142) in
+  dec var142;
+  let var144 = const(var143) in
+  dec var143;
+  let _e = console_out_signal(var144) in
+  let var145 = type_known_outside_match("left", "right") in
+  let var146 = const(var145) in
+  dec var145;
+  let _f = console_out_signal(var146) in
+  inc shared_pair;
+  let var147 = borrowed_pap(shared_pair) in
+  let var148 = const(var147) in
+  dec var147;
+  let _g = console_out_signal(var148) in
+  let var149 = owned_pap("north") in
+  inc shared_pair;
+  let var150 = var149 shared_pair in
+  let var151 = const(var150) in
+  dec var150;
+  let _h = console_out_signal(var151) in
+  let var152 = global_pair(()) in
+  let var153 = const(var152) in
+  dec var152;
+  let _i = console_out_signal(var153) in
+  let var154 = start_event_loop(()) in
+  ret var154
+
+Compilation successful! Executable generated at: /tmp/rizzo-guided-verify.MIyXPx/drop-guided

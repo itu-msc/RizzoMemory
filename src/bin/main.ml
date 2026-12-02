@@ -1,6 +1,6 @@
 open! Rizzoc
 
-let usage_msg = "Usage: rizzoc [--version] [--overwrite-stdpath <path>] [--print-ast[:parsed|typed|transformed|rc|all]] [-I <path>] [more-files.rizz ...] <entrypoint.rizz>"
+let usage_msg = "Usage: rizzoc [--version] [--reuse-mode eager|drop-guided|disabled] [--overwrite-stdpath <path>] [--print-ast[:parsed|typed|transformed|rc|all]] [-I <path>] [more-files.rizz ...] <entrypoint.rizz>"
 
 let ansi_of_tag = function
 	| "red" -> "\027[31m"
@@ -51,6 +51,8 @@ let () =
 	let include_paths = ref [] in
 	let input_files = ref [] in
 	let ast_dump = ref None in
+	let reuse_mode = ref None in
+	let set_reuse_mode mode = reuse_mode := Some (Rizzoc.reuse_mode_of_string mode) in
 	let set_stdlib_path path =
 		stdlib_path := Some path
 	in
@@ -70,6 +72,7 @@ let () =
 
 	Arg.parse
 		[ ("--version", Arg.Unit print_version, "Print compiler version and exit")
+		; ("--reuse-mode", Arg.Symbol (Rizzoc.reuse_mode_options, set_reuse_mode), " Set compile-time constructor reuse mode (default: RIZZO_REUSE_MODE or eager)")
 		; ("--overwrite-stdpath", Arg.String set_stdlib_path, "Override the implicit stdlib with a .rizz file or stdlib directory")
 		; ("--print-ast", Arg.Unit (set_ast_dump Dump_ref_counted), "Print the reference-counted AST during compilation")
 		; ("--print-ast:parsed", Arg.Unit (set_ast_dump Dump_parsed), "Print the parsed AST during compilation")
@@ -104,7 +107,7 @@ let () =
 		if Filename.extension !out_name = "" && Sys.win32 then output_name ^ ".exe"
 		else !out_name
 	in
-	Rizzoc.compile_from_files ?stdlib_path:!stdlib_path ~include_paths:!include_paths input_files output_c;
+	Rizzoc.compile_from_files ?reuse_mode:!reuse_mode ?stdlib_path:!stdlib_path ~include_paths:!include_paths input_files output_c;
 	let runtime_include = "src/runtime" in
 	let shellCommand = Rizzoc.to_shell_command (
 			Rizzoc.generated_c_compiler_invocation

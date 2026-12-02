@@ -61,9 +61,9 @@ module Transformations = struct
   
   let builtins = Rizzo_builtins.builtins_ownerships_map
   
-  let auto_ref_count ctor_mappings (program: Ast.parsed Ast.program) = 
+  let auto_ref_count ?reuse_mode ctor_mappings (program: Ast.parsed Ast.program) =
     let program = ast_to_rc_ir ctor_mappings builtins program in
-    RefCount.reference_count_program builtins Rizzo_builtins.builtins_projection_map program
+    RefCount.reference_count_program ?reuse_mode builtins Rizzo_builtins.builtins_projection_map program
 end
 
 module Utilities = struct include Utilities end
@@ -197,7 +197,26 @@ let apply_transforms p =
   |> Transformations.eliminate_copy_propagation_program
   |> Transformations.eliminate_unused_top_levels
 
-let ref_count p = Transformations.auto_ref_count p
+let ref_count ?reuse_mode p = Transformations.auto_ref_count ?reuse_mode p
+
+let reuse_mode_options = ["eager"; "drop-guided"; "disabled"]
+
+let reuse_mode_of_string = function
+  | "eager" -> RefCount.Eager
+  | "drop-guided" -> RefCount.Drop_guided
+  | "disabled" -> RefCount.Disabled
+  | value ->
+      invalid_arg (Printf.sprintf "Invalid reuse mode %S. Expected %s"
+        value (String.concat ", " reuse_mode_options))
+
+let resolve_reuse_mode = function
+  | Some mode -> mode
+  | None ->
+      match Sys.getenv_opt "RIZZO_REUSE_MODE" with
+      | None -> RefCount.Eager
+      | Some value ->
+          try reuse_mode_of_string value with
+          | Invalid_argument msg -> invalid_arg ("RIZZO_REUSE_MODE: " ^ msg)
 
 let lower_typed_program = Transformations.lower_typed_program
 let apply_typed_transforms p = p |> lower_typed_program |> apply_transforms
@@ -218,10 +237,10 @@ type ast_dump_format =
 
 let print_ast_dump = ref None
 
-let rec compile_from_files ?executable_path ?stdlib_path ?(include_paths = []) input_files output_file =
+let rec compile_from_files ?reuse_mode ?executable_path ?stdlib_path ?(include_paths = []) input_files output_file =
   try
     let program = Source_units.parse_source_units (source_units_for_compile ?executable_path ?stdlib_path ~include_paths input_files) in
-    compile program output_file
+    compile ?reuse_mode program output_file
   with
   | Source_units.Validation_failed errors ->
       Source_units.report_validation_errors errors;
@@ -237,13 +256,13 @@ let rec compile_from_files ?executable_path ?stdlib_path ?(include_paths = []) i
       Fmt.epr "@{<red>Error@}: %s@." msg;
       failwith "Compilation failed"
 
-and compile_from_file ?executable_path ?stdlib_path ?(include_paths = []) input_file output_file =
-  compile_from_files ?executable_path ?stdlib_path ~include_paths [input_file] output_file
+and compile_from_file ?reuse_mode ?executable_path ?stdlib_path ?(include_paths = []) input_file output_file =
+  compile_from_files ?reuse_mode ?executable_path ?stdlib_path ~include_paths [input_file] output_file
   
-and compile_from_string input_string output_file =
+and compile_from_string ?reuse_mode input_string output_file =
   try
     let program = Parser.parse_string input_string in
-    compile program output_file
+    compile ?reuse_mode program output_file
   with
   | Source_units.Validation_failed errors ->
       Source_units.report_validation_errors errors;
@@ -259,7 +278,8 @@ and compile_from_string input_string output_file =
       Fmt.epr "@{<red>Error@}: %s@." msg;
       failwith "Compilation failed"
 
-and compile parsed_program output_file =
+and compile ?reuse_mode parsed_program output_file =
+  let reuse_mode = resolve_reuse_mode reuse_mode in
   let print_section title pp value =
 	  Fmt.pr "@[<v>@{<cyan>%s@}@,%a@]@.@." title pp value
   in
@@ -289,7 +309,7 @@ and compile parsed_program output_file =
     if !print_ast_dump = Some Dump_all || !print_ast_dump = Some Dump_transformed then
       print_section "------- Transformed -------" Ast.pp_program transformed;
     let ctor_mappings = TypeCheck.type_definitions_to_ctor_mappings type_definitions in
-    let rc_env, rc_program = ref_count ctor_mappings transformed in
+    let rc_env, rc_program = ref_count ~reuse_mode ctor_mappings transformed in
     if !print_ast_dump = Some Dump_all || !print_ast_dump = Some Dump_ref_counted then
       print_section "------- Reference counted -------" (RefCount.pp_ref_counted_program ~ownerships:(Some rc_env)) rc_program;
 		emit rc_program output_file
