@@ -101,7 +101,7 @@ Median warm core replay milliseconds at 1,280 rows. Every column enables destina
 | Workload | Scan+dest | Delta+single+dest | Ready+defer+single+dest | Indexed scan+combined | Budget 5+combined | Budget 20+combined |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Sparse | 3.735 | 0.106 | 0.133 | 5.173 | 0.128 | 0.132 |
-| Dense | 3.296 | 3.012 | 3.438 | 3.364 | 3.586 | 3.336 |
+| Dense | 3.295 | 3.012 | 3.438 | 3.364 | 3.586 | 3.336 |
 | Stable-dense | 3.050 | 2.768 | 3.224 | 3.137 | 3.273 | 3.143 |
 | High-rewiring | 4.285 | 4.963 | 5.340 | 5.149 | 5.100 | 5.175 |
 | Mixed | 11.192 | 8.851 | 9.321 | 14.578 | 9.310 | 9.044 |
@@ -114,6 +114,10 @@ At 1,280 rows budget 20 never switches in these five cases, so variations in mea
 - The edge budget requires no per-signal or per-channel state, but already spends ready-queue work before switching. In a long chain a simultaneous pending count can stay small even when many owners advance. Counting total advances or edges catches this at the cost of a check per unit of work.
 - An offline predictor in [analysis.txt](results/analysis.txt) chooses either static queue or forced indexed scan for each dashboard event using the last actual advance count for that channel. A cold channel chooses the queue. This estimates the potential of a simple cached fanout heuristic; it does not measure cache lookup/update/advance-count overhead, startup, invalidation, or any effects of different traversal on future cache state. For combined mode in one group, median per-position sample costs average 175.203 µs for queue and 167.218 for indexed scan, with an impossible oracle choosing the cheaper of those two for each event at 164.232. A historical 5% or 10% threshold estimates 165.970, yet true static scan estimates 157.723 using the same per-position median estimator (158.669 median of the actual run means). For two groups the ideal is 90.723 vs queue 96.099 and indexed scan 94.114; historical 10% estimates 90.932. At eight groups the ideal is 31.728 vs queue 31.870 (<0.5% headroom), and at 32 groups ideal 13.033 vs queue 13.057 (<0.2%). These are sums of per-position medians, not measurements of a new scheduler. A predictor with cache/rewiring overhead is unlikely to repay itself on those sparse graphs; do not tune and ship on this trace.
 - A count of installed waiters or last fanout is cheap to read if stored, but observation and update costs still matter. A runtime policy that actually drops and rebuilds the index would need new allocation, block ordering and ownership work proportional to graph size; no such cost is measured here. The forced-index-scan control deliberately avoids that rebuild. The simpler alternative is to measure each application and select a static mode at configuration level. Scan+destination wins dense dashboard and tiny todo/FRP, but delta+singleton+destination wins the dense and stable-dense workbook. Density alone would select the wrong mode there. Keep static selection until a mixed workload demonstrates a repeatable adaptive advantage. Preserve current defaults. No general adaptive policy merits default integration on this evidence.
+
+## Council review
+
+Astra (9.5/10) and Sol (9.4/10) independently approved `c0460f6b85272889be7a7e8b31f5d342e9e40e5a` as a local research experiment, not as a production adaptive scheduler. Both reproduced the archived analysis and verified the expanded configuration and failure-test coverage from source and logs. Neither found a material runtime defect. The final minor rounding correction is included in the table. The reviewers did not rerun the builds or timings.
 
 ## Reproduce
 
