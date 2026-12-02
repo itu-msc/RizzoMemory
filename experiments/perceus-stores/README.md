@@ -182,3 +182,17 @@ each Wasm configuration confirms two unique store-preserving hits
 and two shared fallbacks with the expected values and no live
 signals. This distinguishes successful activation from merely
 compiling a guarded site; it does not establish a browser speedup.
+
+## Native entry-point verification
+
+[verification.json](verification.json) records test logs and compiler
+source hashes. The default native suite, both-stores and both-stores
+plus drop-guided reuse each passed 186 tests. The existing normal and
+ASan/UBSan scheduler differential suites pass all 12 scheduler
+configurations in off, drop-stores and both-stores, with all 144
+sanitizer traces matching byte for byte across mode and seed. Three
+seeds exercise 20,000 inputs each; deterministic output and effects
+also match. The prior four compiler Perceus modes generated identical
+C to pinned `16bcd28` in all 120 comparisons (three reuse policies,
+ten fixtures). CLI precedence, default behavior and invalid values
+were checked through the real compiler.

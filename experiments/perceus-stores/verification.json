@@ -1,0 +1,367 @@
+{
+  "web": {
+    "eager-both-stores-npm-test.log": {
+      "path": "/tmp/rizzo-perceus-stores-web.6IQdib/eager-both-stores-npm-test.log",
+      "sha256": "66e85ea62662e093d0896809bdbb0ebf0b83154ed29ca4b9281b25dc80c2e1c7",
+      "summary": [
+        "  \u2713  20 tests/keyed-list.spec.js:276:1 \u203a updates keyed rows at the DOM-only URL without requesting React (383ms)",
+        "  \u2713  18 tests/todo.spec.js:158:5 \u203a DOM \u203a restores titles, completion, filter, and the next ID after reload (625ms)",
+        "  \u2713  19 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet js, 1280 rows, commits edits and keeps the workbook across pages (770ms)",
+        "  \u2713  21 tests/todo.spec.js:192:5 \u203a DOM \u203a keeps the editor focused across pointer updates until its row is filtered out (471ms)",
+        "  \u2713  23 tests/todo.spec.js:230:5 \u203a DOM \u203a keeps a distant desktop row accessible and usable after scrolling (412ms)",
+        "  \u2713  22 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet js, 1280 rows, replays a trace and resets workbook lifetimes (600ms)",
+        "  \u2713  25 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet wasm, 128 rows, commits edits and keeps the workbook across pages (624ms)",
+        "  \u2713  24 tests/todo.spec.js:295:5 \u203a DOM \u203a releases hidden row subscriptions and disposes the model on pagehide (733ms)",
+        "  \u2713  27 tests/todo.spec.js:327:5 \u203a DOM \u203a recovers from corrupt local storage on the next save (251ms)",
+        "  \u2713  26 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet wasm, 128 rows, replays a trace and resets workbook lifetimes (516ms)",
+        "  \u2713  29 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet wasm, 1280 rows, commits edits and keeps the workbook across pages (573ms)",
+        "  \u2713  28 tests/todo.spec.js:78:5 \u203a React \u203a adds, edits, filters, and deletes tasks (914ms)",
+        "  \u2713  30 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet wasm, 1280 rows, replays a trace and resets workbook lifetimes (513ms)",
+        "  \u2713  31 tests/todo.spec.js:158:5 \u203a React \u203a restores titles, completion, filter, and the next ID after reload (613ms)",
+        "  \u2713  32 tests/todo.spec.js:192:5 \u203a React \u203a keeps the editor focused across pointer updates until its row is filtered out (535ms)",
+        "  \u2713  33 tests/todo.spec.js:230:5 \u203a React \u203a keeps a distant desktop row accessible and usable after scrolling (420ms)",
+        "  \u2713  34 tests/todo.spec.js:295:5 \u203a React \u203a releases hidden row subscriptions and disposes the model on pagehide (824ms)",
+        "  \u2713  35 tests/todo.spec.js:327:5 \u203a React \u203a recovers from corrupt local storage on the next save (256ms)",
+        "",
+        "  35 passed (10.9s)"
+      ]
+    },
+    "drop-guided-both-stores-destination4-npm-test.log": {
+      "path": "/tmp/rizzo-perceus-stores-web.6IQdib/drop-guided-both-stores-destination4-npm-test.log",
+      "sha256": "ddd189051a051c09c7831c185c108ffc8e70a59754035048514c9d4b5e695dbe",
+      "summary": [
+        "  \u2713  18 tests/todo.spec.js:158:5 \u203a DOM \u203a restores titles, completion, filter, and the next ID after reload (646ms)",
+        "  \u2713  20 tests/keyed-list.spec.js:276:1 \u203a updates keyed rows at the DOM-only URL without requesting React (503ms)",
+        "  \u2713  19 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet js, 1280 rows, commits edits and keeps the workbook across pages (863ms)",
+        "  \u2713  21 tests/todo.spec.js:192:5 \u203a DOM \u203a keeps the editor focused across pointer updates until its row is filtered out (579ms)",
+        "  \u2713  22 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet js, 1280 rows, replays a trace and resets workbook lifetimes (567ms)",
+        "  \u2713  23 tests/todo.spec.js:230:5 \u203a DOM \u203a keeps a distant desktop row accessible and usable after scrolling (478ms)",
+        "  \u2713  24 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet wasm, 128 rows, commits edits and keeps the workbook across pages (764ms)",
+        "  \u2713  25 tests/todo.spec.js:295:5 \u203a DOM \u203a releases hidden row subscriptions and disposes the model on pagehide (875ms)",
+        "  \u2713  26 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet wasm, 128 rows, replays a trace and resets workbook lifetimes (583ms)",
+        "  \u2713  27 tests/todo.spec.js:327:5 \u203a DOM \u203a recovers from corrupt local storage on the next save (294ms)",
+        "  \u2713  28 tests/spreadsheet.spec.js:36:5 \u203a spreadsheet wasm, 1280 rows, commits edits and keeps the workbook across pages (737ms)",
+        "  \u2713  29 tests/todo.spec.js:78:5 \u203a React \u203a adds, edits, filters, and deletes tasks (955ms)",
+        "  \u2713  30 tests/spreadsheet.spec.js:111:5 \u203a spreadsheet wasm, 1280 rows, replays a trace and resets workbook lifetimes (663ms)",
+        "  \u2713  31 tests/todo.spec.js:158:5 \u203a React \u203a restores titles, completion, filter, and the next ID after reload (626ms)",
+        "  \u2713  32 tests/todo.spec.js:192:5 \u203a React \u203a keeps the editor focused across pointer updates until its row is filtered out (544ms)",
+        "  \u2713  33 tests/todo.spec.js:230:5 \u203a React \u203a keeps a distant desktop row accessible and usable after scrolling (422ms)",
+        "  \u2713  34 tests/todo.spec.js:295:5 \u203a React \u203a releases hidden row subscriptions and disposes the model on pagehide (696ms)",
+        "  \u2713  35 tests/todo.spec.js:327:5 \u203a React \u203a recovers from corrupt local storage on the next save (303ms)",
+        "",
+        "  35 passed (11.5s)"
+      ]
+    },
+    "generated-c-comparison.log": {
+      "path": "/tmp/rizzo-perceus-stores-web.6IQdib/generated-c-comparison.log",
+      "sha256": "4f97e52ff107a1534bc5bb867c67600e93c84a3c9dfa6f15cdc3eba2a7f7773f",
+      "summary": [
+        "nested prior both control byte-identical",
+        "todo prior both control byte-identical",
+        "spreadsheet prior both control byte-identical",
+        "=== drop-guided ===",
+        "model prior both control byte-identical",
+        "320:        rz_box_t rizz_var98 = rz_make_ptr(rz_reuse_object_preserving(rz_unbox_ptr(rizz_var212), 1, 2, UINT64_C(0x1), (rz_box_t[]){rizz_ctor_field80, rizz_acc}));",
+        "--- drop-guided-both/model.c\t2026-12-02 21:54:51.126108412 +0100",
+        "+++ drop-guided-both-stores-destination4/model.c\t2026-12-02 21:55:09.586276702 +0100",
+        "@@ -317,7 +317,7 @@",
+        "             rizz_var212 = rz_make_ptr(rz_reset_object(rz_unbox_ptr(rizz_lst)));",
+        "         }",
+        "         rz_refcount_inc_box(rizz_acc);",
+        "-        rz_box_t rizz_var98 = rz_make_ptr(rz_reuse_object(rz_unbox_ptr(rizz_var212), 1, 2, (rz_box_t[]){rizz_ctor_field80, rizz_acc}));",
+        "+        rz_box_t rizz_var98 = rz_make_ptr(rz_reuse_object_preserving(rz_unbox_ptr(rizz_var212), 1, 2, UINT64_C(0x1), (rz_box_t[]){rizz_ctor_field80, rizz_acc}));",
+        "         rz_box_t rizz_var158 = rz_call(rizz_list_reverse_acc, 2, (rz_box_t[]){rizz_var98, rizz_ctor_field81});",
+        "         rz_refcount_dec_box(rizz_var98);",
+        "         return rizz_var158;",
+        "nested prior both control byte-identical",
+        "todo prior both control byte-identical",
+        "spreadsheet prior both control byte-identical"
+      ]
+    },
+    "extra-cleanup.log": {
+      "path": "/tmp/rizzo-perceus-stores-web.6IQdib/extra-cleanup.log",
+      "sha256": "fa20c53081d7883e46f4260ff02f2b1a88ff598b5dde4d4fbbb58e647ff4ca12",
+      "summary": [
+        "eager-both-stores nested 10 two-instance lifetimes, semantic SHA256 9f46b416d41cb168662d82d0446f67b6716b679dec9d70cff920bbd9fda65c4f live signals 0",
+        "eager-both-stores spreadsheet scheduler export undefined",
+        "eager-both-stores spreadsheet-counted scheduler export undefined",
+        "drop-guided-both-stores-destination4 nested 10 two-instance lifetimes, semantic SHA256 9f46b416d41cb168662d82d0446f67b6716b679dec9d70cff920bbd9fda65c4f live signals 0",
+        "drop-guided-both-stores-destination4 spreadsheet scheduler export 4",
+        "drop-guided-both-stores-destination4 spreadsheet-counted scheduler export 4"
+      ]
+    },
+    "compiler-source-sha256.txt": {
+      "path": "/tmp/rizzo-perceus-stores-web.6IQdib/compiler-source-sha256.txt",
+      "sha256": "ec1559fb214a1be60a6118ffd55d372eec8fd11f8b34b46effe3506a22f41c33",
+      "summary": [
+        "96e1b300bc21fa6e20e6fdf077a38907aa0cf527cc513b808407ec4d8f0fa92c  src/test/test_callable_regressions.ml",
+        "52a334230b1e53d1cefa8daad9e462f3f06e9822ac629cc3fdc9275ca56486b8  src/test/test_copr.ml",
+        "3be25ef426f3a5ae07861afe415d3f7377f266d3ebd37009669c1f0f2c24986a  src/test/test_dead_let.ml",
+        "d85d5ae2e95df9918aff87084a126b0ce4ef8ed1bdf37fce2e6722bece48f704  src/test/test_destination_backend.ml",
+        "048066410e711b760515b7fe83e2855dc576588090b0449de44ae3376670b3ad  src/test/test_end_to_end.ml",
+        "ae4735e223781879b0e55bda277dfa141543a98466be18eb2ad8da197eec15ee  src/test/test_int_ops.ml",
+        "4a2922705dad4cf1ff750992924a9c34101766f9f110f18f44ca6072b29f7f88  src/test/test_lambda.ml",
+        "0872d4a31468d54fb2cbdf13c04144d069f85b1105149d56a1a19c7a9754be90  src/test/test_language_service.ml",
+        "d63b3fc6d15b5cbc2239a5b6b3edf8170794fe263607fc9d26e42a5be7b8a264  src/test/test_lift.ml",
+        "14f316bb154b33ece0df484722183f429c18b3d07e74c0a6d6e5b238a8fc27cb  src/test/test_map2.ml",
+        "8a7bc9a0fcc3de14d9bb6dd7e9ff4e65018d7fef6d82f3b9555c5f97ac2138a7  src/test/test_ownership_regressions.ml",
+        "382e60b0316c8805614fe5d79db236e8dd0f5d153f772d766ad69406df2fc4a9  src/test/test_parser.ml",
+        "c17c99cca996f1c5d944d605e1677822639313cc9ec514db8219f1cb2e87ead2  src/test/test_patterns.ml",
+        "6da4bb5ccda41945a6764808fdd3f277ee88e4db907d582dd6b5d02f18531631  src/test/test_reset_reuse.ml",
+        "b57a33bb1109a2ae353a73919c9acf4c095894b0c6a7ad522c8fa135f2ae14d7  src/test/test_rizzo.ml",
+        "a640dac6db54acbe4a4a9f3fa3ac89a3fad9f42ba1a6af20ff09c3a856004e95  src/test/test_runner.ml",
+        "0618bf3d8f720eef5821bd4b3d0aa2f7f1b14d56cc968eeb7ff01461b5087351  src/test/test_runtime_lookup.ml",
+        "3720932caf65484ef855ab7e052653542c51583994af67a38de5240a1ad20ecc  src/test/test_runtime_windows.ml",
+        "1102eeef3caa214ce91c9bbec8469db93083c0951f02b884c90a382a3a097edb  src/test/test_source_units.ml",
+        "6131a3b5f5fa2b6f07e7d50f50909ee3f07aaf6b5327cc07407cfe283af1de8d  src/test/test_strings.ml"
+      ]
+    },
+    "probe/eager-both-stores.log": {
+      "path": "/tmp/rizzo-perceus-stores-web.6IQdib/probe/eager-both-stores.log",
+      "sha256": "9ee1f9ed280cae5b9ce858025942c3d5585e86c5b01c35811c8d68ec283e1eca",
+      "summary": [
+        "Wasm ABI passed 20,480 signed updates and 190 list steps across 10 model lifetimes, plus snapshot growth to 1027 keys.",
+        "actual list smoke masked reuse attempts 1077 preserving hits 0 fallbacks 1077",
+        "direct generated list reverse: unique 2 hits, shared 2 fallbacks, values intact; live signals 0"
+      ]
+    },
+    "probe/drop-guided-both-stores-destination4.log": {
+      "path": "/tmp/rizzo-perceus-stores-web.6IQdib/probe/drop-guided-both-stores-destination4.log",
+      "sha256": "9ee1f9ed280cae5b9ce858025942c3d5585e86c5b01c35811c8d68ec283e1eca",
+      "summary": [
+        "Wasm ABI passed 20,480 signed updates and 190 list steps across 10 model lifetimes, plus snapshot growth to 1027 keys.",
+        "actual list smoke masked reuse attempts 1077 preserving hits 0 fallbacks 1077",
+        "direct generated list reverse: unique 2 hits, shared 2 fallbacks, values intact; live signals 0"
+      ]
+    },
+    "probe/sha256.txt": {
+      "path": "/tmp/rizzo-perceus-stores-web.6IQdib/probe/sha256.txt",
+      "sha256": "bd3fdbba8d53e20c4fdce2202ec1b65345e2253232ebf6ee4c0b605e7fadd46d",
+      "summary": [
+        "8b98d829006e2ec48aae649865b9776f4bb9ee9ac51c19717cd8bb4db788f800  host.c",
+        "567cb9ac665c346d43692cc809503dcca35878680800ae1acc0b56810d24e678  runtime/core.h",
+        "8a8cbc6513acd272b5e3d71ba3d65feb53dc6c5d7faac98abf21e324dd20709c  drop-guided-both-stores-destination4.mjs",
+        "a5b74ea01e541c5d029c1ff4fb01583441eb727f880208450a77094a44f7320e  eager-both-stores.mjs",
+        "e16ecd9be5ee7dd5bce3b11b6f4a2dee5c214b0b562301dc3ca50b5416f4563f  smoke.mjs",
+        "82a1ad802ae2ff14f9c100619f06392f0fceb400a99f0484cf9c335ce8f2b78a  drop-guided-both-stores-destination4.wasm",
+        "b5a632897a0bca7b623e696450d73c4be4ab4da521637a4b3c25b030d00ff635  eager-both-stores.wasm"
+      ]
+    }
+  },
+  "native": {
+    "suite-both-stores-drop-guided.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/suite-both-stores-drop-guided.log",
+      "sha256": "c8916f5034b2faa8d8f887156f6519a6a57d91ab39b8581c9658072fbeb5ba74",
+      "summary": [
+        "  [OK]          END TO END TESTS                   18   global closure applic...",
+        "  [OK]          END TO END TESTS                   19   annotated local closu...",
+        "  [OK]          END TO END TESTS                   20   annotated global call...",
+        "  [OK]          END TO END TESTS                   21   reset preserves globa...",
+        "  [OK]          END TO END TESTS                   22   reset preserves proje...",
+        "  [OK]          CALLABLE REGRESSION TESTS           0   nested global closure...",
+        "  [OK]          CALLABLE REGRESSION TESTS           1   captured local closur...",
+        "  [OK]          CALLABLE REGRESSION TESTS           2   annotated captured lo...",
+        "  [OK]          CALLABLE REGRESSION TESTS           3   annotated global clos...",
+        "  [OK]          CALLABLE REGRESSION TESTS           4   annotated conditional...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          0   borrowed values survi...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          1   owned local reuses pa...",
+        "",
+        "Full test results in `/tmp/rizzo-stores-verification.LXdHP4/suite-both-stores-drop-guided/_build/_tests/Rizzo Location Tests'.",
+        "Test Successful in 16.079s. 186 tests run."
+      ]
+    },
+    "suite-both-stores.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/suite-both-stores.log",
+      "sha256": "a827e6441d1ad07ed4593125321a7eb3080af1b373f127459f850d5a85e5d2ab",
+      "summary": [
+        "  [OK]          END TO END TESTS                   18   global closure applic...",
+        "  [OK]          END TO END TESTS                   19   annotated local closu...",
+        "  [OK]          END TO END TESTS                   20   annotated global call...",
+        "  [OK]          END TO END TESTS                   21   reset preserves globa...",
+        "  [OK]          END TO END TESTS                   22   reset preserves proje...",
+        "  [OK]          CALLABLE REGRESSION TESTS           0   nested global closure...",
+        "  [OK]          CALLABLE REGRESSION TESTS           1   captured local closur...",
+        "  [OK]          CALLABLE REGRESSION TESTS           2   annotated captured lo...",
+        "  [OK]          CALLABLE REGRESSION TESTS           3   annotated global clos...",
+        "  [OK]          CALLABLE REGRESSION TESTS           4   annotated conditional...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          0   borrowed values survi...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          1   owned local reuses pa...",
+        "",
+        "Full test results in `/tmp/rizzo-stores-verification.LXdHP4/suite-both-stores/_build/_tests/Rizzo Location Tests'.",
+        "Test Successful in 16.102s. 186 tests run."
+      ]
+    },
+    "suite-default.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/suite-default.log",
+      "sha256": "ef343bbfa19fdd116b37b91591df2906652c6f6e44a46466802ad6cae7dbfb62",
+      "summary": [
+        "  [OK]          END TO END TESTS                   18   global closure applic...",
+        "  [OK]          END TO END TESTS                   19   annotated local closu...",
+        "  [OK]          END TO END TESTS                   20   annotated global call...",
+        "  [OK]          END TO END TESTS                   21   reset preserves globa...",
+        "  [OK]          END TO END TESTS                   22   reset preserves proje...",
+        "  [OK]          CALLABLE REGRESSION TESTS           0   nested global closure...",
+        "  [OK]          CALLABLE REGRESSION TESTS           1   captured local closur...",
+        "  [OK]          CALLABLE REGRESSION TESTS           2   annotated captured lo...",
+        "  [OK]          CALLABLE REGRESSION TESTS           3   annotated global clos...",
+        "  [OK]          CALLABLE REGRESSION TESTS           4   annotated conditional...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          0   borrowed values survi...",
+        "  [OK]          OWNERSHIP REGRESSION TESTS          1   owned local reuses pa...",
+        "",
+        "Full test results in `/tmp/rizzo-stores-verification.LXdHP4/suite-default/_build/_tests/Rizzo Location Tests'.",
+        "Test Successful in 15.364s. 186 tests run."
+      ]
+    },
+    "scheduler-both-stores-normal.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/scheduler-both-stores-normal.log",
+      "sha256": "3f27f4be5ac3cb57be5c8529bfd909feb6de4c5a4019403e6bfbed676a5fa120",
+      "summary": [
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-both-stores-normal/scheduler_model",
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-both-stores-normal/destination-test-generated",
+        "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+        "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+        "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest."
+      ]
+    },
+    "scheduler-both-stores-sanitizer.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/scheduler-both-stores-sanitizer.log",
+      "sha256": "4adf00a781e026726a06562c5b2c79ee1373a132ce8b0c1e9a45187a3c33da1f",
+      "summary": [
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-both-stores-sanitizer/scheduler_model",
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-both-stores-sanitizer/destination-test-generated",
+        "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+        "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+        "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 1 and 20000 inputs.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 2654435769 and 20000 inputs.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 3735928559 and 20000 inputs."
+      ]
+    },
+    "scheduler-drop-stores-normal.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/scheduler-drop-stores-normal.log",
+      "sha256": "08b5ae4696b0f10bd554555528deb50c09214d02ab8093089b62f1c196823962",
+      "summary": [
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-drop-stores-normal/scheduler_model",
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-drop-stores-normal/destination-test-generated",
+        "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+        "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+        "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest."
+      ]
+    },
+    "scheduler-drop-stores-sanitizer.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/scheduler-drop-stores-sanitizer.log",
+      "sha256": "5e3c265b45009e100b10e86c3c1dce7b1f612881ad5a26072d01568b24956a11",
+      "summary": [
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-drop-stores-sanitizer/scheduler_model",
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-drop-stores-sanitizer/destination-test-generated",
+        "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+        "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+        "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 1 and 20000 inputs.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 2654435769 and 20000 inputs.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 3735928559 and 20000 inputs."
+      ]
+    },
+    "scheduler-off-normal.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/scheduler-off-normal.log",
+      "sha256": "a1aa12fa2b5b0c3e92ac4a1020a09eca7d0d61be69b971246feac03302b131b1",
+      "summary": [
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-off-normal/scheduler_model",
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-off-normal/destination-test-generated",
+        "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+        "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+        "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest."
+      ]
+    },
+    "scheduler-off-sanitizer.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/scheduler-off-sanitizer.log",
+      "sha256": "e1af75e910fd1e4dc6e269edf420efc80d182eb6153fc6f372c01f8c81c25a0d",
+      "summary": [
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-off-sanitizer/scheduler_model",
+        "Compilation successful! Executable generated at: /tmp/rizzo-stores-verification.LXdHP4/scheduler-off-sanitizer/destination-test-generated",
+        "Destination passing and effect output checks passed in modes 0 4 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "Channel head collision, growth, removal, recreation, and allocation fallback checks passed.",
+        "Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.",
+        "Deterministic traces and nested step rejection passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 1 and 20000 inputs.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 2654435769 and 20000 inputs.",
+        "ASan/UBSan churn passed in modes 0 1 2 3 4 4-heads 4-stable 0-dest 1-dest 2-dest 3-dest 4-dest with seed 3735928559 and 20000 inputs."
+      ]
+    },
+    "normal-cross-mode.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/normal-cross-mode.log",
+      "sha256": "54ec34d797ae1a3972916e6ae88ef45b1bc5d47edf9c2a49589b688e1805c865",
+      "summary": [
+        "PASS all 36 deterministic scheduler traces and 21 effect outputs identical cross-mode"
+      ]
+    },
+    "sanitizer-cross-mode.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/sanitizer-cross-mode.log",
+      "sha256": "87b0ccbacea1380072d7aec7fc683de2ca47fcb6cb38015becd2edca74c9b239",
+      "summary": [
+        "PASS 144 sanitizer scheduler traces and 21 effect outputs identical cross-mode; all deterministic traces and effects match normal builds"
+      ]
+    },
+    "check-cli-fixed.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/check-cli-fixed.log",
+      "sha256": "21d0734ec9adb0e1996d95ee16d3b51974356a8103319f645fbfe10392c84b98",
+      "summary": [
+        "PASS byte-identical both drop-guided web/nested.rizz fda209aac9264015cdf2ce7a591d909b4390482e658d0e5daf69ab760077c578",
+        "PASS byte-identical both drop-guided web/todo.rizz 567a459fafb4380e0b613cb5da39d5a955f92ab6cb925038416b5c4de46d5b94",
+        "PASS byte-identical both drop-guided web/spreadsheet.rizz 08033faf16aeebcb1cc971caf826b038c959465a0e7060249a43fd668ecd91ea",
+        "PASS byte-identical both disabled experiments/perceus/regression.rizz b3a18b0953925ef9b24bcebdaa50ef4054631027fe0d5caaa2ab27f2f702a097",
+        "PASS byte-identical both disabled src/test/scheduler_model.rizz 67044fbaa131b3e2bf9fccf045999c63ad33e2e09f778c7ce2e1c98e0fd76599",
+        "PASS byte-identical both drop-guided combined-model.rizz ceddba3accd62a1ab0204826c223b1458f2a42c972e0e6f29c6bffdc5282db6e",
+        "PASS byte-identical both disabled experiments/perceus/immediate.rizz d232bd3f55fa83c808bcc1b10970ee5bf994fe6187f43579fe0f22210fdc12eb",
+        "PASS byte-identical both disabled experiments/perceus-stores/regression.rizz 5e5766c3acf013edfd4a8fb2240151e4cf6c48519aa1bea7ba009f4ee380fe43",
+        "PASS byte-identical both disabled experiments/destination-passing/destination-test.rizz c5592432141d6d82e1171a1bc65460c56d3da7f435b5e818cdec7b39c5d634f6",
+        "PASS byte-identical both disabled web/model.rizz d09dfdd806352cf4177627cbf5ed2b7ed501c12d78d57fd849856e12cbfe7dc4",
+        "PASS byte-identical both disabled web/nested.rizz 964a39aba86ab5072de9d2c66365ccf022bbcb04b12f421d1c619ece81bfa276",
+        "PASS byte-identical both disabled web/todo.rizz 567a459fafb4380e0b613cb5da39d5a955f92ab6cb925038416b5c4de46d5b94",
+        "PASS byte-identical both disabled web/spreadsheet.rizz 08033faf16aeebcb1cc971caf826b038c959465a0e7060249a43fd668ecd91ea",
+        "PASS byte-identical both disabled combined-model.rizz a0a90a48dd16a5fc7e267ec29c98c06ad3eb1ecfc9c88c20b31417af784d485e",
+        "PASS 120 generated C comparisons against 16bcd28"
+      ]
+    },
+    "source-verification.log": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/source-verification.log",
+      "sha256": "b0d5a27c3de2e38c83dc4fe06c9c402e21d3cd6b08d47d9dc6f1b18ab60aabf6",
+      "summary": [
+        "PASS every src/ source hash unchanged throughout verification"
+      ]
+    },
+    "evidence-sha256.txt": {
+      "path": "/tmp/rizzo-stores-verification.LXdHP4/evidence-sha256.txt",
+      "sha256": "71ea441cc7a121568bc3ee0914c434297374fcd2baf9641cf4dd67788455f443",
+      "summary": [
+        "08b5ae4696b0f10bd554555528deb50c09214d02ab8093089b62f1c196823962  /tmp/rizzo-stores-verification.LXdHP4/scheduler-drop-stores-normal.log",
+        "5e3c265b45009e100b10e86c3c1dce7b1f612881ad5a26072d01568b24956a11  /tmp/rizzo-stores-verification.LXdHP4/scheduler-drop-stores-sanitizer.log",
+        "a1aa12fa2b5b0c3e92ac4a1020a09eca7d0d61be69b971246feac03302b131b1  /tmp/rizzo-stores-verification.LXdHP4/scheduler-off-normal.log",
+        "e1af75e910fd1e4dc6e269edf420efc80d182eb6153fc6f372c01f8c81c25a0d  /tmp/rizzo-stores-verification.LXdHP4/scheduler-off-sanitizer.log",
+        "21d0734ec9adb0e1996d95ee16d3b51974356a8103319f645fbfe10392c84b98  /tmp/rizzo-stores-verification.LXdHP4/check-cli-fixed.log",
+        "54ec34d797ae1a3972916e6ae88ef45b1bc5d47edf9c2a49589b688e1805c865  /tmp/rizzo-stores-verification.LXdHP4/normal-cross-mode.log",
+        "87b0ccbacea1380072d7aec7fc683de2ca47fcb6cb38015becd2edca74c9b239  /tmp/rizzo-stores-verification.LXdHP4/sanitizer-cross-mode.log",
+        "a3ae9a1ee4550bcc356a85f977138a18d0e18f2588274bb4670fd6ded7dd781c  /tmp/rizzo-stores-verification.LXdHP4/source-sha256.txt",
+        "c80b838216c2081010d18f752cf55897c319ad7fe955e08c72b19ea8092c02b6  /tmp/rizzo-stores-verification.LXdHP4/baseline-source-sha256.txt",
+        "f24f1113fcf4523389b2d2d2ac8e91ebdbf6b7e1e7c0612d39d1f799c0c40dda  /tmp/rizzo-stores-verification.LXdHP4/inputs-sha256.txt",
+        "ca15f4a2637a977b318455c8d0c50b03e54ee1885403ada44bb372c99c94874f  /tmp/rizzo-stores-verification.LXdHP4/normal-traces-sha256.txt",
+        "7c3165f4459a02c57ca53e55b96dc7a68fa20899a795fc889faf667c7cef04ed  /tmp/rizzo-stores-verification.LXdHP4/sanitizer-traces-sha256.txt",
+        "479941d648ceaad68fbbb9bd6f0881c063389202b0b26c61f94c624116ddae5c  /tmp/rizzo-stores-verification.LXdHP4/compiler-binaries-sha256.txt",
+        "b0d5a27c3de2e38c83dc4fe06c9c402e21d3cd6b08d47d9dc6f1b18ab60aabf6  /tmp/rizzo-stores-verification.LXdHP4/source-verification.log",
+        "8e1814943f39a8301e7df019fc4edb7558840f34fe76641bd7cb02b418d46002  /tmp/rizzo-stores-verification.LXdHP4/status-summary.txt"
+      ]
+    }
+  },
+  "tested_revision": "87b42cf",
+  "source_sha256": {
+    "src/lib/backend_c.ml": "1807914df5fc096df5e6ba28d6c701cc7d8d198e84b475c17dd9cbeb579c2410",
+    "src/runtime/core.h": "0314f8246ffa9a5a0ab32512def3be2a32424f900c66d58829eb7f6e8e7cba70",
+    "src/lib/rizzoc.ml": "f503a9181609369c17c8e85eec34b8098f4aa26df993efc8bb7a3f3fe53d84cf",
+    "src/bin/main.ml": "ada4ee1e96d6609ddde72cf25d862ab99c5b1f4a59208a07f40f3e45630b4854"
+  }
+}
