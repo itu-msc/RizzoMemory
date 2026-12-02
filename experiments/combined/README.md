@@ -100,7 +100,7 @@ The 8,192-owner compiled dense retest repeats the original stable-tail workload,
 
 The previous 1,131.56 µs p95 regression for deferral + singleton versus 859.51 µs for plain 4 did not reproduce in either clock repeat. At or above pooled p95, the three runs with the most tail observations account for 70-92% of wall observations across these modes, and 62-95% of thread CPU observations. Thread CPU time excludes time a thread is descheduled, but clustering persists. The cause is still unresolved; no hardware counters or other machine were available. The original scattered-deferral regression was not retested here. [Wall samples](results/dense-tail-wall.json.gz), [thread CPU samples](results/dense-tail-thread.json.gz).
 
-The same quiet window includes the 16-build actual Wasm workbook comparison at 128 and 1,280 rows. Core replay durations use 21 warm samples and two separate cold samples. Values below are median / nearest-rank p95 of summed core time across each 1,280-row replay, milliseconds:
+The same quiet window includes the 16-build actual Wasm workbook comparison at 128 and 1,280 rows, pinned to logical CPU 4. Core replay durations use 21 warm samples and two separate cold samples. Values below are median / nearest-rank p95 of summed core time across each 1,280-row replay, milliseconds:
 
 | Replay | Scan | Delta | Ready 4 | Defer + singleton | Destination | Combined |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -117,6 +117,12 @@ Combined is slightly slower than destination alone on sparse and has only a mode
 Keep destination passing, deferred registration and singleton refresh independently selectable. Destination passing has the greatest measured extra allocation saving and already eliminates most temporary block maintenance. Deferral is still useful for boxed results and nested survivors; it does not need to be bundled with destination passing. Singleton refresh remains a separate descriptor-work optimization. Native sparse and dense cases, mixed graphs and Wasm replay evidence do not justify promoting a single scheduler or enabling any of these options by default.
 
 Carry the combined tests and evidence forward. Recheck the original scattered-tail regression on another machine and compare any later frame-limited compiler prototype against this exact factorial baseline. Do not add the frame-limited changes to this branch without separate review.
+
+## Council review
+
+The initial independent reviews of `b5002e1` scored 8.6 (Astra) and 8.5 (Sol). Both identified the Wasm differential flag mismatch and the missing all-on normal-suite reproduction command. The corrected runners check actual compiled configurations; the complete differential matrix passed again, and the timing evidence was added after a coordinated quiet window.
+
+Both final reviewers approved `92b85fc33675315d64ab050d3bb36970d627ee92` at **9.6/10**. They independently reproduced the allocation comparisons, native paired reductions, dense tail results and Wasm timing summaries. Neither found a material correctness or coverage issue. The CPU affinity for reproducing the Wasm timings is now explicit below. The scattered p95 regression, hardware cause of the dense outlier, limited Wasm p95 sample size and destination recursion-depth caveat remain open. No runtime or compiler changes followed the final review, so no separate Sol loop was required.
 
 ## Reproduction
 
@@ -154,7 +160,7 @@ npm --prefix web ci
 bash experiments/combined/run-browser-checks.sh /tmp/combined-browser
 ```
 
-For timing, coordinate a quiet window before invoking the native profiler with `--timing-repetitions 24 --cpu 4` or the Wasm workbook runner with `--timing`. The native timing output includes raw per-event samples and paired run means, with output checking outside each timed region. Reproduce the dense retest with:
+For timing, coordinate a quiet window before invoking the native profiler with `--timing-repetitions 24 --cpu 4` or `taskset -c 4 bash experiments/combined/run-wasm.sh /tmp/combined-wasm-timing.json --timing`. The native timing output includes raw per-event samples and paired run means, with output checking outside each timed region. Reproduce the dense retest with:
 
 ```sh
 for clock in wall thread; do
