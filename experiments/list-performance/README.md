@@ -484,3 +484,28 @@ published default nor existing destination flags.
 These checks support the opt-in research changes. They are not a proof
 of general semantic equivalence, stack bounds, or performance beyond the
 tested programs. No published default, remote branch or deployment changes.
+
+## Independent Council review
+
+Astra and Sol independently reviewed `b2453d9` against `739a2c4`
+using the same implementation, archived counts and raw sample records.
+Both scored 9.5/10 and found no compiler correctness blocker.
+They independently confirmed the medians and the conditional future HO
+default recommendation.
+
+Both reviewers identified a verification gap: the first Wasm regression
+archive used an earlier version of the fixture. Sol also requested a
+separate CLI precedence record. The follow-up uses the unchanged
+compiler and runtime at the reviewed source revision and the final
+expanded native regression sources. All eight Wasm configurations pass
+again, normally and with ASan and leak detection, including the
+three-field and borrowed-record controls. Explicit CLI settings produce
+the same C as the equivalent environment selections, override conflicting
+and invalid environment values, and reject invalid unoverridden
+environment values and invalid CLI values with exit code 2.
+
+The [follow-up archive](council-followup.tar.gz) retains the exact source
+and compiler hashes, emitted C, Wasm artifact hashes, ordinary and
+sanitizer logs, and CLI precedence log. No compiler or runtime change
+was necessary. The reviewed implementation and measured artifacts
+remain unchanged. The 9.0 acceptance target was met by both reviewers.
