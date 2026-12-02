@@ -6,7 +6,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 ln -s "$PWD/src" "$scratch/src"
 opam exec -- dune exec --disable-promotion --build-dir "$scratch/build" rizzoc -- \
     src/test/scheduler_model.rizz -o "$scratch/scheduler_model"
-for name in 0 3 3-stable 3-single 4 4-heads 4-stable 4-single 4-defer 4-defer-single 4-heads-defer-single; do
+for name in 0 3 3-stable 3-single 4 4-heads 4-stable 4-single 4-defer 4-defer-stable 4-defer-single 4-heads-stable 4-heads-defer-single; do
     flags=(-DRZ_HEAP_SCHEDULER="${name%%-*}" -DRZ_HEAP_STATS)
     if [[ $name == *-heads* ]]; then flags+=(-DRZ_HEAP_CHANNEL_HEADS=1); fi
     if [[ $name == *-stable ]]; then flags+=(-DRZ_HEAP_STABLE_TAIL=1); fi

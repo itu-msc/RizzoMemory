@@ -118,6 +118,9 @@ def build(directory, modes, counted_only, sanitize, compiled_model=False, cpu_cl
         if any(flag.startswith(f"-D{feature}=") and not flag.endswith("=0")
                for mode in modes for flag in MODE_FLAGS[mode]) and feature not in runtime_headers:
             raise RuntimeError(f"The runtime does not support {feature}")
+    if any("-DRZ_HEAP_STABLE_TAIL=2" in MODE_FLAGS[mode] for mode in modes):
+        if not re.search(r"\bRZ_HEAP_STABLE_TAIL\s*==\s*2\b", runtime_headers):
+            raise RuntimeError("The runtime does not support RZ_HEAP_STABLE_TAIL=2")
     model_flags = []
     if compiled_model:
         # Use the normal compiler pipeline, isolated from the repository build directory.

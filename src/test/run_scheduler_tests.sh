@@ -2,15 +2,22 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: $0 [--sanitize [seed steps]]" >&2
+    echo "Usage: $0 [--sanitize [seed steps] | --production]" >&2
     echo "Run via an opam switch with Dune. CC defaults to cc." >&2
 }
 
 flags=(-g -O2)
+stats=(-DRZ_HEAP_STATS)
+churn_name=ASan/UBSan
 modes=(0 1 2 3 4 4-heads 3-stable 4-stable 4-defer 4-defer-stable 3-single 4-single 4-defer-single 4-heads-stable 4-heads-defer-single)
 seeds=()
 steps=20000
-if [[ $# != 0 ]]; then
+if [[ $# == 1 && $1 == --production ]]; then
+    flags=(-g -O3)
+    stats=()
+    seeds=(1 2654435769 3735928559)
+    churn_name=Production
+elif [[ $# != 0 ]]; then
     if [[ $1 != --sanitize || ( $# != 1 && $# != 3 ) ]]; then
         usage
         exit 2
@@ -49,16 +56,19 @@ for mode in "${modes[@]}"; do
     if [[ $mode == *-defer* ]]; then
         defines+=(-DRZ_HEAP_DEFER_BLOCKS=1)
     fi
-    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
+    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" "${stats[@]}" "${defines[@]}" \
         src/test/scheduler_native.c -o "$tmp/test-$mode" -lm
 done
 "${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_CHANNEL_HEADS=1 \
     experiments/channel-heads/channel-head-probe.c -o "$tmp/channel-head-probe" -lm
 "$tmp/channel-head-probe"
 for stable in 1 2; do
-    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_STABLE_TAIL="$stable" \
-        experiments/stable-tail/stable-tail-probe.c -o "$tmp/stable-tail-probe-$stable" -lm
-    "$tmp/stable-tail-probe-$stable"
+    for heads in 0 1; do
+        "${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 \
+            -DRZ_HEAP_STABLE_TAIL="$stable" -DRZ_HEAP_CHANNEL_HEADS="$heads" \
+            experiments/stable-tail/stable-tail-probe.c -o "$tmp/stable-tail-probe-$stable-$heads" -lm
+        "$tmp/stable-tail-probe-$stable-$heads"
+    done
 done
 
 compare_traces() {
@@ -92,5 +102,5 @@ echo "Deterministic traces and nested step rejection passed in modes ${modes[*]}
 
 for seed in "${seeds[@]}"; do
     compare_traces "$seed" "$steps"
-    echo "ASan/UBSan churn passed in modes ${modes[*]} with seed $seed and $steps inputs."
+    echo "$churn_name churn passed in modes ${modes[*]} with seed $seed and $steps inputs."
 done

@@ -16,7 +16,7 @@ import { CLOCK_DELTA_BATCH_COUNTS, makeClockDeltaTrace, usesSharedSelector } fro
 const self = fileURLToPath(import.meta.url);
 const tests = fileURLToPath(new URL("../tests/spreadsheet-core.mjs", import.meta.url));
 const schedulerModes = { baseline: 1, scan: 0, candidate: 1, auto: 2, "delta-eager": 3, delta: 3, "ready-blocks": 4 };
-const experimentalReadyBlocks = ["stable-tail", "singleton", "deferred-blocks", "deferred-single", "channel-heads", "heads-stable"];
+const experimentalReadyBlocks = ["stable-tail", "singleton", "deferred-blocks", "deferred-stable", "deferred-single", "channel-heads", "heads-stable"];
 for (const name of experimentalReadyBlocks) schedulerModes[name] = 4;
 const schedulerBuilds = ["base", ...Object.keys(schedulerModes)];
 const schedulerStats = [

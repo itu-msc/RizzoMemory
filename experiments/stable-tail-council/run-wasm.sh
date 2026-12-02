@@ -13,7 +13,7 @@ ln -s "$PWD/src" "$scratch/src"
 export DUNE_BUILD_DIR="$scratch/build"
 unset RIZZOC
 args=()
-for name in scan delta ready-blocks stable-tail singleton deferred-blocks deferred-single channel-heads heads-stable; do
+for name in scan delta ready-blocks stable-tail singleton deferred-blocks deferred-stable deferred-single channel-heads heads-stable; do
     mode=4
     flags=
     case "$name" in
@@ -22,6 +22,7 @@ for name in scan delta ready-blocks stable-tail singleton deferred-blocks deferr
         stable-tail) flags="-DRZ_HEAP_STABLE_TAIL=1" ;;
         singleton) flags="-DRZ_HEAP_STABLE_TAIL=2" ;;
         deferred-blocks) flags="-DRZ_HEAP_DEFER_BLOCKS=1" ;;
+        deferred-stable) flags="-DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=1" ;;
         deferred-single) flags="-DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2" ;;
         channel-heads) flags="-DRZ_HEAP_CHANNEL_HEADS=1" ;;
         heads-stable) flags="-DRZ_HEAP_CHANNEL_HEADS=1 -DRZ_HEAP_STABLE_TAIL=1" ;;
