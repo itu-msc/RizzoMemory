@@ -1,0 +1,49 @@
+// Exact higher-order adapter, a direct-call wrapper around it, and a
+// non-exact adapter which transforms the argument before application.
+fun dh_apply f x = f x
+fun dh_wrapper f x = dh_apply f x
+fun dh_adjust f x = f (x + 1)
+
+fun dh_exact_maker c x =
+    x :: (dh_apply (dh_exact_maker c) |> wait c)
+fun dh_exact c = dh_exact_maker c 0
+
+fun dh_direct_maker c x = x :: (dh_direct_maker c |> wait c)
+fun dh_direct c = dh_direct_maker c 0
+
+fun dh_wrapper_maker c x =
+    x :: (dh_wrapper (dh_wrapper_maker c) |> wait c)
+fun dh_wrapped c = dh_wrapper_maker c 0
+
+fun dh_mixed_maker c x =
+    x :: (dh_adjust (dh_mixed_maker c) |> wait c)
+fun dh_mixed c = dh_mixed_maker c 0
+
+// A recurrent managed-list callback workload with a running accumulator.
+// The callback is captured and called over heap-allocated list elements.
+fun dh_list_maker c f total x =
+    let values = list_map f [x, x + 1, x + 2, x + 3] in
+    let total_ = total + list_fold (fun acc value -> acc + value) 0 values in
+    (values, total_) :: (dh_apply (dh_list_maker c f total_) |> wait c)
+fun dh_list c = dh_list_maker c (fun x -> 3 * x + 1) 0 0
+
+// Stock library map/scan: an ordinary higher-order callback workload
+// without an explicitly inserted terminal adapter.
+fun dh_map_scan c =
+    let source = dh_direct c in
+    let mapped = map (fun x -> 3 * x + 1) source in
+    let scanned = scan (fun total x -> total + x) 0 mapped in
+    (source, mapped, scanned)
+
+fun dh_fresh_leaf x = x :: never
+fun dh_shared_leaf s _ = s
+fun dh_shared c s = 0 :: (dh_apply (dh_shared_leaf s) |> wait c)
+
+fun dh_partial_leaf x y = (add x y) :: never
+fun dh_partial x = dh_apply dh_partial_leaf x
+fun dh_consume f y = f y
+
+@effectful fun retain_dh _ = 0
+fun entry _ =
+    retain_dh (dh_exact, dh_direct, dh_wrapped, dh_mixed, dh_list, dh_map_scan,
+               dh_fresh_leaf, dh_shared, dh_partial, dh_consume)

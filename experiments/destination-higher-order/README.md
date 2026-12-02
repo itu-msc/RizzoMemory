@@ -196,3 +196,18 @@ Retained evidence: [native logs](native-verification.tar.gz),
 [regression result and stack usage](regression-evidence.json),
 [generated regression evidence](regression-generated-evidence.tar.gz),
 [Wasm logs and commands](web-verification.tar.gz).
+
+## Counted workload comparison
+
+The [counted measurement report](measurements.md) records all 96
+runs through the actual current compiler, and the complete
+[results](counts.json) and [generated code and commands](count-generated-evidence.tar.gz)
+preserve the evidence. Both scheduler 0 and 4 reproduce the original
+allocation and byte counts. The dense managed-list callback case
+removes 65,536 signal allocations too, but its ordinary list
+allocation work reduces the relative gain to 5.56%. A mixed exact
+and non-exact case removes 32,768 signals. The stock map/scan
+control already has direct destination hits, so the new flag does
+not remove any further allocation. The non-exact adapter and shared
+return controls have no new hits. All per-event digests and cleanup
+checks pass.
