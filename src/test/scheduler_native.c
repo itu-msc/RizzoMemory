@@ -5,6 +5,7 @@
 #define main scheduler_generated_main
 #include "scheduler_model.c"
 #undef main
+#include "scheduler-config.h"
 
 enum input { X, Y, OLD, NEW, SWITCH, INPUT_COUNT };
 enum output { SAMPLED, DIAMOND, SELECTED, WATCHED, SWITCHED, SWITCHED_BOTH, STATE, OUTPUT_COUNT };
@@ -531,6 +532,7 @@ static rz_box_t call_nested_step(size_t argc, rz_box_t *args)
 
 int main(int argc, char **argv)
 {
+    if (print_scheduler_configuration(argc, argv)) return EXIT_SUCCESS;
     bool nested = argc == 2 && strcmp(argv[1], "--nested") == 0;
     if (!nested && argc != 1 && argc != 3) {
         fprintf(stderr, "Usage: %s [seed steps | --nested]\n", argv[0]);

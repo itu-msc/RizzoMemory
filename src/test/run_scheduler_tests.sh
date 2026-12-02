@@ -45,19 +45,14 @@ trap 'rm -rf -- "$tmp"' EXIT
 ln -s -- "$PWD/src" "$tmp/src"
 dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
     src/test/scheduler_model.rizz -o "$tmp/scheduler_model"
-mode_defines() {
-    local mode=$1
-    defines=(-DRZ_HEAP_SCHEDULER="${mode%%-*}")
-    if [[ $mode == *-heads* ]]; then defines+=(-DRZ_HEAP_CHANNEL_HEADS=1); fi
-    if [[ $mode == *-stable* ]]; then defines+=(-DRZ_HEAP_STABLE_TAIL=1); fi
-    if [[ $mode == *-single* ]]; then defines+=(-DRZ_HEAP_STABLE_TAIL=2); fi
-    if [[ $mode == *-defer* ]]; then defines+=(-DRZ_HEAP_DEFER_BLOCKS=1); fi
-    if [[ $mode == *-dest ]]; then defines+=(-DRZ_HEAP_DESTINATION=1); fi
-}
+source src/test/scheduler-mode-flags.sh
 for mode in "${modes[@]}"; do
     mode_defines "$mode"
     "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" "${stats[@]}" "${defines[@]}" \
         src/test/scheduler_native.c -o "$tmp/test-$mode" -lm
+    actual=$("$tmp/test-$mode" --configuration)
+    [[ $actual == "$expected_config" ]]
+    echo "Native $mode configuration: $actual"
 done
 dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
     experiments/destination-passing/destination-test.rizz -o "$tmp/destination-test-generated"
@@ -68,6 +63,8 @@ for mode in "${destination_modes[@]}"; do
     mode_defines "$mode"
     "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
         experiments/destination-passing/destination-test.c -o "$tmp/destination-test-$mode" -lm
+    actual=$("$tmp/destination-test-$mode" --configuration)
+    [[ $actual == "$expected_config" ]]
     "$tmp/destination-test-$mode" > "$tmp/effect-$mode"
     if ! cmp -s "$tmp/expected-effect" "$tmp/effect-$mode"; then
         echo "Effect output diverged in destination mode $mode" >&2

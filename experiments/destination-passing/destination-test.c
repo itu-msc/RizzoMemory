@@ -18,6 +18,7 @@ static void *test_alloc(size_t bytes, const char *file)
 #define main destination_generated_main
 #include "destination-test-generated.c"
 #undef main
+#include "../../src/test/scheduler-config.h"
 
 static rz_signal_t *signal(rz_box_t box)
 {
@@ -292,8 +293,9 @@ static void test_staged_rewire_failure(void)
 #endif
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (print_scheduler_configuration(argc, argv)) return EXIT_SUCCESS;
     int status = destination_generated_main();
     if (status != 0)
         return status;
