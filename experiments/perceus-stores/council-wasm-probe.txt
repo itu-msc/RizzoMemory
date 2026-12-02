@@ -1,0 +1,8 @@
+Compilation successful! Executable generated at: /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/tmp.0KFDMpbqyB/eager/model
+Wasm ABI passed 20,480 signed updates and 190 list steps across 10 model lifetimes, plus snapshot growth to 1027 keys.
+actual list smoke masked reuse attempts 1077 preserving hits 0 fallbacks 1077
+direct generated list reverse: unique 2 hits, shared 2 fallbacks, values intact; live signals 0
+Compilation successful! Executable generated at: /tmp/rizzo-dense-ui-toolchain.wD5R3d/tmp/tmp.0KFDMpbqyB/drop-guided/model
+Wasm ABI passed 20,480 signed updates and 190 list steps across 10 model lifetimes, plus snapshot growth to 1027 keys.
+actual list smoke masked reuse attempts 1077 preserving hits 0 fallbacks 1077
+direct generated list reverse: unique 2 hits, shared 2 fallbacks, values intact; live signals 0

@@ -87,6 +87,8 @@ let functions = [
     "escape_before",fn (FnLet ("alias", RCall ("probe",[Var "token"]), reuse));
     "escape_after",fn (consume (FnRet (Var "token")));
     "child_use",fn (FnLet ("alias", RCall ("probe",[Var "child"]), reuse));
+    "child_rebind",fn (FnLet ("child", RConst (Rizzoc__.Ast.CInt 7), reuse));
+    "token_rebind",fn (FnLet ("token", RConst (Rizzoc__.Ast.CInt 7), reuse));
 ]
 let () = Rizzoc__.Backend_c.emit_c_code ~perceus_drop:true ~perceus_stores:true (RefProg { functions; globals=[] }) Sys.argv.(1)
 """)
@@ -99,11 +101,11 @@ let () = Rizzoc__.Backend_c.emit_c_code ~perceus_drop:true ~perceus_stores:true 
     run([exe, c])
     text = c.read_text()
     assert MASK.findall(body(text, "success")) == ["1"]
-    for name in ("escape_before", "escape_after", "child_use"):
+    for name in ("escape_before", "escape_after", "child_use", "child_rebind", "token_rebind"):
         section = body(text, name)
         assert not MASK.search(section), name
         assert "rz_reuse_object(" in section, name
-    print("PASS synthetic RC emission: positive, token escape before/after reuse, intervening child use", flush=True)
+    print("PASS synthetic RC emission: positive, token escape before/after reuse, intervening child use, child/token rebinding", flush=True)
 
 
 def instrument_runtime(tmp):

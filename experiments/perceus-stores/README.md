@@ -58,8 +58,9 @@ exhaustion, invalid host values and administrative/debug traces are
 outside the equivalence claim. This is an empirical experiment, not a
 formal verification of generated C.
 
-Additional allocation candidates in the roadmap are nullary constructor
-singletons and zero-capture closures. Both really allocate today, unlike
+This representation audit identifies two additional allocation candidates
+beyond the March roadmap: nullary constructor singletons and zero-capture
+closures. Both really allocate today, unlike
 integers. A singleton implementation requires an explicit immutable
 lifetime convention at box RC, raw RC and reset boundaries. A zero-field
 tag is not such a convention. Partial applications can transfer captures
@@ -137,7 +138,12 @@ not establish productivity or a uniform native stack bound.
 `16bcd28`, before store elision. It evaluates ordinary reuse sites and
 checks the projected box bits against the retained physical field,
 without changing the original constructor operation. The narrower
-candidate matches the implemented transfer-and-private-token contract.
+candidate approximates the implemented transfer-and-private-token contract
+conservatively: the scanner requires exactly one destination occurrence
+of the projection variable, whereas the compiler permits additional
+occurrences if the original slot is unchanged and no intervening use
+invalidates it. The measured opportunities agree with the actual
+reductions on these fixtures.
 Selected drop-guided/drop results:
 
 | Workload | Unique ordinary reuse payload stores | Narrow omitted-store opportunity |
@@ -182,6 +188,9 @@ each Wasm configuration confirms two unique store-preserving hits
 and two shared fallbacks with the expected values and no live
 signals. This distinguishes successful activation from merely
 compiling a guarded site; it does not establish a browser speedup.
+The [Wasm probe reproduction](wasm-probe.sh) retains the tested source
+extensions and builds disposable instrumented copies of the runtime and
+host. Run it in the active OCaml and Emscripten environments.
 
 ## Native entry-point verification
 

@@ -1,0 +1,10 @@
+const attempts = wasm._web_preserving_attempts();
+const hits = wasm._web_preserving_hits();
+assert.ok(attempts > 0);
+console.log("actual list smoke masked reuse attempts", attempts, "preserving hits", hits, "fallbacks", attempts-hits);
+assert.equal(wasm._web_probe_reverse(0),1);
+assert.equal(wasm._web_probe_reverse(1),1);
+assert.equal(wasm._web_preserving_attempts()-attempts,4);
+assert.equal(wasm._web_preserving_hits()-hits,2);
+assert.equal(wasm._web_heap_size(),0);
+console.log("direct generated list reverse: unique 2 hits, shared 2 fallbacks, values intact; live signals 0");

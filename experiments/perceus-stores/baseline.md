@@ -47,7 +47,12 @@ rebinding. Calls that do not use the owner, token or retained projection
 may intervene. The narrow mask is the intersection with the existing
 Perceus reset transfer mask, which must fit the destination arity. This
 is a conservative syntactic count on the emitted C, not a new compiler
-analysis or a complete count of all possible specialization sites.
+analysis or a complete count of all possible specialization sites. The
+scanner also requires the variable to occur exactly once among the
+destination fields. The compiler itself only requires that its original
+slot contains the same variable with no intervening use or rebinding.
+This stricter baseline approximation agrees with actual reductions on
+all measured fixtures.
 
 At a matching reuse, the probe checks the token, ordinary object type,
 RC exactly one, original tag and physical field count. Only after those
