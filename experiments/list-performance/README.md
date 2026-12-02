@@ -109,3 +109,46 @@ drop, stable local binding identity and correct token use. An
 owned parameter convention does not prove uniqueness. Neither
 a dynamic observed sharing distribution nor a tag alone proves
 an ordinary layout. A runtime uniqueness test remains necessary.
+
+### First feasibility timing
+
+GCC O3, CPU 4, 12 balanced serial repetitions, 2,048
+transformations of 64-element lists per sample. Only the compiled
+transformation is timed; checks and construction run outside
+that interval. All results and retained inputs pass their oracles.
+Each cell compares the paired median to Perceus off at the
+same reuse policy.
+
+| Workload | Eager both-stores | Eager guarded fusion | Eager shape-proven | Disabled both-stores | Disabled guarded fusion | Disabled shape-proven |
+|---|---:|---:|---:|---:|---:|---:|
+| append-unique | 0.768 | 0.754 | 0.908 | 0.820 | 0.816 | 0.908 |
+| append-shared | 1.026 | 0.983 | 1.033 | 1.027 | 0.959 | 1.059 |
+| reverse-unique | 0.679 | 0.689 | 0.665 | 1.116 | 0.919 | 1.133 |
+| reverse-shared | 1.022 | 0.965 | 0.962 | 1.167 | 0.958 | 1.150 |
+| map-int-unique | 0.809 | 0.853 | 1.255 | 0.906 | 0.919 | 0.908 |
+| map-int-shared | 1.034 | 0.973 | 0.977 | 1.005 | 0.946 | 0.947 |
+| map-unique | 0.954 | 0.953 | 1.140 | 0.911 | 0.896 | 0.910 |
+| map-shared | 0.999 | 0.984 | 0.998 | 1.029 | 0.993 | 1.024 |
+
+In this source composition, the current eager both-stores
+mode already improves unique integer map relative to off.
+The historical 15–16% regression is not reproduced by every
+compiler translation unit. Guarded fusion reduces shared
+integer-map time by about 5% relative to both-stores. The
+shape-proven variant, which also removes checked projections,
+takes 53.9% longer than eager both-stores for unique Int map.
+Smaller standalone symbol sizes do not imply cheaper linked
+execution. The aggressive shape variant is not justified.
+
+The guarded variant improves the disabled-reuse reverse
+control and most shared cases, but does not establish a
+universal gain. The next comparison must separate projection
+elision, shared fallback fusion and native optimizer layout
+effects. Do not select a default or drop safeguards based on
+this single feasibility run.
+
+[Raw samples](feasibility-timing.json).
+
+```sh
+python3 experiments/list-performance/feasibility.py --cpu 4 --pairs 12 --iterations 2048 --output /tmp/list-feasibility.json
+```
