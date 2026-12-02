@@ -8,7 +8,7 @@ def instrument(frame, path):
     h = path / "profile.h"
     s = h.read_text()
     s = one(s, "X(advances) X(boxed_results)", "X(live_requested_bytes) X(peak_requested_bytes) "
-            "X(transfer_drop_hits) X(transfer_reset_hits) X(parent_zero_writes) "
+            "X(transfer_drop_hits) X(transfer_reset_hits) X(parent_zero_writes) X(box_inc_calls) X(box_dec_calls) "
             "X(ordinary_payload_stores) X(omitted_payload_stores) X(advances) X(boxed_results)")
     s = one(s, "static uint64_t dp_serial;", """static void dp_mem_add(size_t bytes) {
     dp.live_requested_bytes += bytes;
@@ -45,6 +45,10 @@ static uint64_t dp_serial;""")
     unsigned skipped = __builtin_popcountll(mask);
     dp.omitted_payload_stores += skipped;
     dp.ordinary_payload_stores += num_fields - skipped;""")
+    s = one(s, "static inline void rz_refcount_inc_box(rz_box_t box) {",
+            "static inline void rz_refcount_inc_box(rz_box_t box) {\n    ++dp.box_inc_calls;")
+    s = one(s, "static inline void rz_refcount_dec_box(rz_box_t box) {",
+            "static inline void rz_refcount_dec_box(rz_box_t box) {\n    ++dp.box_dec_calls;")
     h.write_text(s)
 
 
