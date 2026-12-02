@@ -62,7 +62,7 @@ def verify_c(c, perceus, reuse):
             assert section.index("rz_perceus_try_drop(") < section.index("rz_call(") < section.index("rz_reuse_object_preserving("), name
         section = body(c, "reg_signal_child")
         assert section.index("rz_perceus_try_drop(") < section.index("rz_apply1(") < section.index("rz_reuse_object_preserving(")
-    if reuse == "eager":
+    if reuse in ("eager", "hybrid"):
         section = body(c, "reg_token_branch")
         assert section.index("rz_perceus_try_drop(") < section.index("rz_eq(") < section.index("switch", section.index("rz_eq("))
         assert section.count("rz_reuse_object(") == 2
@@ -129,7 +129,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--perceus", choices=PERCEUS, action="append")
-    parser.add_argument("--reuse", choices=REUSE, action="append")
+    parser.add_argument("--reuse", choices=(*REUSE, "hybrid"), action="append")
     parser.add_argument("--scheduler", choices=(0, 4), type=int, action="append")
     parser.add_argument("--destination", choices=(0, 1), type=int, action="append")
     parser.add_argument("--debug", choices=(0, 1), type=int, action="append")
@@ -171,7 +171,7 @@ def main():
             binary = directory / f"native-{scheduler}-{destination}-{debug}"
             defines = [f"-DRZ_HEAP_SCHEDULER={scheduler}", f"-DRZ_HEAP_DESTINATION={destination}",
                        f"-DREG_STORES={int(perceus.endswith('-stores'))}",
-                       f"-DREG_REUSE={int(reuse != 'disabled')}", f"-DREG_EAGER={int(reuse == 'eager')}"]
+                       f"-DREG_REUSE={int(reuse != 'disabled')}", f"-DREG_EAGER={int(reuse in ('eager', 'hybrid'))}"]
             if debug:
                 defines += ["-D__RZ_DEBUG_INFO"]
             try:
