@@ -63,7 +63,8 @@ and collect_primitive_string_const p = match p with
   | _ -> None
 
 
-let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false) (RefProg{functions; globals} as p:program) (filename:string) =
+let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
+    ?(typed_helpers = Collections.StringSet.empty) (RefProg{functions; globals} as p:program) (filename:string) =
   let module M = Map.Make(String) in
   let module S = Set.Make(String) in
   let builtin_arity_map =
@@ -238,6 +239,40 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false) (RefProg{funct
     then (^) "_rizz_" (String.map (function '\'' -> '_' | c -> c) s)
     else (^) "rizz_" s in
 
+  let raw_name name = "rz_raw_" ^ mangle name in
+  let raw_functions =
+    List.filter (fun (name, _) -> Collections.StringSet.mem name typed_helpers) functions
+  in
+  let raw_decl name params =
+    let parameters =
+      match params with
+      | [] -> "void"
+      | _ -> String.concat ", " (List.map (fun p -> "int64_t " ^ mangle p) params)
+    in
+    Printf.sprintf "static int64_t %s(%s)" (raw_name name) parameters
+  in
+  let raw_primitive = function
+    | Var name -> mangle name
+    | Const (CInt i) ->
+        let n = Int64.of_int i in
+        if i < 0 then Printf.sprintf "(-INT64_C(%Ld))" (Int64.neg n)
+        else Printf.sprintf "INT64_C(%Ld)" n
+    | _ -> assert false
+  in
+  let raw_expr = function
+    | RConst (CInt _ as c) -> raw_primitive (Const c)
+    | RCall (name, args) ->
+        (match Typed_backend.arithmetic_operator name, args with
+         | Some op, [lhs; rhs] ->
+             Printf.sprintf "((int64_t)%s %s (int64_t)%s)"
+               (raw_primitive lhs) op (raw_primitive rhs)
+         | None, _ when Collections.StringSet.mem name typed_helpers ->
+             Printf.sprintf "%s(%s)" (raw_name name)
+               (String.concat ", " (List.map raw_primitive args))
+         | _ -> assert false)
+    | _ -> assert false
+  in
+
   let builtin_c_name name =
     if M.mem name builtin_arity_map then Printf.sprintf "rz_builtin_%s" name 
     else (mangle name)
@@ -263,6 +298,11 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false) (RefProg{funct
     write "\n";
 
     declare_globals globals;
+
+    List.iter (fun (name, Fun (params, _)) ->
+      write (raw_decl name params ^ ";\n")
+    ) raw_functions;
+    List.iter emit_raw_fn raw_functions;
 
     List.iter emit_fn functions;
     let entry_name = mangle "entry" in
@@ -291,6 +331,19 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false) (RefProg{funct
     List.iter (fun (name, body) -> 
       emit_fn_body ~return_to:(Some name) 4 body; write "\n";
     ) globals
+  and emit_raw_fn (name, Fun (params, body)) : unit =
+    write (raw_decl name params ^ " {\n");
+    let rec emit = function
+      | FnRet p -> write ~indent:standard_indent (Printf.sprintf "return %s;\n" (raw_primitive p))
+      | FnLet (name, rhs, rest) ->
+          write ~indent:standard_indent
+            (Printf.sprintf "int64_t %s = %s;\n" (mangle name) (raw_expr rhs));
+          emit rest
+      | FnInc (_, rest) | FnDec (_, rest) -> emit rest
+      | FnCase _ -> assert false
+    in
+    emit body;
+    write "}\n\n"
   and emit_fn (name, Fun (params, body)) : unit = 
     write (make_fun_decl (mangle name));
     let destination = S.mem name eligible in
@@ -299,6 +352,15 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false) (RefProg{funct
       write ~indent:standard_indent
         (Printf.sprintf "rz_destination_t *rz_dest = rz_destination_claim(%s);\n" (mangle name));
       write "#endif\n"
+    );
+    if Collections.StringSet.mem name typed_helpers then (
+      let kinds = List.mapi (fun i _ -> Printf.sprintf "rz_box_kind(args[%d]) == RZ_BOX_INT" i) params in
+      let guard = String.concat " && " (Printf.sprintf "_ == %d" (List.length params) :: kinds) in
+      let args = List.mapi (fun i _ -> Printf.sprintf "rz_unbox_int(args[%d])" i) params in
+      write ~indent:standard_indent (Printf.sprintf "if (%s) {\n" guard);
+      write ~indent:(2 * standard_indent)
+        (Printf.sprintf "return rz_make_int(%s(%s));\n" (raw_name name) (String.concat ", " args));
+      write ~indent:standard_indent "}\n"
     );
     List.iteri (fun i param ->
       write ~indent:standard_indent (Printf.sprintf "rz_box_t %s = args[%d];\n" (mangle param) i)
