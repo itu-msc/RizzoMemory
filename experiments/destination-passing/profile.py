@@ -26,12 +26,23 @@ CASES = {
     "mixed": ["mixed", 128, 0, 68],
     "list-heavy": ["heavy", 256, 0, 128],
 }
-MODES = {
-    "0": ["-DRZ_HEAP_SCHEDULER=0"],
-    "4": ["-DRZ_HEAP_SCHEDULER=4"],
-    "0-dest": ["-DRZ_HEAP_SCHEDULER=0", "-DRZ_HEAP_DESTINATION=1"],
-    "4-dest": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_DESTINATION=1"],
-}
+# Explicit definitions make the entire factorial matrix reproducible and keep
+# separate heads experiments from accidentally changing the main comparison.
+def mode_flags(name):
+    mode, *features = name.split("-")
+    return [f"-DRZ_HEAP_SCHEDULER={mode}",
+            f"-DRZ_HEAP_DESTINATION={int('dest' in features)}",
+            f"-DRZ_HEAP_DEFER_BLOCKS={int('defer' in features)}",
+            f"-DRZ_HEAP_STABLE_TAIL={2 if 'single' in features else 1 if 'stable' in features else 0}",
+            f"-DRZ_HEAP_CHANNEL_HEADS={int('heads' in features)}"]
+
+
+MODES = {name: mode_flags(name) for name in (
+    "0", "0-dest", "3", "3-single", "3-dest", "3-single-dest",
+    "4", "4-dest", "4-stable", "4-stable-dest", "4-defer", "4-single", "4-defer-single",
+    "4-defer-dest", "4-single-dest", "4-defer-single-dest",
+    "4-defer-stable", "4-defer-stable-dest", "4-heads-defer-single-dest",
+)}
 
 
 def run(cmd, **kwargs):
@@ -175,6 +186,7 @@ def verify(result, mode):
     for a in result["teardown"]["profile"]["counts"]["allocations"].values():
         assert a["alloc"] == a["free"] and a["alloc_bytes"] == a["free_bytes"], a
     result["event_delta"] = events
+    result["scheduler_delta"] = diff(result["events"]["scheduler"], result["setup"]["scheduler"])
 
 
 def same_workload(a, b):
@@ -192,6 +204,7 @@ def run_timing(case, modes, plain, repetitions, execute, references, case_index)
     # Each repetition runs all requested modes once. Reverse successive orders
     # and rotate the starting point every pair to avoid a fixed order bias.
     orders, samples = [], {mode: [] for mode in modes}
+    individual = {mode: [] for mode in modes}
     for rep in range(repetitions):
         offset = (case_index + rep // 2) % len(modes)
         order = modes[offset:] + modes[:offset]
@@ -203,6 +216,7 @@ def run_timing(case, modes, plain, repetitions, execute, references, case_index)
             same_workload(result, references[mode]["profile"])
             assert result["event_count"] == CASES[case][-1]
             samples[mode].append(result["step_ns"])
+            individual[mode].append(result["event_ns"])
     event_count = CASES[case][-1]
     means = {m: [ns / event_count for ns in samples[m]] for m in modes}
     comparisons = {}
@@ -215,7 +229,8 @@ def run_timing(case, modes, plain, repetitions, execute, references, case_index)
                 "paired_ns_per_event_delta": summarize([d - b for b, d in pairs]),
                 "paired_destination_over_baseline_ratio": summarize([d / b for b, d in pairs]),
             }
-    return {"orders": orders, "step_ns": samples,
+    return {"orders": orders, "step_ns": samples, "event_ns": individual,
+            "individual_event_ns": {m: summarize([ns for run in individual[m] for ns in run]) for m in modes},
             "run_mean_ns_per_event": {m: summarize(means[m]) for m in modes},
             "paired_comparisons": comparisons}
 
@@ -267,7 +282,8 @@ def main():
         d = Path(d)
         (d / "src").symlink_to(ROOT / "src", target_is_directory=True)
         source = (ROOT / "src/test/scheduler_model.rizz").read_text()
-        source = replace_one(source, "fun entry _ = retain_scheduler_model (scheduler_model, scheduler_fields, scheduler_reuse)", "")
+        source, entries = re.subn(r"^fun entry _ = retain_scheduler_model \(.*\)$", "", source, flags=re.MULTILINE)
+        assert entries == 1
         source += "\n" + (HERE / "model.rizz").read_text()
         source += "\nfun entry _ = retain_scheduler_model (scheduler_model, dp_mk, dp_map, dp_heavy)\n"
         (d / "model.rizz").write_text(source)
@@ -277,11 +293,12 @@ def main():
         profile.mkdir()
         instrument_runtime(d / "runtime")
         sites = instrument_generated(d / "model.c", profile / "model.c")
-        results = {"git_head": execute(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
+        results = {"working_tree_status": execute(["git", "status", "--porcelain"], capture_output=True, text=True).stdout,
+                   "git_head": execute(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
                    "compiler": execute([*cc, "--version"], capture_output=True, text=True).stdout.splitlines()[0],
                    "flags": flags, "counted_extra_flags": ["-DDP_PROFILE", "-DRZ_HEAP_STATS"],
                    "timing_repetitions": args.timing_repetitions,
-                   "timing_scope": "rz_step only; statistics across paired run means, not individual event latency",
+                   "timing_scope": "rz_step only; paired run means and separate individual event samples",
                    "allocation_scope": "runtime allocations and logical realloc requests; excludes driver/model oracle and profiler metadata",
                    "runtime_stats_scope": "setup and events are cumulative; heap init resets destination counters before teardown",
                    "profiler_sha256": {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
@@ -322,7 +339,7 @@ def main():
                 for old in by_mode.values():
                     same_workload(raw, old["profile"])
                     assert raw["event_delta"]["advances"] == old["profile"]["event_delta"]["advances"]
-                old_mode = mode.removesuffix("-dest")
+                old_mode = "0" if mode.startswith("0") else "4"
                 baseline_profile = baseline["cases"][case][old_mode]["profile"]
                 same_workload(raw, baseline_profile)
                 assert raw["event_delta"]["advances"] == baseline_profile["event_delta"]["advances"]

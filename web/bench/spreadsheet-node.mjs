@@ -16,8 +16,16 @@ import { CLOCK_DELTA_BATCH_COUNTS, makeClockDeltaTrace, usesSharedSelector } fro
 const self = fileURLToPath(import.meta.url);
 const tests = fileURLToPath(new URL("../tests/spreadsheet-core.mjs", import.meta.url));
 const schedulerModes = { baseline: 1, scan: 0, candidate: 1, auto: 2, "delta-eager": 3, delta: 3, "ready-blocks": 4 };
-const experimentalReadyBlocks = ["stable-tail", "singleton", "deferred-blocks", "deferred-stable", "deferred-single", "channel-heads", "heads-stable"];
+const experimentalReadyBlocks = ["stable-tail", "singleton", "deferred-blocks", "deferred-stable", "deferred-single", "channel-heads", "heads-stable", "ready-dest", "singleton-dest", "deferred-dest", "deferred-single-dest", "deferred-stable-dest", "heads-deferred-single-dest"];
 for (const name of experimentalReadyBlocks) schedulerModes[name] = 4;
+schedulerModes["scan-dest"] = 0;
+schedulerModes["delta-dest"] = 3;
+schedulerModes["delta-single-dest"] = 3;
+const otherExperimentalModes = ["scan-dest", "delta-dest", "delta-single-dest"];
+const experimentFlags = name =>
+  (name.includes("dest") ? 1 : 0) | (name.includes("deferred") ? 2 : 0)
+  | ((name.includes("single") ? 2 : name.includes("stable") ? 1 : 0) << 2)
+  | ((name.includes("heads") ? 1 : 0) << 4);
 const schedulerBuilds = ["base", ...Object.keys(schedulerModes)];
 const schedulerStats = [
   "edgeLinks", "edgeUnlinks", "enqueues", "scanFallbacks", "relabels", "schedulerLiveEdges", "schedulerIndexBytes",
@@ -87,6 +95,7 @@ async function loadEngine(name, instrument = false, wasmDirectory) {
         const stats = { ...readStats(), wasmLinearMemoryBytes: module.HEAP32.buffer.byteLength };
         for (const [read, keys] of [
           [module._sheet_scheduler_stats_data, schedulerStats],
+          [module._sheet_destination_stats_data, ["destinationAttempts", "destinationHits"]],
           [module._sheet_clock_delta_stats_data, clockDeltaStats],
           [module._sheet_ready_block_stats_data, readyBlockStats],
         ]) {
@@ -311,8 +320,9 @@ async function main() {
     "delta-eager-dir": { type: "string" },
     "delta-dir": { type: "string" },
     "ready-blocks-dir": { type: "string" },
-    ...Object.fromEntries(experimentalReadyBlocks.map(name => [`${name}-dir`, { type: "string" }])),
+    ...Object.fromEntries([...experimentalReadyBlocks, ...otherExperimentalModes].map(name => [`${name}-dir`, { type: "string" }])),
     "verify-only": { type: "boolean" },
+    "verify-experiment-flags": { type: "boolean" },
   } });
   const scheduler = schedulerBuilds.some(name => values[`${name}-dir`] !== undefined);
   const readyBlocks = values["ready-blocks-dir"] !== undefined;
@@ -327,7 +337,7 @@ async function main() {
   if (scheduler && !clockDelta && (!values["scan-dir"] || !values["candidate-dir"])) {
     throw new Error("Comparing schedulers requires both --scan-dir and --candidate-dir");
   }
-  const builds = clockDelta ? ["baseline", "scan", "base", "candidate", "auto", "delta-eager", "delta", "ready-blocks", ...experimentalReadyBlocks]
+  const builds = clockDelta ? ["baseline", "scan", "base", "candidate", "auto", "delta-eager", "delta", "ready-blocks", ...experimentalReadyBlocks, ...otherExperimentalModes]
     : schedulerBuilds;
   const directories = Object.fromEntries(builds
     .filter(name => values[`${name}-dir`] !== undefined)
@@ -344,6 +354,7 @@ async function main() {
   }), ...args);
   const schedulerOptions = name => ({
     wasmDirectory: directories[name], schedulerMode: schedulerModes[name],
+    ...(values["verify-experiment-flags"] ? { experimentFlags: experimentFlags(name) } : {}),
   });
   let eventTraceSha256;
   let verification;
@@ -435,6 +446,7 @@ async function main() {
     verification,
     ...(clockDelta ? { eventTraceSha256 } : {}),
     ...(scheduler ? {
+      experimentFlags: values["verify-experiment-flags"] ? Object.fromEntries(engines.map(name => [name, experimentFlags(name)])) : undefined,
       schedulerModes: Object.fromEntries(engines.filter(name => Object.hasOwn(schedulerModes, name))
         .map(name => [name, schedulerModes[name]])),
     } : {}),

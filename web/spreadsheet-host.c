@@ -38,6 +38,12 @@ int32_t sheet_scheduler_mode(void)
 {
     return RZ_HEAP_SCHEDULER;
 }
+
+int32_t sheet_experiment_flags(void)
+{
+    return RZ_HEAP_DESTINATION | (RZ_HEAP_DEFER_BLOCKS << 1)
+        | (RZ_HEAP_STABLE_TAIL << 2) | (RZ_HEAP_CHANNEL_HEADS << 4);
+}
 #endif
 
 enum { CELL_A, CELL_B, CELL_L, CELL_R, CELL_J, CELL_S, CELL_D, CELL_C, COLUMN_COUNT };
@@ -442,6 +448,16 @@ int32_t *sheet_scheduler_stats_data(void)
     data[4] = pack_counter(rz_heap_stats.relabels);
     data[5] = pack_counter(rz_heap_stats.live_edges);
     data[6] = pack_counter(rz_heap_stats.index_bytes);
+    return data;
+}
+#endif
+
+#if defined(SHEET_INSTRUMENT) && defined(SHEET_SCHEDULER_BUILD)
+int32_t *sheet_destination_stats_data(void)
+{
+    static int32_t data[2];
+    data[0] = pack_counter(rz_heap_stats.destination_attempts);
+    data[1] = pack_counter(rz_heap_stats.destination_hits);
     return data;
 }
 #endif

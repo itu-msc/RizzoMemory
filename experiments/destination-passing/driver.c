@@ -134,6 +134,12 @@ static void snapshot(const char *name)
 #ifdef RZ_HEAP_STATS
     printf(",\"destination_attempts\":%" PRIu64 ",\"destination_hits\":%" PRIu64,
            rz_heap_stats.destination_attempts, rz_heap_stats.destination_hits);
+    printf(",\"scheduler\":{\"block_moves\":%" PRIu64 ",\"block_splits\":%" PRIu64
+           ",\"block_merges\":%" PRIu64 ",\"delta_nodes\":%" PRIu64 ",\"stable_tail_nodes\":%" PRIu64
+           ",\"stable_tail_skips\":%" PRIu64 ",\"index_bytes\":%" PRIu64 "}",
+           rz_heap_stats.block_moves, rz_heap_stats.block_splits, rz_heap_stats.block_merges,
+           rz_heap_stats.delta_nodes, rz_heap_stats.stable_tail_nodes, rz_heap_stats.stable_tail_skips,
+           rz_heap_stats.index_bytes);
 #endif
 #endif
     printf("}");
@@ -178,6 +184,10 @@ int main(int argc, char **argv)
         {OLD,-3},{SWITCH,4},{OLD,3},{NEW,5},{OLD,6},{SWITCH,22},{Y,23},{NEW,7},{IDLE,99}
     };
     uint64_t elapsed_ns = 0;
+#ifndef DP_PROFILE
+    uint64_t *event_ns = calloc(events, sizeof(*event_ns));
+    require(event_ns != NULL, "timing samples");
+#endif
     for (unsigned i = 0; i < events; ++i) {
         enum input input = (i % 8 == 7) ? IDLE : X;
         int64_t value = (int64_t)i % 43;
@@ -198,7 +208,8 @@ int main(int argc, char **argv)
 #endif
         rz_step(channels[input], rz_make_int(value));
 #ifndef DP_PROFILE
-        elapsed_ns += now_ns() - start;
+        event_ns[i] = now_ns() - start;
+        elapsed_ns += event_ns[i];
 #endif
         (void)start;
         for (unsigned j = 0; j < n; ++j) check_model(&models[j], kind);
@@ -217,6 +228,13 @@ int main(int argc, char **argv)
     free(rz_global_port_output_signals);
 #endif
     snapshot("teardown");
+#ifndef DP_PROFILE
+    printf(",\"event_ns\":[");
+    for (unsigned i = 0; i < events; ++i)
+        printf("%s%" PRIu64, i ? "," : "", event_ns[i]);
+    printf("]");
+    free(event_ns);
+#endif
     printf(",\"digest\":\"%016" PRIx64 "\",\"step_ns\":%" PRIu64 "}\n", digest, elapsed_ns);
     return 0;
 }
