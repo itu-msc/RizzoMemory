@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ $# != 1 ]]; then echo "Usage: $0 OUTPUT_DIR" >&2; exit 2; fi
+if [[ $# -lt 1 ]]; then echo "Usage: $0 OUTPUT_DIR [REUSE...]" >&2; exit 2; fi
 output=$(realpath -m "$1")
+shift
+if [[ $# == 0 ]]; then set -- eager drop-guided disabled; fi
 mkdir -p "$output"
 cd -- "$(dirname -- "$0")/../.."
-for reuse in eager drop-guided disabled; do
+for reuse in "$@"; do
+    case "$reuse" in eager|drop-guided|disabled) ;; *) exit 2;; esac
     for name in scan all-on; do
         mode=0 dest=0 defer=0 stable=0 heads=0
         if [[ $name == all-on ]]; then mode=4 dest=1 defer=1 stable=2 heads=1; fi
