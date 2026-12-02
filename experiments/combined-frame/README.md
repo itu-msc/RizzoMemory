@@ -20,9 +20,9 @@ The Rizzo spreadsheet formulas operate on scalar integers. They exercise fanout,
 
 The [host](app-driver.c) constructs 256 panels, 1,537 live signals including the shared global. The sparse case puts eight panels in each of 32 groups. A local input or selector event reaches one group; a global event reaches all scores; an absent-channel event reaches none. The dense control puts all panels in a single group. The 256-event deterministic replay cycles local A/B inputs, toggles selectors twice per eight inputs, sends one global adjustment and one miss. An independent C oracle checks every panel's source heads, selected value, complete history, doubled history, score and updated flags after every event. The driver uses the normal compiled models and `rz_step`; it does not implement the reactive update logic in C.
 
-The same compiler invocation retains the actual [todo](../../web/todo.rizz) and [FRP counter/keyed list](../../web/model.rizz) factories, with duplicate entry/retention definitions removed for linking. The todo replay starts with 128 rows and exercises 256 adds, edits, toggles, deletes and filters, including missing IDs. It checks the whole immutable block/list snapshot, title text, filter, counts, order and update flag. The host uses synthetic event inputs, including allocated title strings even for operations that do not read them; this is not a measurement of the browser's input bridge. The FRP replay alternates 512 counter and keyed-list operations, checking the sum/diamond and exact list snapshot. The existing six compiled mk_sig/map/mixed/list-heavy cases provide controls.
+The same compiler invocation retains the actual [todo](../../web/todo.rizz) and [FRP counter/keyed list](../../web/model.rizz) factories, with duplicate entry/retention definitions removed for linking. The todo replay starts with 128 rows and exercises 256 adds, edits, toggles, deletes and filters, including missing IDs. It checks the immutable block/list snapshot, title text, filter, counts, order and update flag. It does not check the TodoDelta change record in state field 4. The production browser tests separately exercise that record. The host uses synthetic event inputs, including allocated title strings even for operations that do not read them; this is not a measurement of the browser's input bridge. The FRP replay alternates 512 counter and keyed-list operations, checking the sum/diamond and exact list snapshot. The existing six compiled mk_sig/map/mixed/list-heavy cases provide controls.
 
-The dashboard is an engine workload compiled to native and Wasm/Node, not a new DOM application. It exposes more RC and allocation work than the scalar workbook and allows varying fanout at the same data size. Browser entry-point tests still exercise the actual spreadsheet, todo, keyed list and nested applications. No UI benchmark timings are inferred from the engine counts.
+The dashboard is an engine workload compiled to native and Wasm/Node, not a new DOM application. It exposes more RC and allocation work than the scalar workbook and allows varying fanout at the same panel count. History occupancy differs: sparse histories reach five entries and dense histories reach eight. Browser entry-point tests still exercise the actual spreadsheet, todo, keyed list and nested applications. No UI benchmark timings are inferred from the engine counts.
 
 ## Count-only results
 
@@ -39,7 +39,7 @@ Event-region malloc requests / executed pointer increments plus decrements:
 | Todo | 12,715 / 80,922 | 12,715 / 80,410 | 12,715 / 80,410 | 12,203 / 78,362 | 12,203 / 77,850 |
 | Actual counter/list FRP | 11,360 / 52,288 | 11,264 / 50,144 | 11,552 / 50,432 | 9,696 / 45,504 | 9,600 / 43,360 |
 
-Combined here means 4-defer-single-dest, with channel heads off. Guided reuse eliminates failed compiler resets and reduces pointer RC traffic, but **it raises malloc counts relative to eager on both dashboard workloads** (1,024 extra on sparse and 1,536 extra on dense). It also loses some successful reuse opportunities: eager dense dashboard successfully resets 482,304 times versus 480,768 for guided. Disabling reuse costs 482,304 extra malloc calls on dense dashboard; guided preserves the vast majority. Actual FRP gains 96 allocations and removes 2,144 pointer RC operations compared with eager. Todo keeps malloc counts equal and removes 512 RC operations. The existing controls reproduce the earlier frame-limited findings; map-dense removes 229,376 RC operations without reducing malloc requests.
+Combined here means 4-defer-single-dest, with channel heads off. Guided reuse eliminates failed signal resets and reduces pointer RC traffic. Failed object resets remain (3,584 sparse and 256,768 dense), and but **it raises malloc counts relative to eager on both dashboard workloads** (1,024 extra on sparse and 1,536 extra on dense). It also loses some successful reuse opportunities: eager dense dashboard successfully resets 482,304 times versus 480,768 for guided. Disabling reuse costs 482,304 extra malloc calls on dense dashboard; guided preserves the vast majority. Actual FRP avoids 96 allocations and removes 2,144 pointer RC operations compared with eager. Todo keeps malloc counts equal and removes 512 RC operations. The existing controls reproduce the earlier frame-limited findings; map-dense removes 229,376 RC operations without reducing malloc requests.
 
 Scheduler work in the dashboard:
 
@@ -62,7 +62,32 @@ The count-only evidence supports retaining independent opt-ins. Destination pass
 - All 22 Wasm configurations passed three 20,000-event seeds per policy, with exact flags and the compiled effect probe. [Eager](results/wasm-differential-eager.log) · [Guided](results/wasm-differential-drop-guided.log) · [Disabled](results/wasm-differential-disabled.log).
 - The actual production web entry point passed six builds, each with 35 Playwright tests plus Wasm smoke and worksheet core suites. The six combinations are the three compiler policies with scan/default runtime and with all runtime opt-ins. The initial disabled browser build failed because two Dune invocations shared a build directory; the isolated retry passed both. This was a setup failure, not a product failure. [Browser logs](results/browser/).
 
-No new timing runs had started as of the count evaluation. The Perceus lane has the first quiet window. If that window cannot be followed by a separate one, timing will be deferred rather than report contaminated measurements.
+## Native application timing
+
+After the Perceus lane released its quiet window, the application matrix ran serially between 21:37:11 and 21:39:13 local time on 2026-12-02. The lane confirmed it would do no heavy builds, tests or timing during this window. The runner used CPU 4, GCC 14.2.0, and the clean revision `255a8f0992f4a0eec75edd4b5d42afbfac9a1dea`. It checked 132 counted/plain pairs (33 variants × four workloads) before taking 12 runs per variant and workload. Each timed plain executable checked its output against the independent oracle after every event. The timed region is `rz_step`, excluding host input construction and oracle checks. Generated C hashes, digest, configuration, event and scheduler counters all match the earlier native count matrix. [Raw samples and provenance](results/app-timing.json.gz) · [Run log](results/app-timing.log) · [Quiet window](results/timing-window.log).
+
+Median paired percent change in mean event time against eager mode 4. Negative is faster. Each pair compares the means of runs in the same rotation. The rotations reverse direction on alternate repetitions but do not cover every possible order position (12 repetitions for 33 variants). This is a single machine and a single timing window.
+
+| Configuration | Sparse dashboard | Dense dashboard | Todo | Counter/list FRP |
+| --- | ---: | ---: | ---: | ---: |
+| Eager scan (defaults) | +29.7% | -15.9% | -6.3% | -19.1% |
+| Eager 4 destination | -7.7% | -7.9% | -3.2% | -16.5% |
+| Eager 4 defer | -4.4% | -5.1% | -4.0% | -10.5% |
+| Eager 4 singleton | +2.3% | -0.4% | -3.7% | -8.8% |
+| Eager 4 heads | -0.6% | -1.2% | -2.6% | -6.3% |
+| Guided 4 | -0.1% | -1.7% | -1.9% | -6.0% |
+| Disabled 4 | +1.7% | +2.3% | -2.0% | -8.6% |
+| Eager combined | -9.2% | -9.9% | -4.5% | -17.0% |
+| Guided combined | -6.6% | -9.9% | -4.1% | -17.5% |
+| Guided all-on (with heads) | -5.0% | -10.2% | -4.9% | -19.1% |
+
+The eager mode 4 median run means are 14.618, 194.771, 1.600 and 0.466 µs respectively. Guided combined medians are 13.690, 173.418, 1.537 and 0.384 µs. The paired comparison of guided combined against eager combined is +2.1%, -0.4%, +0.6%, and -1.9%. There is no consistent incremental latency win from switching the compiler policy on top of the runtime combination. Sparse gains primarily come from the indexed scheduler and destination passing; eager scan remains faster on dense dashboard and is competitive with the tested indexed modes on the tiny todo/FRP graphs. The todo/FRP event times are particularly short, so timer and process noise matter.
+
+The pooled event p95 values in µs for eager mode 4 versus guided combined are 78.031/73.661 (sparse), 374.252/344.233 (dense), 3.690/3.669 (todo), and 0.670/0.520 (FRP). These are mixed event distributions, not hit-only quantiles. They include global events and selector rewires alongside local inputs. This is a different workload from the original stable-tail dense tail experiment and cannot resolve its original outlier or the scattered-deferral regression. No new Wasm/browser timing was performed; those runs establish count and semantic evidence only.
+
+## Recommendation
+
+Keep the compiler policy and each runtime option independent, with defaults unchanged. The dashboard shows why a scalar workbook alone is insufficient for evaluating compiler reuse, and why stage and block deferral gains overlap. Test the scheduler's dense scan crossover and a matched-history-occupancy comparison before selecting an adaptive policy. More machines, longer rotations, and event-type-specific tails are needed before treating small policy latency differences as repeatable. The next compiler optimization should preserve the eager successes that guided drops while reducing failed object reset and RC traffic. Do not infer that the reduction in RC necessarily reduces latency.
 
 ## Reproduction
 
@@ -74,6 +99,10 @@ modes=(0 4 4-dest 4-defer 4-single 4-defer-single 4-defer-dest 4-single-dest
        4-defer-single-dest 4-heads 4-heads-defer-single-dest)
 args=(); for mode in "${modes[@]}"; do args+=(--mode "$mode"); done
 python3 experiments/combined-frame/bench.py --wasm "${args[@]}" --output /tmp/frame-combined-wasm.json
+# Separate quiet timing window, native only:
+python3 experiments/combined-frame/bench.py "${args[@]}" --case dashboard-sparse \
+    --case dashboard-dense --case todo --case web-frp --repetitions 12 --cpu 4 \
+    --output /tmp/frame-combined-timing.json
 python3 experiments/combined-frame/bench.py --sanitize --mode 0 --mode 4 \
     --mode 4-defer-single-dest --mode 4-heads-defer-single-dest \
     --case dashboard-sparse --case dashboard-dense --case todo --case web-frp \
