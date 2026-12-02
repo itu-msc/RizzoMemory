@@ -82,3 +82,7 @@ fun memo_model c =
 ```
 
 In a native probe, both owners had the identical Later object before the event. With `rz_random_state = 1`, one `rz_step` on `c` produced heads 269761 and 853505 in both scan and ready-block modes. Memoizing the application result by object and epoch would instead give both owners the first head. The existing compiler effectful annotation tracking in `src/lib/effectful.ml` does not prove purity of arbitrary Later applications. Even without random values, signal allocation and same-event head observations need separate analysis. Unrestricted memoization is therefore not a semantics-preserving alternative. The stable-tail guard does not cache application results.
+
+## Follow-up
+
+The [performance follow-up](../stable-tail-council/README.md) measures deferred ready-block registration and one-pass singleton refresh independently and together. It retains raw event timings, repeats the sparse tail measurements, verifies the compiled effectful Later counterexample and equality, and compares native and Wasm/browser behavior.

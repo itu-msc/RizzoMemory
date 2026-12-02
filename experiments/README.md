@@ -91,3 +91,7 @@ An independent compile-time option, `RZ_HEAP_CHANNEL_HEADS=1`, indexes distinct 
 ## Stable-tail descriptor specialization
 
 `RZ_HEAP_STABLE_TAIL=1` skips the full delta refresh when the new tail proves that its singleton trigger matches the installed subscription. Compiled `mk_sig` workloads and native mixed workloads showed about 4% lower median event time, with a repeatable sparse p95 regression. The option is off by default. See the [experiment and measurements](stable-tail/README.md).
+
+## Stable-tail performance follow-up
+
+Deferred ready-block registration removes block maintenance for temporary result signals. A separate singleton refresh decodes simple changed clocks once. The combined opt-in variant reduced compiled native median event times by about 20% versus plain ready blocks. Wasm gains were smaller, and repeated tail measurements show run-level variability. Scan remains the default. See the [performance follow-up, Council review and results](stable-tail-council/README.md).

@@ -1,0 +1,6 @@
+mode=4 EMCC_CFLAGS=-DRZ_HEAP_DEFER_BLOCKS=1
+afedf68f0f40e3f7f7b0bd4c4d0a9c69342c489767e3b04202d6b8cf6c1008a3  web/src/generated/nested.wasm
+22e5f7470c283cccb09e4a06fd285c7957ef15fef9405c058b96c292029c304b  web/src/generated/rizzo.wasm
+aafd9343ba18dbc715bf8cea9c62e2be3ef75c2a520a87df5f96bfb8ab571c82  web/src/generated/spreadsheet-counted.wasm
+52bf2f915ca590898840d97715ec868acb324a675212afb97b438f0ae97ac567  web/src/generated/spreadsheet.wasm
+dd39a0b1b52c3dc3ffb5656b60325d13ac52b944c83d7ac067bdbd3561626265  web/src/generated/todo.wasm

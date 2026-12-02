@@ -1,0 +1,154 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls  us/call  us/call  name    
+ 19.01      0.46     0.46 176513024     0.00     0.00  rz_refcount_dec
+ 16.95      0.87     0.41     4104    99.92   577.55  step
+ 12.40      1.17     0.30 58834944     0.01     0.02  rz_apply1
+ 11.99      1.46     0.29 29425664     0.01     0.01  rizz_mk_sig
+  9.92      1.70     0.24 29417472     0.01     0.07  rz_heap_advance_current
+  9.51      1.93     0.23 29417472     0.01     0.02  rizz_lifted_fun70_ALL_OWNED84
+  7.85      2.12     0.19 29425664     0.01     0.01  rz_heap_collect_clock
+  3.31      2.20     0.08 29417472     0.00     0.03  rz_advance
+  2.89      2.27     0.07      341   205.31   205.31  rz_heap_block_unlink
+  2.48      2.33     0.06 29417472     0.00     0.00  rz_heap_index_disable
+  1.65      2.37     0.04 29417472     0.00     0.00  rizz_thunk_68_ALL_OWNED86
+  1.65      2.41     0.04                             _init
+  0.41      2.42     0.01                             output_step
+  0.00      2.42     0.00     8533     0.00     0.00  rz_heap_block_rebalance
+  0.00      2.42     0.00     8200     0.00     0.00  next_event
+  0.00      2.42     0.00     8192     0.00     0.02  rizz_stable_model
+  0.00      2.42     0.00     1020     0.00     0.00  rz_heap_block_move_boundary
+  0.00      2.42     0.00        5     0.00     0.00  parse_size
+  0.00      2.42     0.00        4     0.00     0.00  allocate
+  0.00      2.42     0.00        4     0.00     0.00  now_ns
+  0.00      2.42     0.00        1     0.00     0.00  rz_init_rizzo
+
+			Call graph
+
+
+granularity: each sample hit covers 2 byte(s) for 0.41% of 2.42 seconds
+
+index % time    self  children    called     name
+                                                 <spontaneous>
+[1]     97.9    0.00    2.37                 main [1]
+                0.41    1.96    4104/4104        step [2]
+                0.00    0.00    8192/8192        rizz_stable_model [15]
+                0.00    0.00    8192/176513024     rz_refcount_dec [6]
+                0.00    0.00    4096/8200        next_event [17]
+                0.00    0.00       5/5           parse_size [19]
+                0.00    0.00       4/4           allocate [20]
+                0.00    0.00       4/4           now_ns [21]
+                0.00    0.00       1/1           rz_init_rizzo [22]
+-----------------------------------------------
+                0.41    1.96    4104/4104        main [1]
+[2]     97.9    0.41    1.96    4104         step [2]
+                0.24    1.72 29417472/29417472     rz_heap_advance_current [3]
+                0.00    0.00    4104/8200        next_event [17]
+-----------------------------------------------
+                0.24    1.72 29417472/29417472     step [2]
+[3]     81.0    0.24    1.72 29417472         rz_heap_advance_current [3]
+                0.08    0.78 29417472/29417472     rz_advance [5]
+                0.15    0.37 29417472/58834944     rz_apply1 [4]
+                0.19    0.00 29417472/29425664     rz_heap_collect_clock [9]
+                0.08    0.01 29417472/176513024     rz_refcount_dec [6]
+                0.06    0.00 29417472/29417472     rz_heap_index_disable [11]
+-----------------------------------------------
+                0.15    0.37 29417472/58834944     rz_advance [5]
+                0.15    0.37 29417472/58834944     rz_heap_advance_current [3]
+[4]     42.8    0.30    0.74 58834944         rz_apply1 [4]
+                0.23    0.29 29417472/29417472     rizz_lifted_fun70_ALL_OWNED84 [7]
+                0.15    0.02 58834944/176513024     rz_refcount_dec [6]
+                0.04    0.00 29417472/29417472     rizz_thunk_68_ALL_OWNED86 [12]
+-----------------------------------------------
+                             29417472             rz_advance [5]
+                0.08    0.78 29417472/29417472     rz_heap_advance_current [3]
+[5]     35.7    0.08    0.78 29417472+29417472 rz_advance [5]
+                0.15    0.37 29417472/58834944     rz_apply1 [4]
+                0.23    0.04 88252416/176513024     rz_refcount_dec [6]
+                             29417472             rz_advance [5]
+-----------------------------------------------
+                             176545792             rz_refcount_dec [6]
+                0.00    0.00    8192/176513024     main [1]
+                0.08    0.01 29417472/176513024     rz_heap_advance_current [3]
+                0.15    0.02 58834944/176513024     rz_apply1 [4]
+                0.23    0.04 88252416/176513024     rz_advance [5]
+[6]     21.9    0.46    0.07 176513024+176545792 rz_refcount_dec [6]
+                0.07    0.00     341/341         rz_heap_block_unlink [10]
+                0.00    0.00     680/1020        rz_heap_block_move_boundary [18]
+                             176545792             rz_refcount_dec [6]
+-----------------------------------------------
+                0.23    0.29 29417472/29417472     rz_apply1 [4]
+[7]     21.5    0.23    0.29 29417472         rizz_lifted_fun70_ALL_OWNED84 [7]
+                0.29    0.00 29417472/29425664     rizz_mk_sig [8]
+-----------------------------------------------
+                0.00    0.00    8192/29425664     rizz_stable_model [15]
+                0.29    0.00 29417472/29425664     rizz_lifted_fun70_ALL_OWNED84 [7]
+[8]     12.0    0.29    0.00 29425664         rizz_mk_sig [8]
+-----------------------------------------------
+                             29425664             rz_heap_collect_clock [9]
+                0.00    0.00    8192/29425664     rizz_stable_model [15]
+                0.19    0.00 29417472/29425664     rz_heap_advance_current [3]
+[9]      7.9    0.19    0.00 29425664+29425664 rz_heap_collect_clock [9]
+                             29425664             rz_heap_collect_clock [9]
+-----------------------------------------------
+                0.07    0.00     341/341         rz_refcount_dec [6]
+[10]     2.9    0.07    0.00     341         rz_heap_block_unlink [10]
+                0.00    0.00     341/8533        rz_heap_block_rebalance [16]
+-----------------------------------------------
+                0.06    0.00 29417472/29417472     rz_heap_advance_current [3]
+[11]     2.5    0.06    0.00 29417472         rz_heap_index_disable [11]
+-----------------------------------------------
+                0.04    0.00 29417472/29417472     rz_apply1 [4]
+[12]     1.7    0.04    0.00 29417472         rizz_thunk_68_ALL_OWNED86 [12]
+-----------------------------------------------
+                                                 <spontaneous>
+[13]     1.7    0.04    0.00                 _init [13]
+-----------------------------------------------
+                                                 <spontaneous>
+[14]     0.4    0.01    0.00                 output_step [14]
+-----------------------------------------------
+                0.00    0.00    8192/8192        main [1]
+[15]     0.0    0.00    0.00    8192         rizz_stable_model [15]
+                0.00    0.00    8192/29425664     rizz_mk_sig [8]
+                0.00    0.00    8192/29425664     rz_heap_collect_clock [9]
+                0.00    0.00    8192/8533        rz_heap_block_rebalance [16]
+-----------------------------------------------
+                                 340             rz_heap_block_rebalance [16]
+                0.00    0.00     341/8533        rz_heap_block_unlink [10]
+                0.00    0.00    8192/8533        rizz_stable_model [15]
+[16]     0.0    0.00    0.00    8533+340     rz_heap_block_rebalance [16]
+                0.00    0.00     340/1020        rz_heap_block_move_boundary [18]
+                                 340             rz_heap_block_rebalance [16]
+-----------------------------------------------
+                0.00    0.00    4096/8200        main [1]
+                0.00    0.00    4104/8200        step [2]
+[17]     0.0    0.00    0.00    8200         next_event [17]
+-----------------------------------------------
+                0.00    0.00     340/1020        rz_heap_block_rebalance [16]
+                0.00    0.00     680/1020        rz_refcount_dec [6]
+[18]     0.0    0.00    0.00    1020         rz_heap_block_move_boundary [18]
+-----------------------------------------------
+                0.00    0.00       5/5           main [1]
+[19]     0.0    0.00    0.00       5         parse_size [19]
+-----------------------------------------------
+                0.00    0.00       4/4           main [1]
+[20]     0.0    0.00    0.00       4         allocate [20]
+-----------------------------------------------
+                0.00    0.00       4/4           main [1]
+[21]     0.0    0.00    0.00       4         now_ns [21]
+-----------------------------------------------
+                0.00    0.00       1/1           main [1]
+[22]     0.0    0.00    0.00       1         rz_init_rizzo [22]
+-----------------------------------------------
+
+Index by function name
+
+  [13] _init                   [8] rizz_mk_sig            [16] rz_heap_block_rebalance (heap_blocks.h)
+  [20] allocate (bench.c)     [15] rizz_stable_model      [10] rz_heap_block_unlink (heap_blocks.h)
+  [17] next_event (bench.c)   [12] rizz_thunk_68_ALL_OWNED86 [9] rz_heap_collect_clock (heap_index.h)
+  [21] now_ns (bench.c)        [5] rz_advance (heap.h)    [11] rz_heap_index_disable (heap_index.h)
+  [14] output_step (bench.c)   [4] rz_apply1 (core.h)     [22] rz_init_rizzo (rizzo.h)
+  [19] parse_size (bench.c)    [3] rz_heap_advance_current (heap.h) [6] rz_refcount_dec (core.h)
+   [7] rizz_lifted_fun70_ALL_OWNED84 [18] rz_heap_block_move_boundary (heap_blocks.h) [2] step (bench.c)
