@@ -219,3 +219,12 @@ RIZZO_REUSE_MODE=drop-guided RZ_HEAP_SCHEDULER=4 \
 
 The combined web verification used an equivalent temporary `EMCC` wrapper
 that appends both C defines to every invocation. No runtime source was edited.
+
+## Council hardening
+
+The fresh-token name collision identified during review was fixed in
+`205dba3`. The prior generated-C and runtime hashes, and every one of the 72
+counted profiles, match the post-fix count run exactly. The timing
+measurements remain those of `def51e1`. See [Council review](council-review.md)
+and [post-fix verification](council-verification.json) for the reproduction,
+additional tests and evidence.
