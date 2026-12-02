@@ -212,3 +212,21 @@ Run the counted comparison in an active toolchain:
 ```bash
 python3 experiments/perceus/bench.py --output /tmp/perceus-counts.json
 ```
+
+The [combined count run](combined-counts.json) enabled destination
+passing with drop-guided reuse and scheduler 4. All 16 reactive
+case-mode pairs passed. The Perceus savings relative to destination
+passing alone were identical: 8,448 raw pointer operations in mixed,
+3,584 generated immediate operations in map-signal and 1,216 in mixed.
+No new unique paths appeared in mk or list-heavy.
+
+The [native regression](regression.py) checks the actual generated C
+and runs 96 ASan/UBSan configurations with leak detection. It spans
+all four Perceus modes, all three reuse policies, schedulers 0 and 4,
+destination passing off and on, and both signal layouts. It checks
+aliasing across physical slots, repeated projections and output
+arguments, shared fallback, partial transfer and immediate signal
+unlink before the next effectful callback, structural equality,
+PAPs and globals. Every drop-enabled configuration observes 11
+unique transfers, 11 shared fallbacks and four signal-parent
+fallbacks. See [the transcript](regression-verification.txt).
