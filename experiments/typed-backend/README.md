@@ -2,8 +2,9 @@
 
 This experiment tests the existing boxed C ABI at compiler commit
 `e03ba81b77f95180d3f58a2ba7ea7d5fa29ca87e`, with eager reuse and
-Perceus off or immediate. It does not change the compiler or runtime.
-No performance samples have been collected.
+Perceus off or immediate. The initial baseline leaves the compiler
+and runtime unchanged. Later sections cover the opt-in compiler
+prototype and serial timing results.
 
 ## Reproduce
 
@@ -307,7 +308,7 @@ Reproduce with the active toolchain:
 opam exec -- dune build
 RIZZO_TYPED_BACKEND=int opam exec -- dune runtest --force
 RIZZO_TYPED_BACKEND=int opam exec -- bash src/test/run_scheduler_tests.sh --sanitize
-python3 experiments/typed-backend/regression.py
+python3 experiments/typed-backend/regression.py --logs "$(mktemp -d /tmp/rizzo-typed-regression.XXXXXX)/logs"
 ```
 
 ### Actual compiler timing
