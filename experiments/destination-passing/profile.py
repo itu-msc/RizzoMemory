@@ -248,6 +248,7 @@ def main():
     parser.add_argument("--mode", action="append", choices=MODES)
     parser.add_argument("--case", action="append", choices=CASES)
     parser.add_argument("--sanitize", action="store_true")
+    parser.add_argument("--wasm", action="store_true", help="Count the compiled host in Emscripten/Node instead of native C")
     parser.add_argument("--timing-repetitions", "--repetitions", type=int, default=0,
                         help="Number of paired uninstrumented O3 timing runs per case (default: 0)")
     parser.add_argument("--cpu", type=int, help="CPU for benchmark subprocesses (default: last allowed CPU)")
@@ -255,14 +256,18 @@ def main():
     baseline_path = HERE / "baseline.json"
     if args.output.resolve() in (baseline_path.resolve(), (HERE / "model.rizz").resolve()):
         parser.error("Choose a new output path; preserve baseline.json and model.rizz")
+    if args.wasm and (args.sanitize or args.timing_repetitions):
+        parser.error("Wasm profile supports untimed counts only")
     if args.timing_repetitions < 0 or (args.sanitize and args.timing_repetitions):
         parser.error("Timing requires nonnegative repetitions and a nonsanitized O3 build")
     allowed_cpus = sorted(os.sched_getaffinity(0))
     cpu = args.cpu if args.cpu is not None else allowed_cpus[-1]
     if cpu not in allowed_cpus:
         parser.error(f"CPU {cpu} is outside allowed affinity {allowed_cpus}")
-    cc = shlex.split(os.environ.get("CC", "cc"))
+    cc = shlex.split(os.environ.get("EMCC", "emcc") if args.wasm else os.environ.get("CC", "cc"))
     flags = ["-O3", "-std=c11"]
+    if args.wasm:
+        flags += ["-sENVIRONMENT=node", "-sEXIT_RUNTIME=1"]
     if args.sanitize:
         flags = ["-O1", "-g", "-std=c11", "-fno-omit-frame-pointer", "-fsanitize=address,undefined",
                  "-fno-sanitize-recover=all", "-fno-pie", "-no-pie"]
@@ -275,7 +280,7 @@ def main():
     def execute(cmd, benchmark=False, **kwargs):
         command = [str(x) for x in cmd]
         if benchmark:
-            command = affinity_prefix + command
+            command = affinity_prefix + (["node"] if args.wasm else []) + command
         commands.append(command)
         try:
             result = run(command, **({"capture_output": True, "text": True} if benchmark else kwargs))
@@ -300,7 +305,8 @@ def main():
         profile.mkdir()
         instrument_runtime(d / "runtime")
         sites = instrument_generated(d / "model.c", profile / "model.c")
-        results = {"working_tree_status": execute(["git", "status", "--porcelain"], capture_output=True, text=True).stdout,
+        results = {"target": "wasm-node" if args.wasm else "native",
+                   "working_tree_status": execute(["git", "status", "--porcelain"], capture_output=True, text=True).stdout,
                    "git_head": execute(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
                    "compiler": execute([*cc, "--version"], capture_output=True, text=True).stdout.splitlines()[0],
                    "flags": flags, "counted_extra_flags": ["-DDP_PROFILE", "-DRZ_HEAP_STATS"],
@@ -325,8 +331,9 @@ def main():
                    "cases": {}, "timing": {}}
         plain, counted = {}, {}
         for mode in modes:
-            plain[mode] = d / f"plain-{mode}"
-            counted[mode] = d / f"counted-{mode}"
+            suffix = ".cjs" if args.wasm else ""
+            plain[mode] = d / f"plain-{mode}{suffix}"
+            counted[mode] = d / f"counted-{mode}{suffix}"
             for binary, includes, extra in [
                 (plain[mode], [d, RUNTIME], []),
                 (counted[mode], [profile, d / "runtime"], results["counted_extra_flags"]),
@@ -352,7 +359,7 @@ def main():
                 baseline_profile = baseline["cases"][case][old_mode]["profile"]
                 same_workload(raw, baseline_profile)
                 assert raw["event_delta"]["advances"] == baseline_profile["event_delta"]["advances"]
-                if mode == old_mode:
+                if mode == old_mode and not args.wasm:
                     # The preserved baseline measures the same event region,
                     # even though the new profiler also counts runtime setup lists.
                     for key, value in baseline_profile["event_delta"].items():
