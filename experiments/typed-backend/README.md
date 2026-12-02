@@ -309,3 +309,52 @@ RIZZO_TYPED_BACKEND=int opam exec -- dune runtest --force
 RIZZO_TYPED_BACKEND=int opam exec -- bash src/test/run_scheduler_tests.sh --sanitize
 python3 experiments/typed-backend/regression.py
 ```
+
+### Actual compiler timing
+
+The serial run used 12 alternating pairs per case, 1,000,000
+inputs per sample, GCC O3 and CPU 4. No other benchmark or heavy
+build ran in the companion lane during measurement. All generated
+C, assembly, size and oracle records match the count-only run.
+The modes compare typed int against typed off with the same
+Perceus setting. Ratios are medians of paired sample ratios.
+The maximum is also shown; with 12 samples it is the nearest-rank
+p95.
+
+| Workload | Scope | Perceus off median (max) | Perceus immediate median (max) |
+|---|---|---:|---:|
+| chain | Kernel loop | 0.985 (1.063) | 1.002 (1.113) |
+| direct | Kernel loop | 0.331 (0.346) | 0.910 (1.010) |
+| recursive | Process | 0.993 (1.232) | 0.999 (1.291) |
+| wide | Kernel loop | 0.229 (0.275) | 0.209 (0.226) |
+| mixed | Process | 1.006 (1.075) | 0.982 (1.013) |
+| closure | Process | 0.963 (0.983) | 1.027 (1.040) |
+| poly | Process | 0.971 (1.077) | 0.996 (1.007) |
+| poly-box | Process | 0.962 (1.027) | 0.987 (1.020) |
+| reactive | Process | 1.004 (1.437) | 1.005 (1.360) |
+
+Against Perceus immediate, the typed wide kernel takes 79.1%
+less time at the paired median, with every observed ratio below
+0.23. The direct kernel takes 9.0% less time at the median, but
+one measured ratio reaches 1.01. Against Perceus off, direct
+and wide take 66.9% and 77.1% less time. These are results for
+the measured call-and-store loops, not general application-time
+speedups. The chain control has no material gain, consistent
+with the assembly evidence. Mixed, recursive, closure,
+polymorphic and reactive process measurements establish no
+consistent general advantage. The reactive path's median is
+essentially unchanged with either Perceus setting.
+
+The compiler prototype is justified as an opt-in mode for
+straight-line monomorphic integer call groups. Do not generalize
+the wide-call microbenchmark to all integer code. Keep the
+default boxed backend, the fallback body and the generic ABI.
+Possible next questions include reducing duplicate fallback code
+and obtaining explicit representation facts at lifted callback
+sites, but neither is required or justified by this experiment.
+
+Raw evidence: [prototype-timing.json.gz](prototype-timing.json.gz).
+
+```sh
+python3 experiments/typed-backend/prototype.py --timing --pairs 12 --iterations 1000000 --cpu 4 --output /tmp/typed-backend-timing.json
+```
