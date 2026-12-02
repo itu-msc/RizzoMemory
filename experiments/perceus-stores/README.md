@@ -196,3 +196,36 @@ also match. The prior four compiler Perceus modes generated identical
 C to pinned `16bcd28` in all 120 comparisons (three reuse policies,
 ten fixtures). CLI precedence, default behavior and invalid values
 were checked through the real compiler.
+
+## Count verification
+
+[counts.json](counts.json) measures executed source-level payload
+assignment statements, metadata assignments, raw and box RC operations
+and allocation calls in the instrumented runtime. It does not count
+CPU instructions. All 240 case-mode comparisons pass the independent
+value and retained-input oracles. All 120 paired comparisons preserve
+RC counts, allocation counts and bytes, metadata assignments, digest
+and the selected reuse sites. The 144 comparable profiles match the
+pinned RC/allocation/digest oracle.
+
+Drop-guided drop versus drop-stores:
+
+| Workload | Payload writes before | After | Masked hits |
+|---|---:|---:|---:|
+| Unique map | 128 | 128 | 0 |
+| Unique append | 128 | 64 | 64 |
+| Shared append | 128 | 128 | 0 |
+| Unique reverse | 128 | 64 | 64 |
+| Shared reverse | 128 | 128 | 0 |
+| Unique path-tree update | 28 | 6 | 6 |
+| Shared path-tree update | 28 | 28 | 0 |
+| Conditional BST update | 25 | 25 | 0 |
+| Mixed reactive events | 50,304 | 50,304 | 0 |
+| List-heavy reactive events | 168,448 | 168,448 | 0 |
+
+The counts match the predicted narrow opportunities exactly. For
+the signal-origin ordinary reuse control, the emitted masked site
+rejects the nonordinary token, performs all five payload writes and
+preserves retirement. Disabled reuse produces no selected reset
+site. The earlier Perceus child-transfer and immediate modes retain
+their previous RC savings; none are attributed to §2.5.
