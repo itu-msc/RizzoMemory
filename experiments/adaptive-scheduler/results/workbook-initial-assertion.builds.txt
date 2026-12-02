@@ -1,0 +1,95 @@
+baa7d65ebdeb83ed3056056e888d5871f92472a5
+reuse_mode=eager
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)
+Copyright (C) 2025 the Emscripten authors (see AUTHORS.txt)
+This is free and open source software under the MIT license.
+There is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+e2019201ac43334f46ab627d004963feed9b8b2cb8ff7f6177a0c6ddd20f04e5  src/runtime/allocation.h
+27c198d6d6ce384d54df25780f761811630e6067150782b6b941900a88010163  src/runtime/builtins.h
+274bf9927dcdf2ed8d177f6440160eb88f98112f14e202f8b9d36f96085cbd5e  src/runtime/channel.h
+1af473f23869384aff8b9889ff0d9d851b00dd15a766eae7e2559e2b0ed4984a  src/runtime/core.h
+e85f3280cf279a542ed804ebb6a4fb3f5e2e138ea5be0a7cf6243a66d5a7ce19  src/runtime/heap.h
+7aad070836add83bf6c92d49a62c8ef638a057feb3423ae577d293fe195c79d4  src/runtime/heap_blocks.h
+150610e0abff70b4debc0404a55afea38f8cfd51d0efbbe56943d93a0c19381c  src/runtime/heap_index.h
+c8baba4a9e734b541633b45aefdf74853b0ffe3df0fb43978aba89e4141d60e7  src/runtime/later.h
+00895b3fd4e1e7516f22575d4aae6af3150b49ef37cd5b0dfddc064964447c02  src/runtime/os.h
+45d62925bc79139d7f26062181d95543be3f0265f2b1af0da0c3a269eca9458a  src/runtime/print.h
+ce3401c6c3099b2fc99045d3745e1d31720c07391168dbc0d578cc5cbf7f5656  src/runtime/rizzo.h
+faef5b9f1b42bbc117b590bd9acf9ca73e9d8fd02dba46baa531e7d70be10ddd  src/runtime/tcp.h
+c30b02edba8d2413cd91560f3a436e2afa811eaee45f311acab04d2dcd4b5438  src/runtime/timer.h
+60fade5dd4b3d40e2a940688d2a48601bf39e706c0fd5116f67a3119ffcb1844  src/lib/backend_c.ml
+5fc6faf580bfb0c0219afeaadc53c24495ea9f28955e3519e7ccdfb8d8c09e4d  web/spreadsheet-host.c
+b3ff58a879a0b92a0d5a5940e1a62cf64ea89062e6094923d79562dd864e6acc  web/spreadsheet.rizz
+scan scheduler=0 -DRZ_HEAP_SCAN_BUDGET=0 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-scan/spreadsheet.c
+3b2931da62c93dc23c7ae4ba872e118773ed578da3dd9cc7e1c11e4bdcd6b63f  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/scan/spreadsheet-counted.wasm
+b971e5af5d93f763265df58bd5048ca5a8a2c1b30bcbaff79f5d59e11837b5c6  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/scan/spreadsheet.wasm
+scan-dest scheduler=0 -DRZ_HEAP_SCAN_BUDGET=0 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-scan-dest/spreadsheet.c
+13116544be00368e5c0bd7c2fb32d2f597df9c740bd80cd18160daa428d984ba  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/scan-dest/spreadsheet-counted.wasm
+a8f7191da71cd36deea7ddf9ae8f0dab334df4127dcbb7dcd9ee63b9aba995bb  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/scan-dest/spreadsheet.wasm
+delta scheduler=3 -DRZ_HEAP_SCAN_BUDGET=0 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-delta/spreadsheet.c
+126dafce0242c109471c292639b66641b4f44ea92922b5b0b52ee3782990530f  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/delta/spreadsheet-counted.wasm
+2555754e71ab3544a9ba91bd67899a6e44eb5742ce9763992e9c1f9471346014  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/delta/spreadsheet.wasm
+delta-single-dest scheduler=3 -DRZ_HEAP_SCAN_BUDGET=0 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-delta-single-dest/spreadsheet.c
+d6cc76db5f3e326ea60d55ef21c1121a7166529e9abc8a25c10dce16675313fd  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/delta-single-dest/spreadsheet-counted.wasm
+49f8245834a9664852dbb9d5820b16ecfc58d4d15fce499a5b25a9a945f843b6  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/delta-single-dest/spreadsheet.wasm
+ready-blocks scheduler=4 -DRZ_HEAP_SCAN_BUDGET=0 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-ready-blocks/spreadsheet.c
+508e013d8424475caff5dbb092a4206d8db2b34b2fafcaec715ce2e70ca797f2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/ready-blocks/spreadsheet-counted.wasm
+017228474f4db46d005e6ac17b26fc4c454db06d27d999f3738c455a829ecf75  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/ready-blocks/spreadsheet.wasm
+deferred-single-dest scheduler=4 -DRZ_HEAP_SCAN_BUDGET=0 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-deferred-single-dest/spreadsheet.c
+e0d8f95c4fd4adccdf01b10b9625ea66f135383ce07a380b1f1e766b1c7a9b1e  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/deferred-single-dest/spreadsheet-counted.wasm
+24b10e3a486f9df28b4cd358a7289730db0d192a1ce4befbaf944491c64c17b5  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/deferred-single-dest/spreadsheet.wasm
+heads-deferred-single-dest scheduler=4 -DRZ_HEAP_SCAN_BUDGET=0 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=1
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-heads-deferred-single-dest/spreadsheet.c
+314559423a73a7a23540a9274d44293d0a94755c1a91ad76b2c3ee48f50f687d  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/heads-deferred-single-dest/spreadsheet-counted.wasm
+5a4a0eef839b22a76f99c3aca09964e43bcdff6e486ad0645cd58ff8c80f6e11  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/heads-deferred-single-dest/spreadsheet.wasm
+budgetscan scheduler=4 -DRZ_HEAP_SCAN_BUDGET=-1 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budgetscan/spreadsheet.c
+ed053a6fd4dccd0ecbe9418f74b222149150381a8ae7d6cd2e59702c996d6efb  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budgetscan/spreadsheet-counted.wasm
+9fe5615e95bc085d5b8ccc304173a9f4f410365ce27871491b2cf6399a548a1f  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budgetscan/spreadsheet.wasm
+budget5 scheduler=4 -DRZ_HEAP_SCAN_BUDGET=5 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budget5/spreadsheet.c
+a1d5a7d153b4d1dcfedd7630a94c9c30b769dfe53b43d30e2a1bb30685b4bf15  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget5/spreadsheet-counted.wasm
+b442c1687cdbc04c87de41243040b2f40573e0425c50a83d012333eabaf0dc4a  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget5/spreadsheet.wasm
+budget10 scheduler=4 -DRZ_HEAP_SCAN_BUDGET=10 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budget10/spreadsheet.c
+2b9fce19e53988030ccbda301b6312dc7de39bb7bf8136b01b24c89a7bb26f01  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget10/spreadsheet-counted.wasm
+760a39630694a8429081e60d7ba213b9b7ff92d4473d0cd9625c3266a5acbbff  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget10/spreadsheet.wasm
+budget20 scheduler=4 -DRZ_HEAP_SCAN_BUDGET=20 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budget20/spreadsheet.c
+a5e3566be35f2a2703e28805ac948a50c9dab4d9c260a9afab69b577d5cacde7  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget20/spreadsheet-counted.wasm
+a2ac6101832b9d8e5e89693f87b3b722820461b71cf809875f884ea4b7081eb3  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget20/spreadsheet.wasm
+budget40 scheduler=4 -DRZ_HEAP_SCAN_BUDGET=40 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budget40/spreadsheet.c
+59c0bc5299e03cca4d0e6423ff12839098a4133c5cfea55bda0456deb2b1c5ce  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget40/spreadsheet-counted.wasm
+3e827adde21803f9a8f313f18b9ebb7ff2b69b0f162dc24748fedfa21d9c6f47  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget40/spreadsheet.wasm
+budget80 scheduler=4 -DRZ_HEAP_SCAN_BUDGET=80 -DRZ_HEAP_DESTINATION=0 -DRZ_HEAP_DEFER_BLOCKS=0 -DRZ_HEAP_STABLE_TAIL=0 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budget80/spreadsheet.c
+f84a431702313cd5e732c5fb6c42614aa12d9c9e42af19d3d00675d382d794f8  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget80/spreadsheet-counted.wasm
+caf85525d049b9dab2d711640f27e0be9612536e25c31ea6cc808ae96cc05fd8  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget80/spreadsheet.wasm
+budgetscan-deferred-single-dest scheduler=4 -DRZ_HEAP_SCAN_BUDGET=-1 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budgetscan-deferred-single-dest/spreadsheet.c
+76aa2a68d54b6cdf46b7067e6845118ab6ed99762e11184ade031a141767fd27  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budgetscan-deferred-single-dest/spreadsheet-counted.wasm
+8b1839696a80cb71f522f12b6d5da51f41135c1ee1d1ddc7531f3aac51930687  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budgetscan-deferred-single-dest/spreadsheet.wasm
+budget5-deferred-single-dest scheduler=4 -DRZ_HEAP_SCAN_BUDGET=5 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budget5-deferred-single-dest/spreadsheet.c
+971e4c681eecdc81a351fc7b46b6052fffa5281068fa6f3661ec64538e22e5ab  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget5-deferred-single-dest/spreadsheet-counted.wasm
+3019ee190fcdff535291054063549165173f2d9442251e89c52cfe7fd6ecf397  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget5-deferred-single-dest/spreadsheet.wasm
+budget20-deferred-single-dest scheduler=4 -DRZ_HEAP_SCAN_BUDGET=20 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budget20-deferred-single-dest/spreadsheet.c
+187e7d1750db9a96dc68880d142f848c827bc010c27f1959b902c35cca552a0d  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget20-deferred-single-dest/spreadsheet-counted.wasm
+4040fd04351e87ec45b529ea6f17438d152120ad43bd70faa04e7a45713f2f83  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget20-deferred-single-dest/spreadsheet.wasm
+budget80-deferred-single-dest scheduler=4 -DRZ_HEAP_SCAN_BUDGET=80 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=0
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-budget80-deferred-single-dest/spreadsheet.c
+12b2a81682052ac89e7420d631679ec688cd77585532b260f2651de4e2f65035  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget80-deferred-single-dest/spreadsheet-counted.wasm
+e0cf054854d78ce5607278bd8612808c8d9d99e84b8bdebe96d02da0b6e3d289  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/budget80-deferred-single-dest/spreadsheet.wasm
+heads-budget20-deferred-single-dest scheduler=4 -DRZ_HEAP_SCAN_BUDGET=20 -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=1
+3ce811d859f9bb0e354c19af51710a42bb55b85696d2670cfd4c85bd61e83ec2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/c-heads-budget20-deferred-single-dest/spreadsheet.c
+fa3daa0fd4e5134c037b18bdaaa952d1d6be15df8aa29d5608035a827dcc78c2  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/heads-budget20-deferred-single-dest/spreadsheet-counted.wasm
+4d63248cd009e767f5c1988a4c221873e6950959119c16a1ed828d053d9bdf63  /tmp/rizzo-adaptive.JdaViX/rizzo-combined-wasm.UAT2fB/heads-budget20-deferred-single-dest/spreadsheet.wasm

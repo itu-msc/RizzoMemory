@@ -38,6 +38,13 @@ def load(path):
             for e in a["event_counts"]:
                 if mode.startswith("eager/4"):
                     assert e["fallbacks"] == e["budget_seed_scans"] + e["budget_notify_scans"]
+                    assert e["fallbacks"] <= 1
+                    assert e["budget_forced_scans"] == int(flags["scan_budget"] == -1)
+            base_mode = re.sub(r"-budget(?:scan|\d+)", "", mode)
+            if base_mode in variants and base_mode != mode:
+                base = variants[base_mode]["profile"]
+                for key in ("malloc_calls", "pointer_inc", "pointer_dec", "stage_results"):
+                    assert a["event_delta"][key] == base["event_delta"][key]
     return j
 
 
@@ -170,13 +177,37 @@ def predictor(j):
                 (mean(med[queue]), mean(med[scan]), mean(map(min, zip(med[queue], med[scan], strict=True))),
                  *(predict(p) for p in (5, 10, 20, 40, 80))))]))
 
+
+def compare_workbook(count_path, timing_path):
+    def workbook(path):
+        path = Path(path)
+        with (gzip.open(path, "rt") if path.suffix == ".gz" else path.open()) as f:
+            return json.load(f)
+    a, b = workbook(count_path), workbook(timing_path)
+    assert a["metadata"]["eventTraceSha256"] == b["metadata"]["eventTraceSha256"]
+    for key in ("experimentFlags", "schedulerModes"):
+        assert all(a["metadata"][key][k] == v for k, v in b["metadata"][key].items())
+    n = 0
+    for x, y in zip(a["cases"], b["cases"], strict=True):
+        assert (x["rows"], x["scenario"]) == (y["rows"], y["scenario"])
+        for mode, v in y["engines"].items():
+            assert x["engines"][mode]["counters"] == v["counters"]
+            n += 1
+    mismatches = [k for k, v in b["metadata"]["artifactSha256"].items()
+                  if a["metadata"]["artifactSha256"][k] != v]
+    print(f"{n} workbook timing/count case/variant counter snapshots, digests and flags match; "
+          f"{len(mismatches)} separately built artifact hashes differ")
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("native")
     p.add_argument("--wasm")
     p.add_argument("--sanitized")
     p.add_argument("--timing")
+    p.add_argument("--workbook", nargs=2, metavar=("COUNTS", "TIMING"))
     args = p.parse_args()
+    if args.workbook:
+        compare_workbook(*args.workbook)
     native = load(args.native)
     for kind, path in (("Wasm", args.wasm), ("sanitized", args.sanitized), ("timing", args.timing)):
         if path:

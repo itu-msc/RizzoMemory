@@ -1,0 +1,2 @@
+102 native/Wasm case/variant pairs matched actual configuration, digest, per-event scheduler counts and comparable allocation/RC counts
+30 native/sanitized case/variant pairs matched actual configuration, digest, per-event scheduler counts and comparable allocation/RC counts
