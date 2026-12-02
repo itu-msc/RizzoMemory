@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import statistics as st
 import subprocess
@@ -97,6 +98,35 @@ def timing(j):
 
 
 
+
+def switch_cost(j):
+    """Compare the same event positions against both static paths."""
+    print("\nSwitch cost: paired mean net delta vs indexed scan and static queue")
+    print("case,mode,phase,events,delta_vs_indexed_scan_us,delta_vs_queue_us,mean_discarded,mean_scan_visits")
+    for case, data in j["timing"].items():
+        samples = data["event_ns"]
+        for name, runs in samples.items():
+            if not re.search(r"-budget\d+", name):
+                continue
+            queue = re.sub(r"-budget\d+", "", name)
+            scan = re.sub(r"-budget\d+", "-budgetscan", name)
+            if queue not in samples or scan not in samples:
+                continue
+            counts = j["cases"][case][name]["profile"]["event_counts"]
+            for phase in ("seed", "notify", "none"):
+                ix = [i for i, e in enumerate(counts)
+                      if (phase == "seed" and e["budget_seed_scans"])
+                      or (phase == "notify" and e["budget_notify_scans"])
+                      or (phase == "none" and not (e["budget_seed_scans"] or e["budget_notify_scans"]))]
+                if not ix:
+                    continue
+                def delta(ref):
+                    return st.median(st.mean(run[i] - base[i] for i in ix)
+                                     for run, base in zip(runs, samples[ref], strict=True)) / 1000
+                print(",".join([case, name, phase, str(len(ix)), f"{delta(scan):.5f}", f"{delta(queue):.5f}",
+                                f"{st.mean(counts[i]['discarded_candidates'] for i in ix):.2f}",
+                                f"{st.mean(counts[i]['scan_visits'] for i in ix):.2f}"]))
+
 def predictor(j):
     """Offline hypothetical choices: no overhead, frozen traces, no tuning claim."""
     print("\nOffline predictor: median event-position times; indexed scan vs indexed queue")
@@ -155,6 +185,7 @@ def main():
             if kind == "timing":
                 timing(other)
                 predictor(other)
+                switch_cost(other)
 
 
 if __name__ == "__main__":
