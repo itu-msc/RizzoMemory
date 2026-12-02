@@ -180,3 +180,50 @@ calls to other eligible helpers. Keep all other paths boxed, with
 the original entry point available for closure use and a fallback
 for non-integer boxes. No Boolean, generic equality, effectful,
 recursive branch, constructor or signal layout change is required.
+
+## Compiler prototype
+
+The compiler prototype starts at `d78decf`. Select it with
+`--typed-backend int` or `RIZZO_TYPED_BACKEND=int`. The default
+is `off`; explicit CLI or API selection overrides the environment.
+The mode is independent of reuse and Perceus settings.
+
+The analysis in [typed_backend.ml](../../src/lib/typed_backend.ml)
+uses the existing declaration provenance checks to establish
+exact `TInt` parameter and return types on original functions.
+It does not treat the earlier Perceus `Immediate` classification
+as an integer representation proof. It rejects duplicate names,
+unproven declarations and local names that could denote functions
+or global values. The RC body must consist of integer constants,
+locals, pure saturated add/sub/mul, calls to previously proven
+helpers, integer-only RC operations and a return. Starting the
+selection fixed point with no helpers excludes direct-call cycles.
+No branches, closures, projections, managed values, generic
+equality or unknown calls qualify.
+
+The C backend emits private static `int64_t` helpers. Raw calls
+inside those helpers pass raw integers and return an integer.
+They retain the original RC instruction order of evaluation and
+omit only no-op RC operations on proven integer values. Integer
+constants and arithmetic operands use explicit 64-bit types.
+Every public generated function retains the original boxed
+signature and body. The integer entry guard checks arity and box
+kind before calling the helper and boxing its result. The
+unchanged original body is the fallback. The helper proof is
+restricted to defined integer arithmetic; no overflow semantics,
+division diagnostics or Boolean runtime behavior changes.
+
+All calls outside eligible helper bodies keep the boxed ABI,
+including higher-order values, partial applications, polymorphic
+functions, signal continuations and mixed constructors. An
+eligible function called through the boxed ABI can still take
+its guarded raw path. The fallback and helper both preserve
+the body's result on valid source inputs. No new heap
+allocation or representation change is involved.
+
+Remaining obligations include proving the declaration identity and
+actual arity correspondence through future lowering changes, raw
+local facts at every use, the boxed entry guard, integer operation
+equivalence, and no observable allocation, effect, RC or heap
+publication difference. These are compiler design arguments, not
+a machine-checked proof of arbitrary program semantics.
