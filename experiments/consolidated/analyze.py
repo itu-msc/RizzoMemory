@@ -71,7 +71,7 @@ def compare(native, other, kind):
                 for phase in ("setup", "events", "teardown"):
                     assert a[phase] == b[phase]
             n += 1
-    print(f"{n} comparable native/{kind} profile pairs matched", file=sys.stderr)
+    print(f"{n} comparable {native['target']}/{other['target']} {kind} profile pairs matched", file=sys.stderr)
 
 
 def compare_prior(native):
@@ -101,14 +101,45 @@ def compare_prior(native):
         print("count difference:", *item, file=sys.stderr)
 
 
+
+def store_pairs(j):
+    total = 0
+    for case, variants in j["cases"].items():
+        for name, r in variants.items():
+            reuse, perceus, runtime = name.split("/")
+            if not perceus.endswith("-stores"):
+                continue
+            base = "/".join((reuse, perceus.removesuffix("-stores"), runtime))
+            if base not in variants:
+                continue
+            a = variants[base]["profile"]["event_delta"]
+            b = r["profile"]["event_delta"]
+            for k in CROSS_TARGET:
+                if k not in ("ordinary_payload_stores", "omitted_payload_stores"):
+                    assert a[k] == b[k], (case, name, k)
+            assert a["ordinary_payload_stores"] - b["ordinary_payload_stores"] == b["omitted_payload_stores"]
+            pa,pb = variants[base]["profile"],r["profile"]
+            assert pa["events"]["profile"]["counts"]["peak_requested_bytes"] == pb["events"]["profile"]["counts"]["peak_requested_bytes"]
+            total += 1
+    print(f"{total} store-only pairs preserve allocation, RC and peak requested bytes; the payload-store difference equals the omission count", file=sys.stderr)
+
 def metrics(p, runs):
     e = p["event_delta"]
     raw = sorted(x for run in runs for x in run)
     n = len(raw)
     mean_ns = st.median(st.mean(r) for r in runs)
     p95 = raw[math.ceil(n * .95)-1]
+    suffix = [run[len(run)//4:] for run in runs]
+    suffix_raw = sorted(v for run in suffix for v in run)
+    tail_by_run = [sum(v >= p95 for v in run) for run in runs]
     return {
         "mean_us": mean_ns/1000, "p95_us": p95/1000,
+        "suffix_mean_us": st.median(st.mean(run) for run in suffix)/1000,
+        "suffix_p95_us": suffix_raw[math.ceil(len(suffix_raw)*.95)-1]/1000,
+        "pooled_tail_count": sum(tail_by_run),
+        "first_quarter_tail_count": sum(v >= p95 for run in runs for v in run[:len(run)//4]),
+        "largest_run_tail_count": max(tail_by_run),
+        "max_event_us": raw[-1]/1000,
         "malloc_requests": e["malloc_calls"],
         "rc_mutations": e["pointer_inc"] + e["pointer_dec"] + e["parent_zero_writes"],
         "peak_bytes": p["events"]["profile"]["counts"]["peak_requested_bytes"],
@@ -164,6 +195,7 @@ def main():
     args = p.parse_args()
     j = load(args.native)
     compare_prior(j)
+    store_pairs(j)
     w = load(args.wasm) if args.wasm else None
     if w: compare(j,w,"Wasm")
     if args.sanitized: compare(j,load(args.sanitized),"sanitized")

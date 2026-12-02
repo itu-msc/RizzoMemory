@@ -1,0 +1,14 @@
+eager/off/0
+eager/off/0-dest
+eager/off/3-single-dest
+eager/off/4-defer-single-dest
+eager/both-stores/4-defer-single-dest
+eager/both-stores/0-dest
+eager/both-stores/3-single-dest
+hybrid/off/4-defer-single-dest
+hybrid/both/4-defer-single-dest
+hybrid/both-stores/4-defer-single-dest
+hybrid/both-stores/0-dest
+hybrid/both-stores/3-single-dest
+drop-guided/both-stores/4-defer-single-dest
+disabled/off/4-defer-single-dest
