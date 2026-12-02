@@ -57,11 +57,13 @@ done
 dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
     experiments/destination-passing/destination-test.rizz -o "$tmp/destination-test-generated"
 destination_modes=("${modes[@]}")
+reuse_flag=()
+if [[ ${RIZZO_REUSE_MODE:-eager} == disabled ]]; then reuse_flag=(-DTEST_REUSE_DISABLED=1); fi
 # The seeded effectful map writes a cursor position for each invocation.
 printf '\033[2;589008H\033[7;977905H\033[7;316867H\033[8;306759H\033[8;125761H' > "$tmp/expected-effect"
 for mode in "${destination_modes[@]}"; do
     mode_defines "$mode"
-    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
+    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" "${reuse_flag[@]}" \
         experiments/destination-passing/destination-test.c -o "$tmp/destination-test-$mode" -lm
     actual=$("$tmp/destination-test-$mode" --configuration)
     [[ $actual == "$expected_config" ]]

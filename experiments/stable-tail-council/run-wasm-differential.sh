@@ -11,6 +11,8 @@ opam exec -- dune exec --disable-promotion --build-dir "$scratch/build" rizzoc -
 # Emscripten's Node stdout flush appends a newline to the final console line.
 printf '\033[2;589008H\033[7;977905H\033[7;316867H\033[8;306759H\033[8;125761H\n' > "$scratch/expected-effect"
 source src/test/scheduler-mode-flags.sh
+reuse_flag=()
+if [[ ${RIZZO_REUSE_MODE:-eager} == disabled ]]; then reuse_flag=(-DTEST_REUSE_DISABLED=1); fi
 for name in 0 3 3-stable 3-single 4 4-heads 4-stable 4-single 4-defer 4-defer-stable 4-defer-single 4-heads-stable 4-heads-defer-single 0-dest 3-dest 3-single-dest 4-dest 4-single-dest 4-defer-dest 4-defer-stable-dest 4-defer-single-dest 4-heads-defer-single-dest; do
     mode_defines "$name"
     flags=(-DRZ_HEAP_STATS "${defines[@]}")
@@ -25,7 +27,7 @@ for name in 0 3 3-stable 3-single 4 4-heads 4-stable 4-single 4-defer 4-defer-st
         node "$scratch/trace-$name.cjs" "${args[@]}" > "$scratch/$name-$seed.log"
         cmp "$scratch/0-$seed.log" "$scratch/$name-$seed.log"
     done
-    "${EMCC:-emcc}" -O2 "${flags[@]}" -Isrc/runtime -I"$scratch" \
+    "${EMCC:-emcc}" -O2 "${flags[@]}" "${reuse_flag[@]}" -Isrc/runtime -I"$scratch" \
         experiments/destination-passing/destination-test.c -sENVIRONMENT=node -sEXIT_RUNTIME=1 \
         -o "$scratch/destination-$name.cjs"
     [[ $(node "$scratch/destination-$name.cjs" --configuration) == "$expected_config" ]]

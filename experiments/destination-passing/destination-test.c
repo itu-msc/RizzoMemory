@@ -68,6 +68,9 @@ static void step(rz_channel_t channel, rz_box_t value, uint64_t attempts, uint64
     attempts = hits = 0;
 #endif
     assert(rz_heap_stats.destination_attempts - previous_attempts == attempts);
+    if (rz_heap_stats.destination_hits - previous_hits != hits)
+        fprintf(stderr, "destination hits: got %" PRIu64 ", expected %" PRIu64 "\n",
+                rz_heap_stats.destination_hits - previous_hits, hits);
     assert(rz_heap_stats.destination_hits - previous_hits == hits);
 }
 
@@ -114,7 +117,12 @@ static void test_reset(bool shared)
     } else {
         /* The inner LaterApp allocates uniquely owned fields. Non-null reset must
            use the ordinary constructor path, not fill the destination. */
+        // Disabled compiler reuse constructs a fresh terminal signal instead.
+#if defined(TEST_REUSE_DISABLED) && TEST_REUSE_DISABLED
+        step(trigger, rz_make_int(3), 1, 1);
+#else
         step(trigger, rz_make_int(3), 1, 0);
+#endif
     }
     check_int(sig, 25, true);
     check_heap(1);
