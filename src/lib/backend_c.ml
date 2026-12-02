@@ -65,6 +65,7 @@ and collect_primitive_string_const p = match p with
 
 let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
   let module M = Map.Make(String) in
+  let module S = Set.Make(String) in
   let builtin_arity_map =
     Rizzo_builtins.builtins
     |> List.filter_map (fun ({ name; param_ownership; _ } : Rizzo_builtins.builtin_info) ->
@@ -75,6 +76,37 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
     M.of_list (List.map (fun (name, Fun (params, _)) -> (name, List.length params)) functions)
     |> M.union (fun key _ _ -> failwith (Printf.sprintf "Duplicate function name %s" key)) builtin_arity_map
   in
+
+  (* A destination can only be passed to a result which is returned unchanged.
+     In particular, decrements after its creation must not consume the result. *)
+  let rec returns_result var = function
+    | FnRet (Var x) -> x = var
+    | FnDec (x, rest) when x <> var -> returns_result var rest
+    | _ -> false
+  in
+  let destination_expr eligible = function
+    | RCtor (Signal _) | RReuse (_, Signal _) -> true
+    | RCall (f, _) -> S.mem f eligible
+    | _ -> false
+  in
+  let rec has_destination eligible = function
+    | FnLet (var, e, rest) ->
+        (returns_result var rest && destination_expr eligible e)
+        || has_destination eligible rest
+    | FnCase (_, branches) ->
+        List.exists (fun { body; _ } -> has_destination eligible body) branches
+    | FnDec (_, rest) | FnInc (_, rest) -> has_destination eligible rest
+    | FnRet _ -> false
+  in
+  (* Start with direct constructors/reuses and include terminal direct callers
+     until no other generated function can reach a destination site. *)
+  let rec find_eligible eligible =
+    let next = List.fold_left (fun acc (name, Fun (_, body)) ->
+      if has_destination eligible body then S.add name acc else acc
+    ) eligible functions in
+    if S.equal eligible next then eligible else find_eligible next
+  in
+  let eligible = find_eligible S.empty in
   
   let mangle s =
     if String.contains s '\''
@@ -136,20 +168,36 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
     ) globals
   and emit_fn (name, Fun (params, body)) : unit = 
     write (make_fun_decl (mangle name));
+    let destination = S.mem name eligible in
+    if destination then (
+      write "#if RZ_HEAP_DESTINATION\n";
+      write ~indent:standard_indent
+        (Printf.sprintf "rz_destination_t *rz_dest = rz_destination_claim(%s);\n" (mangle name));
+      write "#endif\n"
+    );
     List.iteri (fun i param ->
       write ~indent:standard_indent (Printf.sprintf "rz_box_t %s = args[%d];\n" (mangle param) i)
     ) params;
-    emit_fn_body standard_indent body;
+    emit_fn_body ~destination standard_indent body;
     write "}\n\n"
-  and emit_fn_body ?return_to:(return_to = None) indent fn = 
-    let emit_fn_body = emit_fn_body ~return_to in
+  and emit_fn_body ?return_to:(return_to = None) ?(destination = false) indent fn =
+    let emit_fn_body = emit_fn_body ~return_to ~destination in
     match fn with
     | FnRet x -> 
       (match return_to with
       | None -> write ~indent (Printf.sprintf "return %s;\n" (emit_primitive x))
       | Some var -> write ~indent (Printf.sprintf "%s = %s;\n" (mangle var) (emit_primitive x)))
     | FnLet (var, e, body) ->
+      let destination_site = destination && returns_result var body && destination_expr eligible e in
+      if destination_site then (
+        write "#if RZ_HEAP_DESTINATION\n";
+        write ~indent (Printf.sprintf "rz_box_t %s = " (mangle var));
+        emit_destination_expr e;
+        write ";\n";
+        write "#else\n"
+      );
       write ~indent (Printf.sprintf "rz_box_t %s = " (mangle var)); emit_rexpr e; write ";\n";
+      if destination_site then write "#endif\n";
       emit_fn_body indent body
     | FnCase (scrutinee, branches) ->
       write ~indent (Printf.sprintf "switch (rz_object_tag(rz_unbox_ptr(%s))) {\n" (mangle scrutinee));
@@ -190,6 +238,17 @@ let emit_c_code (RefProg{functions; _} as p:program) (filename:string) =
       if Option.is_none (int_of_string_opt x) then
         write ~indent (Printf.sprintf "rz_refcount_inc_box(%s);\n" (mangle x));
       emit_fn_body indent f
+  and emit_destination_expr = function
+    | RCtor (Signal {head; tail}) ->
+        write (Printf.sprintf "rz_destination_signal(rz_dest, %s, %s)"
+          (emit_primitive head) (emit_primitive tail))
+    | RReuse (n, Signal {head; tail}) ->
+        write (Printf.sprintf "rz_destination_reuse_signal(rz_dest, rz_unbox_ptr(%s), %s, %s)"
+          (mangle n) (emit_primitive head) (emit_primitive tail))
+    | RCall (f, args) ->
+        write (Printf.sprintf "rz_call_destination(%s, %d, (rz_box_t[]){%s}, rz_dest)"
+          (mangle f) (List.length args) (mk_args_string args))
+    | _ -> assert false
   and emit_rexpr e = 
     (* it may be that we are referencing a 'constant'/'global' function, then we have to emit a lift *)
     

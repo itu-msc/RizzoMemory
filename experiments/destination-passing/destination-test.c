@@ -1,0 +1,191 @@
+#include <assert.h>
+
+#define main destination_generated_main
+#include "destination-test-generated.c"
+#undef main
+
+static rz_signal_t *signal(rz_box_t box)
+{
+    assert(box.kind == RZ_BOX_PTR && rz_unbox_ptr(box) != NULL);
+    assert(rz_object_get_type(rz_unbox_ptr(box)) == RZ_SIGNAL);
+    return (rz_signal_t *)rz_unbox_ptr(box);
+}
+
+static void check_int(rz_signal_t *sig, int64_t expected, bool updated)
+{
+    assert(sig->head.kind == RZ_BOX_INT && rz_unbox_int(sig->head) == expected);
+    assert(rz_signal_updated(sig) == updated);
+}
+
+static void check_heap(size_t count)
+{
+    assert(rz_heap_size == count);
+    size_t walked = 0;
+    for (rz_signal_t *s = rz_heap_head.next; s != &rz_heap_tail; s = s->next) {
+        assert(s->next->prev == s && s->prev->next == s);
+        assert(++walked <= count);
+    }
+    assert(walked == count);
+    if (count == 0) {
+        assert(rz_heap_tail.prev == &rz_heap_head);
+        assert(rz_heap_stats.live_edges == 0);
+    }
+#if RZ_HEAP_DESTINATION
+    assert(rz_pending_destination == NULL && rz_pending_destination_fn == NULL);
+#endif
+}
+
+/* Counts distinguish the optimized path from a correct but unused destination. */
+static void step(rz_channel_t channel, rz_box_t value, uint64_t attempts, uint64_t hits)
+{
+    uint64_t previous_attempts = rz_heap_stats.destination_attempts;
+    uint64_t previous_hits = rz_heap_stats.destination_hits;
+    rz_step(channel, value);
+#if !RZ_HEAP_DESTINATION
+    attempts = hits = 0;
+#endif
+    assert(rz_heap_stats.destination_attempts - previous_attempts == attempts);
+    assert(rz_heap_stats.destination_hits - previous_hits == hits);
+}
+
+static void test_nested(rz_fun *create)
+{
+    rz_channel_t trigger = rz_channel_alloc(), inner = rz_channel_alloc();
+    rz_box_t root = rz_call(create, 2, (rz_box_t[]){rz_make_channel(trigger), rz_make_channel(inner)});
+    rz_signal_t *outer = signal(root);
+    check_int(signal(outer->head), 0, false);
+    check_heap(2);
+
+    /* The previous inner signal dies, but the newly constructed one must survive. */
+    step(trigger, rz_make_int(21), 1, 1);
+    assert(rz_signal_updated(outer));
+    rz_signal_t *nested = signal(outer->head);
+    assert(nested != outer && nested->_base.refcount == 1);
+    check_int(nested, 21, false);
+    check_heap(2);
+
+    step(inner, rz_make_int(22), 1, 1);
+    assert(!rz_signal_updated(outer) && signal(outer->head) == nested);
+    check_int(nested, 22, true);
+    check_heap(2);
+
+    rz_refcount_dec_box(root);
+    check_heap(0);
+}
+
+static void test_reset(bool shared)
+{
+    rz_channel_t trigger = rz_channel_alloc(), output = rz_channel_alloc();
+    rz_box_t root = rz_call(shared ? rizz_destination_shared : rizz_destination_unique, 2,
+                            (rz_box_t[]){rz_make_channel(trigger), rz_make_channel(output)});
+    rz_signal_t *sig = signal(root);
+    check_int(sig, 0, false);
+    if (shared) {
+        /* Keep an external owner so the generated reset returns NULL. */
+        rz_box_t fields = rz_call(rizz_destination_fields, 1, (rz_box_t[]){rz_make_int(3)});
+        rz_refcount_inc_box(fields);
+        step(trigger, fields, 1, 1);
+        assert(rz_unbox_ptr(fields)->header.refcount == 1);
+        assert(rz_unbox_int(rz_object_get_field(rz_unbox_ptr(fields), 0)) == 3);
+        rz_refcount_dec_box(fields);
+    } else {
+        /* The inner LaterApp allocates uniquely owned fields. Non-null reset must
+           use the ordinary constructor path, not fill the destination. */
+        step(trigger, rz_make_int(3), 1, 0);
+    }
+    check_int(sig, 25, true);
+    check_heap(1);
+    step(output, rz_make_int(102), 1, 1);
+    check_int(sig, 102, true);
+    rz_refcount_dec_box(root);
+    check_heap(0);
+}
+
+static void check_strings(rz_box_t list, const char *first, const char *second, int refcount)
+{
+    const char *expected[] = {first, second};
+    for (int i = 0; i < 2; i++) {
+        assert(list.kind == RZ_BOX_PTR && rz_unbox_ptr(list) != NULL);
+        rz_object_t *node = rz_unbox_ptr(list);
+        assert(rz_object_get_type(node) == RZ_OBJECT && rz_object_tag(node) == RZ_TAG_LIST_CONS);
+        assert(node->header.refcount == (i == 0 ? refcount : 1));
+        rz_box_t text = rz_object_get_field(node, 0);
+        assert(text.kind == RZ_BOX_PTR && rz_object_get_type(rz_unbox_ptr(text)) == RZ_STRING);
+        assert(rz_unbox_ptr(text)->header.refcount == 1);
+        assert(strcmp(rz_string_data(text), expected[i]) == 0);
+        list = rz_object_get_field(node, 1);
+    }
+    assert(list.kind == RZ_BOX_PTR && rz_object_tag(rz_unbox_ptr(list)) == RZ_TAG_LIST_NIL);
+}
+
+static void test_boxed(void)
+{
+    rz_channel_t trigger = rz_channel_alloc();
+    rz_box_t root = rz_call(rizz_destination_boxed, 1, (rz_box_t[]){rz_make_channel(trigger)});
+    rz_signal_t *sig = signal(root);
+    rz_box_t previous = sig->head;
+    rz_refcount_inc_box(previous);
+    check_strings(previous, "0", "1", 2);
+    step(trigger, rz_make_int(19), 1, 1);
+    assert(rz_signal_updated(sig));
+    check_strings(previous, "0", "1", 1);
+    check_strings(sig->head, "19", "20", 1);
+
+    /* Compare signals structurally, rather than pointer identity. */
+    rz_box_t expected = rz_call(rizz_destination_boxed_value, 1, (rz_box_t[]){rz_make_int(19)});
+    assert(signal(expected) != sig);
+    assert(rz_object_tag(rz_unbox_ptr(rz_eq(root, expected))) == RZ_TAG_BOOL_TRUE);
+    rz_refcount_dec_box(expected);
+    check_heap(1);
+    step(trigger, rz_make_int(20), 0, 0);
+    assert(!rz_signal_updated(sig));
+    check_strings(sig->head, "19", "20", 1);
+
+    rz_refcount_dec_box(root);
+    check_strings(previous, "0", "1", 1);
+    rz_refcount_dec_box(previous);
+    check_heap(0);
+}
+
+static void test_switch(void)
+{
+    rz_channel_t trigger = rz_channel_alloc(), old_channel = rz_channel_alloc(), new_channel = rz_channel_alloc();
+    rz_box_t root = rz_call(rizz_destination_switch, 3, (rz_box_t[]){
+        rz_make_channel(trigger), rz_make_channel(old_channel), rz_make_channel(new_channel)
+    });
+    rz_signal_t *replacement = signal(rz_object_get_field(rz_unbox_ptr(root), 0));
+    rz_signal_t *switched = signal(rz_object_get_field(rz_unbox_ptr(root), 1));
+    check_int(replacement, 2, false);
+    check_int(switched, 1, false);
+    step(trigger, rz_make_int(0), 1, 0);
+    check_int(replacement, 2, false);
+    check_int(switched, 2, true);
+    assert(replacement != switched && replacement->_base.refcount == 1);
+    check_heap(2);
+
+    step(old_channel, rz_make_int(9), 0, 0);
+    check_int(replacement, 2, false);
+    check_int(switched, 2, false);
+    step(new_channel, rz_make_int(7), 2, 2);
+    check_int(replacement, 7, true);
+    check_int(switched, 7, true);
+    rz_refcount_dec_box(root);
+    check_heap(0);
+}
+
+int main(void)
+{
+    int status = destination_generated_main();
+    if (status != 0)
+        return status;
+    test_nested(rizz_destination_nested);
+    test_nested(rizz_destination_nested_arg);
+    test_reset(false);
+    test_reset(true);
+    test_boxed();
+    test_switch();
+    rz_heap_init();
+    free(rz_global_output_signals);
+    free(rz_global_port_output_signals);
+    return 0;
+}

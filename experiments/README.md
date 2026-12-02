@@ -91,3 +91,7 @@ An independent compile-time option, `RZ_HEAP_CHANNEL_HEADS=1`, indexes distinct 
 ## Stable-tail descriptor specialization
 
 `RZ_HEAP_STABLE_TAIL=1` skips the full delta refresh when the new tail proves that its singleton trigger matches the installed subscription. Compiled `mk_sig` workloads and native mixed workloads showed about 4% lower median event time, with a repeatable sparse p95 regression. The option is off by default. See the [experiment and measurements](stable-tail/README.md).
+
+## Destination passing
+
+`RZ_HEAP_DESTINATION=1` lets compiler-marked terminal signal constructors stage their owned payload directly for the outer advance. It removes temporary signal allocations and reference-count operations without changing the representation. Compiled workloads showed 8% to 22% lower paired mean event time in ready-block mode. Scan improvements were workload-dependent. The option is off by default. See the [baseline profile, implementation and measurements](destination-passing/README.md).

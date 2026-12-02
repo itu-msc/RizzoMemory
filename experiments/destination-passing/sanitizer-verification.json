@@ -1,0 +1,118 @@
+{
+  "git_head": "2d910dde329f9dd823513ee89e4de9ba0b2f3c19",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-O1",
+    "-g",
+    "-std=c11",
+    "-fno-omit-frame-pointer",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-fno-pie",
+    "-no-pie"
+  ],
+  "runtime_sha256": {
+    "allocation.h": "e2019201ac43334f46ab627d004963feed9b8b2cb8ff7f6177a0c6ddd20f04e5",
+    "builtins.h": "27c198d6d6ce384d54df25780f761811630e6067150782b6b941900a88010163",
+    "channel.h": "274bf9927dcdf2ed8d177f6440160eb88f98112f14e202f8b9d36f96085cbd5e",
+    "core.h": "d50be3bd3226e7c2f6b4ca86b8c69c039bd0a978912049259f5acb85c9a1e06e",
+    "heap.h": "9013992783b2f07d524db8bb156ee695cb718f5bbd21e359be806b00c549f571",
+    "heap_blocks.h": "4e089e091dbe82e9bd1f0792ab85fdca5fd5d0b245428f11d7c9a09beb7bead0",
+    "heap_index.h": "6d8b61aa21810247a9b37085e5c240204022729e4ae6b68a383918175ec1b5ce",
+    "later.h": "c8baba4a9e734b541633b45aefdf74853b0ffe3df0fb43978aba89e4141d60e7",
+    "os.h": "00895b3fd4e1e7516f22575d4aae6af3150b49ef37cd5b0dfddc064964447c02",
+    "print.h": "45d62925bc79139d7f26062181d95543be3f0265f2b1af0da0c3a269eca9458a",
+    "rizzo.h": "ce3401c6c3099b2fc99045d3745e1d31720c07391168dbc0d578cc5cbf7f5656",
+    "tcp.h": "faef5b9f1b42bbc117b590bd9acf9ca73e9d8fd02dba46baa531e7d70be10ddd",
+    "timer.h": "c30b02edba8d2413cd91560f3a436e2afa811eaee45f311acab04d2dcd4b5438"
+  },
+  "generated_sha256": "c0bf33f8d089400f324b6ce7cd9ca3a6d8d55534d9bd44c14aae9ebc6969451a",
+  "combined_source_sha256": "e649cb123143db2f0d739ae6a2ec300c69bceae8d23bb3eece9988bb43a3f84c",
+  "checks": "ASan/UBSan counted and uncounted runs passed; same event counters and digests as baseline",
+  "cases": {
+    "mk-sparse": {
+      "0": {
+        "digest": "f83b79a769661d65",
+        "matched_baseline": true
+      },
+      "4": {
+        "digest": "f83b79a769661d65",
+        "matched_baseline": true
+      },
+      "4-stable": {
+        "digest": "f83b79a769661d65",
+        "matched_baseline": true
+      }
+    },
+    "mk-dense": {
+      "0": {
+        "digest": "951355124a994d25",
+        "matched_baseline": true
+      },
+      "4": {
+        "digest": "951355124a994d25",
+        "matched_baseline": true
+      },
+      "4-stable": {
+        "digest": "951355124a994d25",
+        "matched_baseline": true
+      }
+    },
+    "map-sparse": {
+      "0": {
+        "digest": "68add4845c7ce125",
+        "matched_baseline": true
+      },
+      "4": {
+        "digest": "68add4845c7ce125",
+        "matched_baseline": true
+      },
+      "4-stable": {
+        "digest": "68add4845c7ce125",
+        "matched_baseline": true
+      }
+    },
+    "map-dense": {
+      "0": {
+        "digest": "0bc8eb9637631d25",
+        "matched_baseline": true
+      },
+      "4": {
+        "digest": "0bc8eb9637631d25",
+        "matched_baseline": true
+      },
+      "4-stable": {
+        "digest": "0bc8eb9637631d25",
+        "matched_baseline": true
+      }
+    },
+    "mixed": {
+      "0": {
+        "digest": "89da31ba175a8275",
+        "matched_baseline": true
+      },
+      "4": {
+        "digest": "89da31ba175a8275",
+        "matched_baseline": true
+      },
+      "4-stable": {
+        "digest": "89da31ba175a8275",
+        "matched_baseline": true
+      }
+    },
+    "list-heavy": {
+      "0": {
+        "digest": "70fe8141c78de725",
+        "matched_baseline": true
+      },
+      "4": {
+        "digest": "70fe8141c78de725",
+        "matched_baseline": true
+      },
+      "4-stable": {
+        "digest": "70fe8141c78de725",
+        "matched_baseline": true
+      }
+    }
+  }
+}

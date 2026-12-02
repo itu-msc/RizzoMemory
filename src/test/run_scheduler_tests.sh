@@ -7,7 +7,7 @@ usage() {
 }
 
 flags=(-g -O2)
-modes=(0 1 2 3 4 4-heads 4-stable)
+modes=(0 1 2 3 4 4-heads 4-stable 0-dest 4-dest)
 seeds=()
 steps=20000
 if [[ $# != 0 ]]; then
@@ -42,10 +42,26 @@ for mode in "${modes[@]}"; do
         defines+=(-DRZ_HEAP_CHANNEL_HEADS=1)
     elif [[ $mode == 4-stable ]]; then
         defines+=(-DRZ_HEAP_STABLE_TAIL=1)
+    elif [[ $mode == *-dest ]]; then
+        defines+=(-DRZ_HEAP_DESTINATION=1)
     fi
     "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
         src/test/scheduler_native.c -o "$tmp/test-$mode" -lm
 done
+
+dune exec --disable-promotion --build-dir "$tmp/build" rizzoc -- \
+    experiments/destination-passing/destination-test.rizz -o "$tmp/destination-test-generated"
+for mode in 0 4 0-dest 4-dest; do
+    defines=(-DRZ_HEAP_SCHEDULER="${mode%%-*}")
+    if [[ $mode == *-dest ]]; then
+        defines+=(-DRZ_HEAP_DESTINATION=1)
+    fi
+    "${CC:-cc}" "${flags[@]}" -Isrc/runtime -I"$tmp" -DRZ_HEAP_STATS "${defines[@]}" \
+        experiments/destination-passing/destination-test.c -o "$tmp/destination-test-$mode" -lm
+    "$tmp/destination-test-$mode"
+done
+echo "Destination passing checks passed in modes 0 4 0-dest 4-dest."
+
 "${CC:-cc}" "${flags[@]}" -Isrc/runtime -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_CHANNEL_HEADS=1 \
     experiments/channel-heads/channel-head-probe.c -o "$tmp/channel-head-probe" -lm
 "$tmp/channel-head-probe"

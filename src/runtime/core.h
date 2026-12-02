@@ -9,6 +9,10 @@
 #include <string.h>
 #include <inttypes.h>
 
+#ifndef RZ_HEAP_DESTINATION
+#define RZ_HEAP_DESTINATION 0
+#endif
+
 #ifdef _WIN32
 #include <malloc.h>
 #define alloca _alloca
@@ -68,6 +72,41 @@ typedef struct rz_box {
         char* str; /*pointer so its keeps the size of the struct */
     } as; 
 } rz_box_t;
+
+#if RZ_HEAP_DESTINATION
+/* A destination owns its payload only after a terminal signal constructor fills it. */
+typedef struct rz_destination {
+    bool filled;
+    rz_box_t head, tail;
+} rz_destination_t;
+
+/* The runtime calls generated functions synchronously on the heap's thread.
+   Only the exact callee may claim this slot, once, at function entry. */
+static rz_destination_t *rz_pending_destination;
+static rz_fun *rz_pending_destination_fn;
+
+static inline rz_destination_t *rz_destination_claim(rz_fun *exact_fn) {
+    if (rz_pending_destination_fn != exact_fn)
+        return NULL;
+    rz_destination_t *dest = rz_pending_destination;
+    rz_pending_destination = NULL;
+    rz_pending_destination_fn = NULL;
+    return dest;
+}
+
+static inline rz_box_t rz_call_destination(rz_fun *fn, size_t argc, rz_box_t *args, rz_destination_t *dest) {
+    if (dest == NULL)
+        return fn(argc, args);
+    rz_destination_t *previous = rz_pending_destination;
+    rz_fun *previous_fn = rz_pending_destination_fn;
+    rz_pending_destination = dest;
+    rz_pending_destination_fn = fn;
+    rz_box_t result = fn(argc, args);
+    rz_pending_destination = previous;
+    rz_pending_destination_fn = previous_fn;
+    return result;
+}
+#endif
 
 bool rz_is_boxed(rz_box_t box) {
     return box.kind == RZ_BOX_INT || box.kind == RZ_BOX_STRING_LITERAL;
@@ -353,7 +392,11 @@ rz_box_t rz_lift_c_fun(rz_fun* f, int64_t arity, rz_box_t* free_vars, size_t num
     return rz_make_ptr_fun(fun);
 }
 
+#if RZ_HEAP_DESTINATION
+static inline rz_box_t rz_apply1_destination(rz_object_t* fun_obj, rz_box_t arg, rz_destination_t *dest) {
+#else
 static inline rz_box_t rz_apply1(rz_object_t* fun_obj, rz_box_t arg) {
+#endif
     rz_function_t* fun = (rz_function_t*)fun_obj;
     size_t fun_arity = rz_function_get_arity(fun);
     rz_fun* function_ptr = fun->fun;
@@ -368,7 +411,11 @@ static inline rz_box_t rz_apply1(rz_object_t* fun_obj, rz_box_t arg) {
         }
         args[n] = arg;
         rz_refcount_dec(fun_obj);
+#if RZ_HEAP_DESTINATION
+        return rz_call_destination(function_ptr, n + 1, args, dest);
+#else
         return function_ptr(n + 1, args);
+#endif
     } else { 
         /* var-app-part */
         /* TODO: reuse fun if unique - or can we entirely skip copying step? */
@@ -385,6 +432,12 @@ static inline rz_box_t rz_apply1(rz_object_t* fun_obj, rz_box_t arg) {
         return rz_make_ptr_fun(copy);
     }
 }
+
+#if RZ_HEAP_DESTINATION
+static inline rz_box_t rz_apply1(rz_object_t* fun_obj, rz_box_t arg) {
+    return rz_apply1_destination(fun_obj, arg, NULL);
+}
+#endif
 
 static inline rz_box_t rz_signal_eq(rz_object_t *a, rz_object_t *b);
 static inline rz_box_t rz_eq(rz_box_t a, rz_box_t b) {

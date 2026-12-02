@@ -1,0 +1,13 @@
+// The mixed workload is shared with the scheduler semantic tests.
+// Simple workloads deliberately keep source and mapped signal visible.
+fun dp_mk channel = 0 :: mk_sig (wait channel)
+fun dp_map channel =
+    let source = dp_mk channel in
+    (source, map (fun x -> 3 * x + 1) source)
+
+fun dp_heavy channel =
+    let source = dp_mk channel in
+    let values = map (fun x -> [x, x + 1, x + 2, x + 3, x + 4, x + 5, x + 6, x + 7]) source in
+    let doubled = map (list_map (fun x -> 2 * x)) values in
+    let total = map (list_fold (fun acc x -> acc + x) 0) doubled in
+    (source, values, doubled, total)
