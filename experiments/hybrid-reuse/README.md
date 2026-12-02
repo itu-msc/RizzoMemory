@@ -259,8 +259,6 @@ checks, not a machine-checked semantic refinement proof.
 
 ## Serial timing
 
-The initial timing below is historical at `7c0f5df`.
-
 The native O3 timing run used 12 paired repetitions on CPU 4 after
 all local correctness builds and the companion lane had finished.
 Each of the 80 variants ran once per repetition, with rotated and
@@ -272,24 +270,25 @@ largest observed ratio.
 
 | Workload | Scheduler 4 hybrid/eager median (p95) | Combined hybrid/eager median (p95) | Combined hybrid/guided median | Combined hybrid/disabled median |
 |---|---:|---:|---:|---:|
-| mk-sparse | 0.971 (1.131) | 1.088 (1.332) | 1.007 | 0.989 |
-| mk-dense | 0.987 (1.269) | 0.998 (1.023) | 0.993 | 1.004 |
-| map-sparse | 0.975 (1.209) | 0.988 (1.245) | 1.001 | 1.000 |
-| map-dense | 0.967 (0.989) | 1.001 (1.008) | 1.005 | 1.008 |
-| mixed | 0.996 (1.090) | 1.017 (1.074) | 1.017 | 1.005 |
-| list-heavy | 0.979 (1.050) | 0.980 (1.067) | 1.010 | 1.023 |
-| dashboard-sparse | 1.004 (1.079) | 1.020 (1.035) | 1.004 | 1.010 |
-| dashboard-dense | 1.005 (1.099) | 0.982 (1.119) | 1.010 | 0.973 |
-| todo | 0.978 (1.649) | 1.016 (2.452) | 0.998 | 1.024 |
-| web-frp | 0.996 (1.655) | 1.033 (1.447) | 1.076 | 1.005 |
+| mk-sparse | 1.021 (1.118) | 1.018 (1.049) | 0.981 | 0.987 |
+| mk-dense | 1.001 (1.054) | 1.006 (1.045) | 1.000 | 1.011 |
+| map-sparse | 0.987 (1.125) | 0.971 (1.028) | 0.986 | 0.994 |
+| map-dense | 0.984 (1.177) | 0.990 (0.997) | 0.998 | 0.990 |
+| mixed | 0.995 (1.049) | 0.985 (1.081) | 1.006 | 0.979 |
+| list-heavy | 1.009 (1.026) | 0.985 (1.012) | 1.004 | 1.013 |
+| dashboard-sparse | 0.975 (1.023) | 1.016 (1.133) | 1.017 | 0.986 |
+| dashboard-dense | 1.007 (1.056) | 0.991 (1.009) | 1.000 | 0.965 |
+| todo | 1.003 (1.687) | 0.986 (1.250) | 1.009 | 1.008 |
+| web-frp | 0.989 (1.297) | 0.986 (1.408) | 1.014 | 1.014 |
 
-The dense dashboard combined median is 1.8% lower than eager, but
-the p95 is 11.9% higher. Sparse dashboard is 2.0% slower at the
-median. Dense map improves 3.3% in scheduler 4, but the combined
-median is unchanged. Mixed and list-heavy results have overlapping
-ratios. Even the allocation-identical mk controls show run-to-run
-variation. The small Todo and FRP cases have particularly noisy
-tails. No consistent elapsed-time advantage is established.
+The dense dashboard combined median is 0.9% lower than eager, but
+the maximum measured ratio is 1.009. Sparse dashboard is 1.6% slower
+at the median with the combined runtime. All 12 dense map combined
+ratios are below one, with a 1.0% median reduction. Other workloads
+and scheduler configurations show smaller or inconsistent changes.
+Even the allocation-identical mk controls show variation. The small
+Todo and FRP cases have particularly noisy tails. No consistent
+general elapsed-time advantage is established.
 
 The result is positive for allocation preservation and static
 avoidance of unnecessary reset/RC operations, not for demonstrated

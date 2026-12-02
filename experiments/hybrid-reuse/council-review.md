@@ -23,3 +23,29 @@ verification will use the final source for both matrices.
 The initial measurements and logs remain available at `7c0f5df`.
 The revised compiler requires its own count comparison, native and
 Wasm verification, and timings.
+
+## Revised evidence
+
+The narrower compiler was recounted across all 80 profiles. The 60
+historical policy profiles still match the original archived run
+exactly. All allocation, successful reuse, pointer RC and output
+counts match the initial hybrid. Six profiles differ in failed object
+reset counts only. The complete Boolean groups account for the
+additional 640 mixed, 2,560 sparse dashboard and 255,232 dense
+dashboard failed resets in each scheduler configuration. All proven
+signal-tail reset reductions remain.
+
+Both native sanitizer matrices now use the final regression source.
+The full native suites each passed 186 tests, all 12 scheduler modes
+and all three sanitizer seeds. All 63 previous-mode generated C
+comparisons matched. The three Wasm configurations passed 35
+Chromium tests each, Wasm ABI, spreadsheet and lifecycle checks.
+The web generated C is unchanged; the separate regression confirms
+the retained Boolean groups. The preserved logs and source hashes
+are linked in the README.
+
+The revised timing run used 12 serial paired repetitions on CPU 4
+with the companion lane idle. Generated C metadata and all 80
+profiles match the revised counts exactly. Median combined dense
+dashboard hybrid/eager is 0.991 and the maximum is 1.009. The
+result still does not establish a general timing advantage.
