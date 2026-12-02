@@ -1,0 +1,41 @@
+// Integer paths and controls, all called with runtime input by the native oracle.
+fun tb_chain x y : Int -> Int -> Int =
+    let scaled = x * 3 + y in
+    let delta = scaled - y * 2 in
+    delta * 5 + x
+
+fun tb_affine x y : Int -> Int -> Int = x * 3 + y
+fun tb_direct x y : Int -> Int -> Int =
+    let a = tb_affine x y in
+    tb_affine a x - y
+
+fun tb_recursive n acc : Int -> Int -> Int =
+    if n <= 0 then acc else tb_recursive (n - 1) (acc + n * 3)
+
+fun tb_wide a b c d e f g h : Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int =
+    a * b + c * d - e * f + g * h
+fun tb_wide_call x y : Int -> Int -> Int =
+    tb_wide x y (x + 1) (y + 2) (x - 3) (y - 4) (x + 5) (y + 6)
+
+type TBReading = TBReading (Int, String)
+fun tb_mixed reading offset =
+    match reading with
+    | TBReading (x, label) -> TBReading (tb_affine x offset, label)
+
+fun tb_apply f x = f x
+fun tb_identity x = x
+fun tb_closure x y : Int -> Int -> Int =
+    tb_apply (fun z -> tb_affine z y) x
+fun tb_poly x y : Int -> Int -> Int =
+    tb_identity (x + y)
+fun tb_poly_box x : String -> String = tb_identity x
+
+// An input signal followed by calibration and a derived score.
+fun tb_reactive ch =
+    let source = 0 :: mk_sig (wait ch) in
+    let calibrated = map (fun x -> tb_affine x 7) source in
+    let score = map (fun x -> tb_chain x 2) calibrated in
+    (source, calibrated, score)
+
+@effectful fun tb_retain _ = 0
+fun entry _ = tb_retain (tb_chain, tb_direct, tb_recursive, tb_wide_call, tb_mixed, tb_closure, tb_poly, tb_poly_box, tb_reactive)

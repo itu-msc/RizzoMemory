@@ -1,0 +1,147 @@
+# Typed integer backend baseline
+
+This experiment tests the existing boxed C ABI at compiler commit
+`e03ba81b77f95180d3f58a2ba7ea7d5fa29ca87e`, with eager reuse and
+Perceus off or immediate. It does not change the compiler or runtime.
+No performance samples have been collected.
+
+## Reproduce
+
+From the repository root, with the local toolchain:
+
+```sh
+source /tmp/rizzo-dense-ui-toolchain.wD5R3d/env.sh
+python3 experiments/typed-backend/run.py --raw --output /tmp/typed-backend-static.json
+```
+
+The runner builds a Git archive of the pinned compiler in a temporary
+directory. It compiles the unchanged Rizzo model separately in each mode
+with the archived stdlib. It compiles the generated C with GCC `-O3`,
+using the archived runtime headers and default runtime options. It
+disassembles the linked native model and counts instructions inside each
+symbol's size from `nm`, including internal padding and error paths but
+excluding padding between functions. These are static instruction counts,
+not execution counts. Calls and external jumps retain their exact
+disassembly, so indirect dispatch, cold error paths, and ordinary calls can
+be distinguished.
+
+The native oracle is a separate executable that includes the generated C.
+It runs each workload on 128 inputs or channel steps and checks the
+results against independent formulas and ownership invariants. It checks
+fresh and shared mixed records, borrowed managed strings, negative and
+zero recursion inputs, repeated channel values, idle events, update flags
+and signal heap teardown. The digests agree across the six variants. The
+runner also computes independent Python digests for chain, direct and wide.
+
+The optional `--raw` creates two separate copies of each generated model in
+the temporary directory. The `-raw` copy replaces only `rizz_tb_direct` with
+`raw-direct.c.inc`. The `-raw-wide` copy replaces only `rizz_tb_wide_call`
+with `raw-wide.c.inc`. Both have checked boxed entry points that call
+inline `int64_t` helpers. They keep the public ABI, borrowed argument
+convention, first failing integer kind checks and original arithmetic
+order. The original boxed callee definitions remain available. The copies
+are valid where all original signed arithmetic operations are defined.
+Neither is compiler output or evidence for a general typed lowering.
+
+The optional `--timing --pairs 9 --iterations 100000 --cpu N` runs serial
+alternating pairs, first off versus immediate, then, with `--raw`, each
+baseline versus its separate direct and wide copies on the corresponding
+case. Choose an allowed CPU from `os.sched_getaffinity(0)`. Without
+`--cpu`, the runner records the inherited CPU affinity mask.
+
+For chain, direct and wide, a native monotonic clock surrounds only the
+loop of calls through the selected boxed entry point and result stores.
+The driver selects the target and prepares varying boxed arguments before
+the clock. It validates each result and its digest after the clock. The
+ordinary oracle run checks this same loop without reading the clock.
+The Python runner checks the count and independent expected digest. The
+`oracle_o3` evidence includes the instrumented kernel and the three
+entry points in the actual oracle executable. The measured interval
+includes loop overhead, indirect calls and result stores, not just
+arithmetic. All other cases retain end-to-end oracle process wall time,
+including startup and validation. Each sample records its scope.
+
+Timing must run only after timing coordination. Use `--timing-smoke`
+instead of `--timing` to exercise each comparison at one iteration and
+one pair without keeping durations or claiming performance results.
+
+## Static results
+
+GCC 14.2.0, Linux x86-64. Each pair in the table is off / immediate.
+Instructions cover the named function only, not the callees. The full
+generated C function bodies, disassembly, call sites, hashes and oracle
+digests for the original four variants are in the historical
+`evidence.json`. The reproduction command above writes fresh six-variant
+evidence without overwriting that file.
+
+| Function | C builtin calls | C direct calls | C RC increments / decrements (off) | C RC increments / decrements (immediate) | O3 instructions |
+|---|---:|---:|---:|---:|---:|
+| chain | 6 | 0 | 0 / 5 | 0 / 0 | 28 / 28 |
+| affine | 2 | 0 | 0 / 1 | 0 / 0 | 26 / 26 |
+| direct | 1 | 2 | 0 / 2 | 0 / 0 | 45 / 35 |
+| recursive | 4 | 1 | 1 / 5 | 0 / 2 | 499 / 442 |
+| wide | 7 | 0 | 0 / 6 | 0 / 0 | 83 / 83 |
+| wide_call | 6 | 1 | 0 / 6 | 0 / 0 | 47 / 47 |
+| mixed | 1 | 1 | 2 / 2 | 2 / 2 | 330 / 543 |
+| closure | 0 | 1 | 0 / 0 | 0 / 0 | 20 / 20 |
+| poly | 1 | 1 | 0 / 1 | 0 / 0 | 24 / 24 |
+| poly_box | 0 | 1 | 0 / 0 | 0 / 0 | 10 / 10 |
+| reactive (construction) | 0 | 3 | 3 / 0 | 2 / 0 | 123 / 114 |
+
+### Which costs survive O3?
+
+- **Local chains.** The generated chain has six boxed builtin calls and
+  five reference count decrements with Perceus off. GCC eliminates all
+  six calls and all five decrements. Both modes have the same 28
+  instructions, of which 16 are on the successful straight-line path.
+  Input kind tests and argument loads survive. The two static calls are
+  `fprintf` and `exit` in invalid-input paths. There is no integer
+  heap allocation.
+- **Direct calls.** Off retains one call to `rizz_tb_affine`, stack
+  argument array construction, and a return-kind test. Immediate inlines
+  both affine calls but retains stack stores, loads and a repeated kind
+  test. The raw copy is 28 instructions in both modes, with 17 on the
+  successful path, no internal user call, and only the two input kind
+  tests. The raw copy removes the internal boxed argument arrays; the
+  boundary remains boxed.
+- **Recursion.** Both modes retain a recursive call, boxed argument
+  array, comparisons through the runtime Boolean object, and reference
+  count work on that Boolean. Immediate removes the integer RC sites
+  but retains the two Boolean decrements. The large static instruction
+  count includes generic destruction and error paths, not the per-step
+  cost. The Boolean uses a static object, not an allocation per comparison.
+- **Wide calls.** GCC removes intermediate RC and builtin calls inside
+  the eight-argument arithmetic body. The caller still reserves
+  136 bytes of stack and populates a 128-byte array of eight boxes in both
+  modes; it invokes `rizz_tb_wide`. The manual wide copy has 34
+  instructions in both modes instead of 47 in the boxed caller. It
+  inlines the raw helper and retains the two outer kind checks, without
+  the internal boxed array or user call. These are static counts, not
+  elapsed time.
+- **Mixed and polymorphic controls.** A mixed record retains
+  projection, RC, reset/reuse and its affine boundary. Even in immediate
+  mode the integer field projection has generic RC. A polymorphic
+  identity needs a generic RC increment for its managed-string use,
+  but GCC eliminates that operation and the identity call when the
+  caller provides a known integer result. Closure creation retains
+  `malloc` and a tail jump to `rz_apply1`. These controls should
+  not be interpreted as evidence for removing their generic ownership
+  or dispatch semantics.
+- **Reactive path.** The source signal maps a calibrated integer and
+  then a derived score through two monomorphic arithmetic callbacks.
+  GCC inlines affine into the first lifted callback (19 instructions).
+  The second lifted callback retains a call to chain (12 instructions
+  including the boxed argument setup). The scheduler invokes the
+  all-owned callback wrappers. The score wrapper retains a kind guard,
+  a generic RC slow path and the call to chain in both modes. Immediate
+  does not remove that wrapper RC operation. Signal setup and update
+  machinery remain distinct from the arithmetic itself.
+
+Static code size changes on mixed paths and all-owned wrappers can result
+from GCC's global inlining choices even when their generated C is the same.
+They do not prove a regression in executed work. In particular, the score
+wrapper has 215 / 541 instructions, mostly generic RC slow-path code.
+The experiment supports a narrower question: where can a typed internal
+call boundary remove residual argument materialization and checks?
+Local arithmetic chains alone are weak evidence for a new backend, since
+the C optimizer already removes most of their apparent costs.
