@@ -716,6 +716,41 @@ static void rz_heap_index_disable(void)
 }
 
 #if RZ_HEAP_SCHEDULER >= 3
+#if RZ_HEAP_STABLE_TAIL
+static inline bool rz_heap_stable_tail(const rz_signal_t *sig)
+{
+    RZ_HEAP_STAT(stable_tail_checks, +=, 1);
+    const rz_heap_edge_t *edge = sig->subscriptions;
+    if (edge == NULL || edge->next_subscription != NULL)
+        return false;
+
+    /* Inspect only the new, owned tail and the edge that survived advancement. */
+    rz_object_t *later = rz_unbox_ptr(sig->tail);
+    for (;;)
+    {
+        RZ_HEAP_STAT(stable_tail_nodes, +=, 1);
+        switch (rz_object_tag(later))
+        {
+        case RZ_TAG_LATER_APP:
+            later = rz_unbox_ptr(rz_object_get_field(later, 1));
+            break;
+        case RZ_TAG_LATER_WAIT:
+            return edge->trigger.mask == 0
+                   && edge->trigger.key.channel == rz_unbox_int(rz_object_get_field(later, 0));
+        case RZ_TAG_LATER_TAIL:
+        case RZ_TAG_LATER_WATCH:
+        {
+            unsigned mask = rz_object_tag(later) == RZ_TAG_LATER_TAIL ? RZ_DEP_TAIL : RZ_DEP_WATCH;
+            return edge->trigger.mask == mask
+                   && edge->trigger.key.source == (rz_signal_t *)rz_unbox_ptr(rz_object_get_field(later, 0));
+        }
+        default:
+            return false;
+        }
+    }
+}
+#endif
+
 static void rz_heap_delta_update(rz_signal_t *sig, bool refresh)
 {
     if (!rz_heap_index_available)
@@ -723,6 +758,14 @@ static void rz_heap_delta_update(rz_signal_t *sig, bool refresh)
 
     RZ_HEAP_STAT(delta_attempts, +=, 1);
     RZ_HEAP_STAT(delta_refreshes, +=, refresh);
+#if RZ_HEAP_STABLE_TAIL
+    /* A matching singleton already represents the complete new descriptor set. */
+    if (refresh && rz_heap_stable_tail(sig))
+    {
+        RZ_HEAP_STAT(stable_tail_skips, +=, 1);
+        return;
+    }
+#endif
     rz_heap_clock_t clock;
     clock.triggers = clock.inline_triggers;
     clock.count = 0;

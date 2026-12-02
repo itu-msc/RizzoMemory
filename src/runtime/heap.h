@@ -17,6 +17,10 @@
 #define RZ_HEAP_CHANNEL_HEADS 0
 #endif
 
+#ifndef RZ_HEAP_STABLE_TAIL
+#define RZ_HEAP_STABLE_TAIL 0
+#endif
+
 #if RZ_HEAP_SCHEDULER < 0 || RZ_HEAP_SCHEDULER > 4
 #error "RZ_HEAP_SCHEDULER must be 0, 1, 2, 3, or 4"
 #endif
@@ -116,6 +120,7 @@ static struct
     uint64_t delta_refresh_edge_links, delta_refresh_edge_unlinks;
     uint64_t delta_refresh_trigger_adds, delta_refresh_trigger_removes;
     uint64_t delta_scratch_bytes, delta_scratch_peak_bytes;
+    uint64_t stable_tail_checks, stable_tail_skips, stable_tail_nodes;
 } rz_heap_stats;
 #define RZ_HEAP_STAT(field, op, value) (rz_heap_stats.field op (value))
 #else

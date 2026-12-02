@@ -1,0 +1,7 @@
+// Hold the same Later value across recursive mk_sig continuations.
+fun stable_model channel = 0 :: mk_sig (wait channel)
+
+// Keep the model available to the native benchmark host after code generation.
+@effectful fun retain_stable_model _ = 0
+
+fun entry _ = retain_stable_model stable_model

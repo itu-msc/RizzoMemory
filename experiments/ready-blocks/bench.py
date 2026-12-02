@@ -21,10 +21,16 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RUNTIME = ROOT / "src" / "runtime"
 DEFAULT_MODES = (0, 3, 4)
-MODE_NAMES = {0: "scan", 3: "indexed delta", 4: "ready blocks", "4-heads": "ready blocks with channel heads"}
+MODE_NAMES = {
+    0: "scan", 3: "indexed delta", 4: "ready blocks",
+    "4-heads": "ready blocks with channel heads", "4-stable": "ready blocks with stable tails",
+}
 MODE_FLAGS = {
     mode: [f"-DRZ_HEAP_SCHEDULER={mode}"] for mode in DEFAULT_MODES
-} | {"4-heads": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_CHANNEL_HEADS=1"]}
+} | {
+    "4-heads": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_CHANNEL_HEADS=1"],
+    "4-stable": ["-DRZ_HEAP_SCHEDULER=4", "-DRZ_HEAP_STABLE_TAIL=1", "-DRZ_HEAP_CHANNEL_HEADS=0"],
+}
 
 
 @dataclass(frozen=True)
@@ -56,9 +62,13 @@ CHANNEL_CASES = (
     Case("few-channels", "few-channels", 32760, 8, 256),
     Case("many-channels", "many-channels", 32760, 8, 256),
 )
+STABLE_CASES = (
+    Case("stable-sparse", "stable", 32768, 128, 256),
+    Case("stable-dense", "stable", 0, 8192, 64),
+)
 
 
-def build(directory, modes, counted_only, sanitize):
+def build(directory, modes, counted_only, sanitize, compiled_model=False):
     compiler = shlex.split(os.environ.get("CC", "cc"))
     flags = ["-O3", "-std=c11"]
     if sanitize:
@@ -81,17 +91,35 @@ def build(directory, modes, counted_only, sanitize):
     )
     if all(re.search(rf"\b{field}\b", heap_header) for field in head_fields):
         stats_flags.append("-DRZ_BENCH_CHANNEL_HEAD_STATS")
+    if all(re.search(rf"\b{field}\b", heap_header) for field in
+           ("stable_tail_checks", "stable_tail_skips", "stable_tail_nodes")):
+        stats_flags.append("-DRZ_BENCH_STABLE_TAIL_STATS")
     if "4-heads" in modes and not any(
         "RZ_HEAP_CHANNEL_HEADS" in path.read_text() for path in RUNTIME.glob("*.h")
     ):
         raise RuntimeError("The runtime does not support RZ_HEAP_CHANNEL_HEADS")
+    if "4-stable" in modes and not any(
+        "RZ_HEAP_STABLE_TAIL" in path.read_text() for path in RUNTIME.glob("*.h")
+    ):
+        raise RuntimeError("The runtime does not support RZ_HEAP_STABLE_TAIL")
+    model_flags = []
+    if compiled_model:
+        # Use the normal compiler pipeline, isolated from the repository build directory.
+        (directory / "src").symlink_to(ROOT / "src", target_is_directory=True)
+        subprocess.run([
+            "opam", "exec", "--", "dune", "exec", "--disable-promotion",
+            "--build-dir", str(directory / "build"), "rizzoc", "--",
+            str(ROOT / "experiments" / "stable-tail" / "model.rizz"),
+            "-o", str(directory / "stable_model"),
+        ], cwd=ROOT, check=True, stdout=sys.stderr)
+        model_flags = [f"-I{directory}", "-DRZ_BENCH_COMPILED_MODEL"]
     binaries = {}
     for mode in modes:
         for counted in ((True,) if counted_only else (False, True)):
             binary = directory / f"bench-{mode}-{'counted' if counted else 'timing'}"
             command = [
                 *compiler, *flags, f"-I{RUNTIME}", *MODE_FLAGS[mode],
-                *(stats_flags if counted else []), str(HERE / "bench.c"), "-o", str(binary), "-lm",
+                *model_flags, *(stats_flags if counted else []), str(HERE / "bench.c"), "-o", str(binary), "-lm",
             ]
             subprocess.run(command, cwd=ROOT, check=True)
             binaries[mode, counted] = binary
@@ -201,7 +229,7 @@ def run_case(case, binaries, modes, orders):
                    for sample in samples[mode]):
                 raise RuntimeError(f"{case.name}: timed and counted runs differ in mode {mode}")
             reference = samples.get(3) if mode != 3 else None
-            ready_blocks_reference = samples.get(4) if mode == "4-heads" else None
+            ready_blocks_reference = samples.get(4) if mode in ("4-heads", "4-stable") else None
             result["modes"][mode]["timing"] = timing_stats(samples[mode], reference, ready_blocks_reference)
     return result
 
@@ -217,14 +245,14 @@ def runtime_hash():
 
 
 def mode_id(value):
-    return value if value == "4-heads" else int(value)
+    return value if value in ("4-heads", "4-stable") else int(value)
 
 
 def arguments():
     parser = argparse.ArgumentParser(description="Benchmark Rizzo's native heap schedulers.")
     parser.add_argument("--modes", type=mode_id, nargs="+", choices=MODE_NAMES, default=list(DEFAULT_MODES))
-    parser.add_argument("--case", action="append", choices=[case.name for case in CASES + CHANNEL_CASES],
-                        help="Select cases. Channel cases are included by default only with 4-heads.")
+    parser.add_argument("--case", action="append", choices=[case.name for case in CASES + CHANNEL_CASES + STABLE_CASES],
+                        help="Select cases. Channel cases default to 4-heads; compiled stable cases default to 4-stable.")
     parser.add_argument("--repetitions", type=int, default=24)
     parser.add_argument("--quick", action="store_true", help="Run fewer events per workload.")
     parser.add_argument("--counted-only", action="store_true")
@@ -241,16 +269,21 @@ def arguments():
 def main():
     args = arguments()
     if args.case is None:
-        cases = CASES + CHANNEL_CASES if "4-heads" in args.modes else CASES
+        cases = CASES
+        if "4-heads" in args.modes:
+            cases += CHANNEL_CASES
+        if "4-stable" in args.modes:
+            cases += STABLE_CASES
     else:
-        cases = [case for case in CASES + CHANNEL_CASES if case.name in args.case]
+        cases = [case for case in CASES + CHANNEL_CASES + STABLE_CASES if case.name in args.case]
     if args.quick:
         quick_events = {"gap": 48, "grow-shrink": 28}
         cases = [replace(case, events=quick_events.get(case.kind, 16)) for case in cases]
     orders = [] if args.counted_only or args.sanitize else list(rotations(args.modes, args.repetitions))
     with tempfile.TemporaryDirectory(prefix="rizzo-ready-blocks-") as directory:
         runtime_version = runtime_hash()
-        binaries, compiler = build(Path(directory), args.modes, not orders, args.sanitize)
+        binaries, compiler = build(Path(directory), args.modes, not orders, args.sanitize,
+                                   compiled_model=any(case.kind == "stable" for case in cases))
         if runtime_hash() != runtime_version:
             raise RuntimeError("The runtime headers changed during compilation. Run the benchmark again.")
         result = {

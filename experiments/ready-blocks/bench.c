@@ -4,15 +4,21 @@
 
 #include "rizzo.h"
 
+#ifdef RZ_BENCH_COMPILED_MODEL
+#define main stable_generated_main
+#include "stable_model.c"
+#undef main
+#endif
+
 #include <assert.h>
 #include <errno.h>
 #include <time.h>
 
 enum workload_kind { FIXED, CLUSTERED, SCATTERED, DENSE, MIXED, REWIRE, GAP, GROW_SHRINK,
-                     FEW_CHANNELS, MANY_CHANNELS };
+                     FEW_CHANNELS, MANY_CHANNELS, STABLE };
 static const char *const workload_names[] = {
     "fixed", "clustered", "scattered", "dense", "mixed", "rewire", "gap", "grow-shrink",
-    "few-channels", "many-channels",
+    "few-channels", "many-channels", "stable",
 };
 
 struct event {
@@ -170,7 +176,7 @@ static void setup(void)
     work.dormant = rz_channel_alloc();
     /* Channel 200931 is absent and hashes to the same slot as channel 4
        (dormant) in the baseline's 65536-slot table for 32768 edges. */
-    work.absent = 200931;
+    work.absent = work.kind == STABLE ? work.secondary : 200931;
     work.idle = allocate(work.idle_count, sizeof(*work.idle));
     work.active = allocate(work.active_count, sizeof(*work.active));
     work.survivors = allocate(work.survivor_capacity, sizeof(*work.survivors));
@@ -181,6 +187,20 @@ static void setup(void)
         if (work.kind == SCATTERED || work.kind == MIXED)
             idle_before = work.idle_count * (i + 1) / (work.active_count + 1);
         insert_idle_until(&next_idle, idle_before);
+#ifdef RZ_BENCH_COMPILED_MODEL
+        if (work.kind == STABLE) {
+            rz_box_t channel = rz_make_channel(work.primary);
+            work.active[i] = rz_call(rizz_stable_model, 1, &channel);
+#ifdef RZ_HEAP_STATS
+            assert(work.active[i].kind == RZ_BOX_PTR);
+            assert(rz_object_get_type(rz_unbox_ptr(work.active[i])) == RZ_SIGNAL);
+            rz_signal_t *node = signal(work.active[i]);
+            assert(node->head.kind == RZ_BOX_INT && rz_unbox_int(node->head) == 0);
+            assert(!rz_signal_updated(node));
+#endif
+            continue;
+        }
+#endif
         if ((work.kind == FIXED && i != 0) || (work.kind == MIXED && i % 2 != 0))
             work.active[i] = follow_output(i, -1, work.active[i - 1]);
         else
@@ -207,6 +227,8 @@ static struct event next_event(size_t number)
     case FEW_CHANNELS:
     case MANY_CHANNELS:
         return (struct event){number % 2 == 0 ? work.primary : work.absent, value};
+    case STABLE:
+        return (struct event){number % 8 == 7 ? work.absent : work.primary, value};
     case GAP:
         if (number % 24 == 23)
             return (struct event){work.secondary, value};
@@ -239,6 +261,24 @@ static void check_output(size_t event_number, size_t id, int64_t head, rz_box_t 
 
 static void check_trace(size_t number, struct event event, size_t first_before, size_t end_before)
 {
+    if (work.kind == STABLE) {
+        bool hit = event.channel == work.primary;
+        int64_t head = hit ? event.value : event.value - 1;
+        digest_word(number);
+        digest_word((uint64_t)event.channel);
+        digest_word((uint64_t)event.value);
+        for (size_t i = 0; i < work.active_count; ++i) {
+            rz_signal_t *node = signal(work.active[i]);
+            check_output(number, i, head, work.active[i], hit);
+            digest_word(i);
+            digest_word((uint64_t)rz_unbox_int(node->head));
+            digest_word(rz_signal_updated(node));
+            outputs += rz_signal_updated(node);
+        }
+        assert(rz_heap_size == work.idle_count + work.active_count);
+        return;
+    }
+
     bool probe = is_churn() && event.channel == work.secondary;
     bool miss = is_channel_case() && event.channel == work.absent;
     size_t first = first_before;
@@ -324,6 +364,11 @@ static void print_stats(const char *phase)
     STAT(wait_head_unlinks);
     STAT(wait_rehash_heads);
 #endif
+#ifdef RZ_BENCH_STABLE_TAIL_STATS
+    STAT(stable_tail_checks);
+    STAT(stable_tail_skips);
+    STAT(stable_tail_nodes);
+#endif
     STAT(live_edges);
     STAT(index_bytes);
     STAT(scan_visits);
@@ -401,7 +446,7 @@ static void step(size_t number, uint64_t *elapsed)
 static const char *event_kind(size_t number)
 {
     struct event event = next_event(number);
-    if (is_channel_case())
+    if (is_channel_case() || work.kind == STABLE)
         return event.channel == work.absent ? "miss" : "hit";
     if (event.channel == work.secondary)
         return "probe";
@@ -462,6 +507,12 @@ int main(int argc, char **argv)
     }
 
     work.kind = (enum workload_kind)kind;
+#ifndef RZ_BENCH_COMPILED_MODEL
+    if (work.kind == STABLE) {
+        fputs("Stable workloads require the compiled Rizzo model\n", stderr);
+        return EXIT_FAILURE;
+    }
+#endif
     work.idle_count = parse_size(argv[2]);
     work.active_count = parse_size(argv[3]);
     work.batch = parse_size(argv[4]);
@@ -516,7 +567,7 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < events; ++i)
         printf("%s%" PRIu64, i == 0 ? "" : ",", event_ns[i]);
     putchar(']');
-    if (is_churn() || is_channel_case()) {
+    if (is_churn() || is_channel_case() || work.kind == STABLE) {
         fputs(",\"event_kinds\":[", stdout);
         for (size_t i = 0; i < events; ++i)
             printf("%s\"%s\"", i == 0 ? "" : ",", event_kind(warmup + i));

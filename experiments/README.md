@@ -87,3 +87,7 @@ Lean 4.30.0 checked immediate trigger, edge replacement, and publication laws ag
 ## Channel subscription heads
 
 An independent compile-time option, `RZ_HEAP_CHANNEL_HEADS=1`, indexes distinct input channels instead of individual wait edges. It reduces memory for shared-channel waits and avoids traversing unrelated edges on a hash collision. It has no consistent advantage in ordinary event latency and costs more memory when waits use distinct channels. The option is off by default. See the [experiment and measurements](channel-heads/README.md).
+
+## Stable-tail descriptor specialization
+
+`RZ_HEAP_STABLE_TAIL=1` skips the full delta refresh when the new tail proves that its singleton trigger matches the installed subscription. Compiled `mk_sig` workloads and native mixed workloads showed about 4% lower median event time, with a repeatable sparse p95 regression. The option is off by default. See the [experiment and measurements](stable-tail/README.md).
