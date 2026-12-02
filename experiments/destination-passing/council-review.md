@@ -81,3 +81,62 @@ for pair in 0-0 0-1 4-1; do
   node experiments/destination-passing/wasm-counts.mjs "$results/$pair.mjs" "$mode" "$dest"
 done
 ```
+
+## Council result
+
+Both independent reviewers approved `600f49c` in round two. Astra scored 9.3/10 and Sol 9.1/10. The original recursive-forwarding defect, effect order, retirement coverage, slot checks and refinement documentation were considered resolved. Both reviewers accepted the documented GCC stack resource caveat for this opt-in experiment only. The remaining low-severity findings were addressed without changing production behavior: [a permanent backend RC IR test](../../src/test/test_destination_backend.ml) now covers mutual cycles, nonterminal self-calls, callers of cyclic components, closure creation and acyclic forwarding. All 186 tests passed with the flag off and again with it on. The verification JSON distinguishes the starting revision from the reviewed commit.
+
+Additional counted native checks at `600f49c` passed the destination probe and a 20,000-event ASan/UBSan differential replay in scheduler mode 4 with destination and channel heads, destination and stable tails, and all three enabled together. A separate compiled channel-switch fixture injected one index allocation failure during the staged result's trigger refresh. The index disabled itself, both waiting owners updated exactly once, the replacement channel worked on the next event, and teardown left zero edges. This is one exercised failure path, not a proof of allocation failure equivalence.
+
+The remaining recommendation is unchanged: retain destination passing as an opt-in research mode. The two scores are reviewer judgments, not theorem statements. Neither the Council nor the tests establish a formal C refinement, uniform stack bounds, or timing results for Wasm.
+
+## Further optimization opportunities
+
+### Terminal variable applications
+
+The current compiler only forwards a destination through a terminal direct `RCall`. A terminal `RVarApp` with the same unchanged-result suffix is another candidate, provided saturation, exact-callee claiming, and ordinary fallback are preserved. Dynamic forwarding could reintroduce recursive forwarding, so a general extension needs a bound on dynamic forwarding, such as one extra dynamic hop per root, or a proof that recursive cycles do not accumulate additional continuation state. An unknown or partial callee must still return an ordinary box. The existing SCC exclusion only analyzes direct calls.
+
+A counted [synthetic Rizzo fixture](terminal-call-opportunity.rizz) calls a signal-returning function through a higher-order terminal wrapper on every update. It builds 1,024 independent owners and executes 64 events through `rz_step`. The compiler's current output has a terminal `rz_apply1` that does not take the slot. In a disposable copy of the emitted C, I inserted a claim at this one function's entry and changed just that terminal call to `rz_apply1_destination`. No compiler/runtime branch was broadened in the repository. The [counting host](terminal-call-opportunity.c) checks all heads and updated flags on every event, persistent heap sizes, and cleanup.
+
+| Counted measure | Current | One extra terminal hop |
+| --- | ---: | ---: |
+| Advances | 65,536 | 65,536 |
+| Destination hits | 0 | 65,536 |
+| Signal allocations | 65,536 | 0 |
+| Total allocation requests | 458,752 | 393,216 |
+| Requested bytes | 17,825,792 | 12,058,624 |
+
+The narrowly patched fixture passed ASan and UBSan. This is 14.3% fewer allocation requests and 5,767,168 fewer requested bytes in this constructed workload, not a prediction for arbitrary programs. None of the existing six benchmark cases requires this extension for its staged results. No timing was taken.
+
+Reproduce the fixture using the usual compiler setup:
+
+```sh
+results=$(mktemp -d)
+opam exec -- dune exec rizzoc -- \
+  experiments/destination-passing/terminal-call-opportunity.rizz -o "$results/model"
+python3 - "$results" <<'PY'
+from pathlib import Path
+import sys
+d = Path(sys.argv[1])
+s = (d / 'model.c').read_text()
+entry = 'rz_box_t rizz_destination_apply(size_t _, rz_box_t* args) {\n'
+call = 'rz_apply1(rz_unbox_ptr(rizz_f), rizz_x)'
+assert s.count(entry) == 1 and s.count(call) == 1
+s = s.replace(entry, entry + '    rz_destination_t *rz_dest = rz_destination_claim(rizz_destination_apply);\n')
+s = s.replace(call, 'rz_apply1_destination(rz_unbox_ptr(rizz_f), rizz_x, rz_dest)')
+(d / 'extended.c').write_text(s)
+PY
+for model in model extended; do
+  cc -O2 -Isrc/runtime -I"$results" -DRZ_HEAP_SCHEDULER=4 \
+    -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_STATS -DMODEL_HEADER="\"$model.c\"" \
+    experiments/destination-passing/terminal-call-opportunity.c \
+    -o "$results/$model-probe" -lm
+  "$results/$model-probe"
+done
+```
+
+### Residual boxed returns and switch indirection
+
+The existing mixed profile has 256 boxed fresh results left across 35,072 advances. These are nested switch results returned by projection. A safe unique-result transfer could avoid copying their payload references after the advance but would not eliminate the allocations that have already occurred. The measured residual has 256 pointer-valued payload fields, so at most 512 field RC operations and 256 result pointer decrements are removable. This is under 0.1% of the variant's measured pointer RC operations on that case. The more general terminal-call extension has a larger measured opportunity in the higher-order fixture.
+
+Unrestricted thesis §6.5 switch indirection remains invalid for current semantics. The permanent seeded effect-switch test shares a replacement's head on the switch event, then produces two different random values (`977905` and `316867`) and two ordered output effects on the next input. Indirection would execute only one continuation, drop one effect, and make the heads equal. Even a pure-looking continuation may sample other signals at different positions in the same update order. A restricted alias optimization would need to prove equal future values and update epochs at both locations, no observable effect difference, safe source and alias lifetimes, preservation of distinct observable identities where required, and equality under the current runtime comparison rules. No aliasing change was made.

@@ -1,0 +1,9 @@
+// Research fixture only. The current compiler does not forward a destination
+// through the terminal variable application in destination_apply.
+fun destination_apply f x = f x
+fun destination_maker c x =
+    x :: (destination_apply (destination_maker c) |> wait c)
+fun destination_dynamic c = destination_maker c 0
+
+@effectful fun retain_destination_dynamic _ = 0
+fun entry _ = retain_destination_dynamic destination_dynamic

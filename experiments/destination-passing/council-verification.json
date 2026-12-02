@@ -1,5 +1,5 @@
 {
-  "reviewed_revision": "9ca71aad6491ba0b1e6aa0a8c5b94a4ba5eec253",
+  "starting_revision": "9ca71aad6491ba0b1e6aa0a8c5b94a4ba5eec253",
   "source_sha256": {
     "src/lib/backend_c.ml": "60fade5dd4b3d40e2a940688d2a48601bf39e706c0fd5116f67a3119ffcb1844",
     "src/runtime/core.h": "1af473f23869384aff8b9889ff0d9d851b00dd15a766eae7e2559e2b0ed4984a",
@@ -343,5 +343,62 @@
       ]
     },
     "toolchain": "Emscripten 4.0.10 / Node 24 / Playwright Chromium"
+  },
+  "reviewed_revision": "600f49cc5fe5f570854e1e8b1c668871a484abf4",
+  "council": {
+    "Astra": {
+      "round1": 8.0,
+      "round2": 9.3,
+      "verdict": "APPROVE"
+    },
+    "Sol": {
+      "round1": 8.8,
+      "round2": 9.1,
+      "verdict": "APPROVE"
+    },
+    "production_changes_after_approval": false
+  },
+  "post_review_test_only": {
+    "source_sha256": {
+      "src/test/test_destination_backend.ml": "d85d5ae2e95df9918aff87084a126b0ce4ef8ed1bdf37fce2e6722bece48f704",
+      "src/test/test_runner.ml": "a640dac6db54acbe4a4a9f3fa3ac89a3fad9f42ba1a6af20ff09c3a856004e95"
+    },
+    "normal_tests_flag_off": 186,
+    "normal_tests_flag_on": 186
+  },
+  "additional_native_checks": {
+    "combined_mode4_dest_heads_stable": [
+      "heads",
+      "stable",
+      "both"
+    ],
+    "sanitized_differential_seed": 2654435769,
+    "events_per_configuration": 20000,
+    "destination_probe_passed_all_three": true,
+    "injected_index_refresh_failure_after_stage": "passed"
+  },
+  "terminal_call_opportunity": {
+    "scope": "One hand-edited terminal call in temporary generated C, not a compiler/runtime change",
+    "roots": 1024,
+    "events": 64,
+    "current": {
+      "advances": 65536,
+      "hits": 0,
+      "signal_allocs": 65536,
+      "allocs": 458752,
+      "requested_bytes": 17825792
+    },
+    "temporary_variant": {
+      "advances": 65536,
+      "hits": 65536,
+      "signal_allocs": 0,
+      "allocs": 393216,
+      "requested_bytes": 12058624
+    },
+    "asan_ubsan_passed": true,
+    "source_sha256": {
+      "experiments/destination-passing/terminal-call-opportunity.c": "101929e39fee406d7d2230fc434027456221a50cb817798832e252536564b913",
+      "experiments/destination-passing/terminal-call-opportunity.rizz": "3bbf1c6591bf234c3652e2b677184d86772fd140c8ba72b5bfaa1d0a63008759"
+    }
   }
 }
