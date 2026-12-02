@@ -1,0 +1,41 @@
+// Root LaterApp adapters and boundary cases.
+fun ho_apply f x = f x
+fun ho_wrapper f x = ho_apply f x
+
+fun ho_fresh x = x :: never
+fun ho_fresh_root c = 0 :: (ho_apply ho_fresh |> wait c)
+fun ho_direct_root c = 0 :: (ho_fresh |> wait c)
+fun ho_wrapper_root c = 0 :: (ho_wrapper ho_fresh |> wait c)
+fun ho_double_root c = 0 :: (ho_apply (ho_apply ho_fresh) |> wait c)
+
+fun ho_shared s _ = s
+fun ho_shared_root c s = 0 :: (ho_apply (ho_shared s) |> wait c)
+
+fun ho_partial x y = (add x y) :: never
+fun ho_partial_control x = ho_apply ho_partial x
+fun ho_finish_partial f y = f y
+
+fun ho_nonterminal f x = (add (head (f x)) 1) :: never
+fun ho_nonterminal_root c = 0 :: (ho_apply (ho_nonterminal ho_fresh) |> wait c)
+
+fun ho_strings x = [string_of_int x, string_of_int (x + 1)]
+fun ho_boxed c x = ho_strings x :: (ho_apply (ho_boxed c) |> wait c)
+fun ho_boxed_root c = ho_boxed c 0
+
+fun ho_finish s = head s :: never
+fun ho_retire_root c = 0 :: (ho_apply ho_finish |> tail (init_signal c 0))
+
+fun ho_effect_leaf a b = (add (a * 1000000) b) :: never
+fun ho_effect_arg _ = random_int 1000000
+fun ho_effect_root c =
+    0 :: ((ho_apply (ho_effect_leaf (random_int 1000000))) |> (ho_effect_arg |> wait c))
+
+// Finite ordinary calls, deliberately outside scheduler destination evaluation.
+fun ho_ordinary_direct n =
+    if n == 0 then 17 else ho_ordinary_direct (n - 1)
+fun ho_ordinary_dynamic f n =
+    if n == 0 then 19 else f (n - 1)
+fun ho_ordinary_callback n = ho_ordinary_dynamic ho_ordinary_callback n
+
+@effectful fun retain_ho _ = 0
+fun entry _ = retain_ho (ho_fresh_root, ho_direct_root, ho_wrapper_root, ho_double_root, ho_shared_root, ho_partial_control, ho_finish_partial, ho_nonterminal_root, ho_boxed_root, ho_retire_root, ho_effect_root, ho_ordinary_direct, ho_ordinary_callback)

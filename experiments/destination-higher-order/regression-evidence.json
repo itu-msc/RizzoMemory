@@ -1,0 +1,679 @@
+{
+  "revision": "0d2d170a7d1bf37f39336b3bb08c7f6af88fd0d0",
+  "cc": "cc (Debian 14.2.0-19) 14.2.0",
+  "fixture_sha256": {
+    "regression.rizz": "056b19f702735074143a3751b1214fe2d8bbad149bd7f232fe798fade641846d",
+    "regression.c": "2241f3482bdde6bf517bc3c6d9a3aaba91dbdc12e55b874679aa29d3521683de"
+  },
+  "sanitized": [
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=0",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=0",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=0",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=0\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=0\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=0\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=0\nboxed next attempts=1 hits=0\nretire attempts=2 hits=1\nretire inert attempts=0 hits=0\neffect attempts=1 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=0",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=1\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=1\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=1\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=1\nboxed next attempts=1 hits=1\nretire attempts=2 hits=2\nretire inert attempts=0 hits=0\neffect attempts=1 hits=1\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=0\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=0\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=0\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=0\nboxed next attempts=1 hits=0\nretire attempts=2 hits=1\nretire inert attempts=0 hits=0\neffect attempts=1 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=1\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=1\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=1\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=1\nboxed next attempts=1 hits=1\nretire attempts=2 hits=2\nretire inert attempts=0 hits=0\neffect attempts=1 hits=1\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=1",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=1",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=1",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=0\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=0\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=0\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=0\nboxed next attempts=1 hits=0\nretire attempts=2 hits=1\nretire inert attempts=0 hits=0\neffect attempts=1 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=1",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=1\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=1\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=1\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=1\nboxed next attempts=1 hits=1\nretire attempts=2 hits=2\nretire inert attempts=0 hits=0\neffect attempts=1 hits=1\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=1"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=1"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=1"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=0\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=0\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=0\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=0\nboxed next attempts=1 hits=0\nretire attempts=2 hits=1\nretire inert attempts=0 hits=0\neffect attempts=1 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=1"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=1\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=1\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=1\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=1\nboxed next attempts=1 hits=1\nretire attempts=2 hits=2\nretire inert attempts=0 hits=0\neffect attempts=1 hits=1\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=1",
+        "-DRZ_HEAP_STABLE_TAIL=1"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=1",
+        "-DRZ_HEAP_STABLE_TAIL=1"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=0 hits=0\ninert attempts=0 hits=0\ndirect attempts=0 hits=0\ninert attempts=0 hits=0\nwrapper attempts=0 hits=0\ninert attempts=0 hits=0\ndouble attempts=0 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=0 hits=0\ninert attempts=0 hits=0\nshared attempts=0 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=0 hits=0\nboxed next attempts=0 hits=0\nretire attempts=0 hits=0\nretire inert attempts=0 hits=0\neffect attempts=0 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=1",
+        "-DRZ_HEAP_STABLE_TAIL=1"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=0\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=0\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=0\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=0\nboxed next attempts=1 hits=0\nretire attempts=2 hits=1\nretire inert attempts=0 hits=0\neffect attempts=1 hits=0\nordinary depth=32 direct=17 dynamic=19\n"
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=1",
+        "-DRZ_HEAP_STABLE_TAIL=1"
+      ],
+      "options": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fno-pie",
+        "-no-pie",
+        "-fsanitize=address,undefined"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fresh attempts=1 hits=1\ninert attempts=0 hits=0\ndirect attempts=1 hits=1\ninert attempts=0 hits=0\nwrapper attempts=1 hits=1\ninert attempts=0 hits=0\ndouble attempts=1 hits=0\ninert attempts=0 hits=0\nnonterminal inner attempts=1 hits=1\ninert attempts=0 hits=0\nshared attempts=1 hits=0\npartial ordinary shared PAP: 42,43\nboxed first attempts=1 hits=1\nboxed next attempts=1 hits=1\nretire attempts=2 hits=2\nretire inert attempts=0 hits=0\neffect attempts=1 hits=1\nordinary depth=32 direct=17 dynamic=19\n"
+    }
+  ],
+  "ordinary": [
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O3",
+        "-fstack-usage"
+      ],
+      "frames": {
+        "rz_apply1": {
+          "bytes": 112,
+          "kind": "dynamic"
+        },
+        "rizz_ho_ordinary_callback_ALL_OWNED303": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_callback_ALL_OWNED283": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rz_call": {
+          "bytes": 8,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_direct": {
+          "bytes": 32,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_direct_ALL_OWNED301": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_dynamic": {
+          "bytes": 32,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_callback": {
+          "bytes": 96,
+          "kind": "static"
+        },
+        "ordinary": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "main": {
+          "bytes": 160,
+          "kind": "static"
+        }
+      },
+      "stdout": "ordinary depth=4096 direct=17 dynamic=19\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=0",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O3",
+        "-fstack-usage"
+      ],
+      "frames": {
+        "rz_apply1": {
+          "bytes": 112,
+          "kind": "dynamic"
+        },
+        "rizz_ho_ordinary_callback_ALL_OWNED303": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_callback_ALL_OWNED283": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rz_call": {
+          "bytes": 8,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_direct": {
+          "bytes": 32,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_direct_ALL_OWNED301": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_dynamic": {
+          "bytes": 32,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_callback": {
+          "bytes": 96,
+          "kind": "static"
+        },
+        "ordinary": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "main": {
+          "bytes": 160,
+          "kind": "static"
+        }
+      },
+      "stdout": "ordinary depth=4096 direct=17 dynamic=19\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=0",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O3",
+        "-fstack-usage"
+      ],
+      "frames": {
+        "rz_apply1_destination": {
+          "bytes": 112,
+          "kind": "dynamic"
+        },
+        "rizz_ho_ordinary_callback_ALL_OWNED303": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_callback_ALL_OWNED283": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rz_call": {
+          "bytes": 8,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_direct": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_direct_ALL_OWNED301": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_dynamic": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_callback": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "ordinary": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "main": {
+          "bytes": 192,
+          "kind": "static"
+        }
+      },
+      "stdout": "ordinary depth=4096 direct=17 dynamic=19\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "flags": [
+        "-DRZ_HEAP_SCHEDULER=4",
+        "-DRZ_HEAP_DESTINATION=1",
+        "-DRZ_HEAP_DESTINATION_HO=1",
+        "-DRZ_HEAP_STATS",
+        "-DRZ_HEAP_CHANNEL_HEADS=0",
+        "-DRZ_HEAP_STABLE_TAIL=0"
+      ],
+      "options": [
+        "-O3",
+        "-fstack-usage"
+      ],
+      "frames": {
+        "rz_apply1_destination": {
+          "bytes": 112,
+          "kind": "dynamic"
+        },
+        "rizz_ho_ordinary_callback_ALL_OWNED303": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_callback_ALL_OWNED283": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rz_call": {
+          "bytes": 8,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_direct": {
+          "bytes": 32,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_direct_ALL_OWNED301": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_dynamic": {
+          "bytes": 48,
+          "kind": "static"
+        },
+        "rizz_ho_ordinary_callback": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "ordinary": {
+          "bytes": 64,
+          "kind": "static"
+        },
+        "main": {
+          "bytes": 192,
+          "kind": "static"
+        }
+      },
+      "stdout": "ordinary depth=4096 direct=17 dynamic=19\n",
+      "stderr": "",
+      "exit": 0
+    }
+  ],
+  "generated_c": {
+    "sha256": "70937f3c49af2af73a0efed2f5bddd01a5f732af47521b920a0cdeeabdd9a98a",
+    "metadata": [
+      "#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n",
+      "#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\nstatic bool rz_destination_is_adapter(rz_fun *fn) {\n    return fn == rizz_ho_apply || fn == rizz_ho_finish_partial || fn == rizz_ho_wrapper;\n}\n#endif\n\n"
+    ],
+    "baseline_sha256": "ae31aefb183d809291e97e92e39eda99854a1e7bf7755081b79cf4b618ad1537",
+    "metadata_only": true,
+    "diff": "--- baseline.c\n+++ regression-generated.c\n@@ -1,3 +1,6 @@\n+#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n+#define RZ_DESTINATION_HO_ADAPTERS 1\n+#endif\n #include \"rizzo.h\"\n \n static rz_box_t rizz_console;\n@@ -81,6 +84,12 @@\n rz_box_t rizz_retain_ho(size_t _, rz_box_t* args);\n rz_box_t rizz_entry(size_t _, rz_box_t* args);\n \n+#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n+static bool rz_destination_is_adapter(rz_fun *fn) {\n+    return fn == rizz_ho_apply || fn == rizz_ho_finish_partial || fn == rizz_ho_wrapper;\n+}\n+#endif\n+\n rz_box_t rizz_ho_ordinary_callback_ALL_OWNED303(size_t _, rz_box_t* args) {\n     rz_box_t rizz_n = args[0];\n     rz_box_t rizz_var304 = rz_call(rizz_ho_ordinary_callback, 1, (rz_box_t[]){rizz_n});\n"
+  },
+  "stack_limit_bytes": 8388608
+}

@@ -126,3 +126,73 @@ and release order, one root-only hop, marker nonescape, fallback
 ownership and unchanged heap publication. The proof scope is
 well-formed programs with finite successful reactions. No general
 productivity or arbitrary native stack-safety guarantee follows.
+
+## Compiler and runtime integration
+
+The implementation is at `0d2d170`. Compile ordinary generated
+C with both `-DRZ_HEAP_DESTINATION=1` and
+`-DRZ_HEAP_DESTINATION_HO=1`. The second flag defaults to zero and
+has no effect without direct destination passing. Programs with no
+eligible adapter emit no additional metadata. Programs with eligible
+adapters emit the guarded predicate before ordinary function bodies.
+The generated C must be included before the runtime headers, as in
+the existing compiler and web host entry points.
+
+The compiler's permanent synthetic backend test checks exact
+adapters, two levels of no-work direct wrappers, correctly mangled
+function pointer names and exclusions for cleanup, increments,
+other work, rebinding, permuted arguments, repeated arguments,
+cycles and arity. It also checks that the selected ordinary
+functions contain no new claim or forwarding operation.
+
+## Native and Wasm verification
+
+All 187 native tests passed in default, direct destination and
+higher-order destination builds. All 12 scheduler differential
+configurations passed normally and with ASan/UBSan and leak
+detection, for three 20,000-input seeds. The previous direct
+destination tests retain their counts, ownership checks and effects.
+Those existing differential fixtures do not contain an eligible
+higher-order adapter; the original higher-order fixture separately
+proves activation with 65,536 hits in both scheduler 0 and 4.
+The disabled program's preprocessed C matched the prior revision
+for four fixtures after normalizing diagnostic locations.
+
+The standalone [regression](regression.py) passed 20 ASan/UBSan
+configurations, including scheduler 0 and 4, all destination flag
+combinations, and scheduler 4 channel-head and stable-tail options.
+It checks fresh returns, exact direct wrapper hits, double-adapter
+fallback, shared-signal returns, partial application, nonterminal
+calls, managed payloads, structural equality, retirement and
+ordered PRNG effects. Cleanup returns zero live signals/edges.
+
+The generated regression C differs from the pinned baseline only
+in guarded metadata. GCC 14.2 O3 stack-usage records for the ordinary
+recursive controls show no measured frame increase relative to
+direct destination passing:
+
+| Function | Direct destination | Direct + higher-order |
+|---|---:|---:|
+| Ordinary direct recursive function | 48 bytes | 32 bytes |
+| Ordinary dynamic recursive function | 48 bytes | 48 bytes |
+| Dynamic callback | 64 bytes | 64 bytes |
+| Application routine | 112 bytes, dynamic | 112 bytes, dynamic |
+
+Both modes return the expected results at the fixed finite depth
+4096 under an 8 MiB stack limit. The direct-frame reduction
+is a C compiler choice, not a claim that the transformation
+improves ordinary recursion resources. No failure thresholds were
+searched. The existing direct-destination stack caveat remains.
+
+The actual web pipeline passed 35 Chromium tests in each of
+scheduler 0 and 4 with the new flag. ABI and spreadsheet oracles
+and cleanup passed. The browser models contain no eligible
+adapter, so those runs verify ordinary behavior only. Separately
+the compiler-to-Wasm Node tests passed all 18 fixture variants
+with exact metadata and no manual C patch, including 65,536
+positive hits and shared/double adapter fallback.
+
+Retained evidence: [native logs](native-verification.tar.gz),
+[regression result and stack usage](regression-evidence.json),
+[generated regression evidence](regression-generated-evidence.tar.gz),
+[Wasm logs and commands](web-verification.tar.gz).
