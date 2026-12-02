@@ -267,3 +267,55 @@ RIZZO_PERCEUS=both RIZZO_REUSE_MODE=drop-guided RZ_HEAP_SCHEDULER=4 \
 
 The combined browser test used an equivalent temporary EMCC wrapper that
 passed the C defines to each invocation.
+
+## Timing
+
+[timing.json](timing.json) contains 12 paired, serial repetitions per
+workload across all eight compiler variants, at `cde4c63`. Each variant
+has the same allocation/output oracle and generated C hashes as the
+count-only comparison. Uninstrumented GCC 14.2 `-O3` binaries ran on
+CPU 5 of the Ryzen 5 8600G. The window was 21:34:45 to 21:35:28 CET on
+December 2, 2026. The combined lane explicitly paused heavy work before
+this window and was released after it. The pure workload batches 256
+inputs, times only the compiled transformation and checks every output
+and retained input outside the timed region. Each sample aggregates
+1,024 transformations. The reactive driver times only `rz_step` for
+the same sparse, dense, mixed and list-heavy cases used in the previous
+destination experiment.
+
+Paired median time ratios, each relative to off at the same reuse
+policy. A value below 1.0 means faster. Full individual samples and p95
+ratios are in the timing JSON.
+
+| Workload | Eager drop | Eager immediate | Eager both | Guided drop | Guided immediate | Guided both |
+|---|---:|---:|---:|---:|---:|---:|
+| Unique string map | 1.024 | 1.007 | 1.054 | 1.043 | 1.009 | 1.063 |
+| Shared string map | 1.024 | 1.002 | 1.029 | 1.049 | 1.006 | 1.048 |
+| Unique Int map | 1.156 | 0.987 | 1.170 | 1.158 | 1.009 | 1.161 |
+| Unique append | 0.821 | 0.994 | 0.828 | 0.832 | 0.996 | 0.820 |
+| Shared append | 1.068 | 0.985 | 1.024 | 0.972 | 0.958 | 0.969 |
+| Unique reverse | 0.906 | 1.004 | 0.913 | 0.911 | 1.024 | 0.917 |
+| Unique tree | 0.892 | 0.858 | 0.882 | 1.008 | 0.989 | 0.989 |
+| mk sparse | 0.977 | 1.008 | 0.991 | 1.008 | 1.002 | 0.990 |
+| mk dense | 1.002 | 1.006 | 1.017 | 0.999 | 1.009 | 0.988 |
+| map sparse | 0.999 | 0.980 | 0.973 | 1.014 | 1.044 | 0.990 |
+| map dense | 1.002 | 1.005 | 1.003 | 1.003 | 1.037 | 0.983 |
+| mixed | 1.019 | 0.987 | 0.989 | 0.976 | 1.003 | 0.984 |
+| list-heavy | 1.041 | 1.003 | 1.042 | 1.006 | 0.974 | 0.987 |
+
+Unique append improves by roughly 17–18%, and reverse by 9%, under
+either reuse policy. Both controls have positive unique paths, and their
+drop/off p95 ratios remain below 1.0. Removing balanced operations does
+not guarantee a time reduction. Unique Int map regresses by 15–16%,
+string mapping also regresses, and shared controls vary. Guard overhead,
+generated code layout and optimizer choices, especially on workloads
+with small operations, can outweigh eliminated RC calls. The eager tree
+immediate-only ratio improves despite unchanged measured RC counts, so
+the measured speed difference cannot be attributed to that optimization.
+
+The representative reactive workloads show little systematic improvement.
+The guided mixed drop-only run improves by 2.4% with p95 ratio 0.989,
+but the combined mode has a high outlier. Most other median differences
+are small with p95 above 1.0. The type-directed reduction has no stable
+runtime speedup demonstrated here. The conclusion is to retain both
+experiments as opt-in, not change defaults or infer broad reactive gains.
