@@ -285,7 +285,8 @@ destination experiment.
 
 Paired median time ratios, each relative to off at the same reuse
 policy. A value below 1.0 means faster. Full individual samples and p95
-ratios are in the timing JSON.
+ratios are in the timing JSON. With 12 repetitions, the nearest-rank
+p95 equals the largest observed paired ratio.
 
 | Workload | Eager drop | Eager immediate | Eager both | Guided drop | Guided immediate | Guided both |
 |---|---:|---:|---:|---:|---:|---:|
