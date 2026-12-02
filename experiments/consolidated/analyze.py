@@ -99,6 +99,7 @@ def compare_prior(native):
     print(f"{n} prior combined count profiles matched digest/configuration/advances; {len(diffs)} selected counter differences", file=sys.stderr)
     for item in diffs:
         print("count difference:", *item, file=sys.stderr)
+    assert not diffs, "historical off-control counter mismatch"
 
 
 

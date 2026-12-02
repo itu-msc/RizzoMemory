@@ -26,7 +26,7 @@ static uint64_t dp_serial;""")
     h.write_text(s)
     h = path / "core.h"
     s = h.read_text()
-    s = one(s, "obj->_base.header.obj_type = RZ_OBJECT;\n    for (int i = 0;", 
+    s = one(s, "obj->_base.header.obj_type = RZ_OBJECT;\n    for (int i = 0;",
             "obj->_base.header.obj_type = RZ_OBJECT;\n    dp.ordinary_payload_stores += num_fields;\n    for (int i = 0;")
     s = one(s, "    if (!keep_storage)\n        obj->header.refcount = 0;",
             """    if (keep_storage) {
