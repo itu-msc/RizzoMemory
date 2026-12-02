@@ -68,9 +68,49 @@ let infer_return_shapes functions =
   in
   scan StringMap.empty
 
+(* The name generator does not know which names the source program used.
+   Include both binders and references, without filtering out global names. *)
+let add_primitive names = function
+  | Var x -> StringSet.add x names
+  | Const _ -> names
+
+let add_ctor names = function
+  | Ctor { fields; _ } -> List.fold_left add_primitive names fields
+  | Signal { head; tail } -> add_primitive (add_primitive names head) tail
+
+let add_rhs names = function
+  | RConst _ -> names
+  | RCall (f, args) | RPartialApp (f, args) ->
+      List.fold_left add_primitive (StringSet.add f names) args
+  | RVarApp (f, arg) -> add_primitive (StringSet.add f names) arg
+  | RCtor ctor -> add_ctor names ctor
+  | RProj (_, x) | RReset x -> StringSet.add x names
+  | RReuse (x, ctor) -> add_ctor (StringSet.add x names) ctor
+
+let rec add_body names = function
+  | FnRet p -> add_primitive names p
+  | FnLet (x, rhs, rest) -> add_body (add_rhs (StringSet.add x names) rhs) rest
+  | FnCase (x, arms) ->
+      List.fold_left (fun names arm -> add_body names arm.body) (StringSet.add x names) arms
+  | FnInc (x, rest) | FnDec (x, rest) -> add_body (StringSet.add x names) rest
+
 let run_drop_guided_reuse (RefProg { functions; globals }) =
   let returns = infer_return_shapes functions in
   let global_names = StringSet.of_list (List.map fst globals) in
+  let used_names = ref (
+    List.fold_left
+      (fun names (name, Fun (params, body)) ->
+        add_body (List.fold_left (fun names p -> StringSet.add p names)
+          (StringSet.add name names) params) body)
+      (List.fold_left (fun names (_, body) -> add_body names body) global_names globals)
+      functions) in
+  let rec fresh_token () =
+    let name = Utilities.new_var () in
+    if StringSet.mem name !used_names then fresh_token ()
+    else (
+      used_names := StringSet.add name !used_names;
+      name)
+  in
   let bind env x rhs = StringMap.add x (rhs_shape returns rhs) env in
   let rec rewrite env tokens = function
     | FnRet _ as body -> body
@@ -93,7 +133,7 @@ let run_drop_guided_reuse (RefProg { functions; globals }) =
                          && not (StringSet.mem x (Refcount_analysis.free_vars rest)) ->
             (match find_reuse (StringMap.remove x env) size rest with
              | Some consume ->
-                 let token = Utilities.new_var () in
+                 let token = fresh_token () in
                  FnLet (token, RReset x, consume token)
              | None -> keep_drop ())
         | _ -> keep_drop ()

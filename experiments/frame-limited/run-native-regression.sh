@@ -14,6 +14,20 @@ trap 'rm -rf -- "$tmp"' EXIT
 export ASAN_OPTIONS="${ASAN_OPTIONS:+$ASAN_OPTIONS:}halt_on_error=1:detect_leaks=1:quarantine_size_mb=64"
 export UBSAN_OPTIONS="${UBSAN_OPTIONS:+$UBSAN_OPTIONS:}halt_on_error=1"
 
+# The original fixture emits var219 as the reset token for this local.
+# Rename the local without changing the compiler's earlier name allocations.
+# Keep the benchmark fixture itself unchanged.
+sed -e 's/let p = make_pair a b in/let var219 = make_pair a b in/' \
+    -e 's/(snd p, fst p)/(snd var219, fst var219)/' \
+    "$here/fixtures.rizz" > "$tmp/collision.rizz"
+if ! opam exec -- dune exec rizzoc -- --reuse-mode drop-guided \
+    --overwrite-stdpath src/stdlib --print-ast:rc \
+    -o "$tmp/collision" "$tmp/collision.rizz" > "$tmp/collision.rc" 2>&1; then
+    cat "$tmp/collision.rc" >&2
+    exit 1
+fi
+[[ -x "$tmp/collision" ]]
+
 for reuse in eager drop-guided disabled; do
     mkdir "$tmp/$reuse"
     if ! opam exec -- dune exec rizzoc -- --reuse-mode "$reuse" \
@@ -70,6 +84,8 @@ expected = {
     "frame_branch":      (0, 0, 0),
     "frame_wrong_size":  (0, 0, 0),
     "frame_unknown":     (0, 0, 0),
+    "frame_conflicting_return": (0, 0, 0),
+    "frame_transitive_return":  (0, 1, 0),
     "frame_borrowed_pap": (0, 0, 0),
     "frame_owned_pap":   (0, 0, 0),
     "frame_global_swap": (1, 0, 0),
@@ -87,6 +103,15 @@ assert "reset" not in false_arm and "reuse" not in false_arm
 assert not re.search(r"reuse \w+ in Signal", fn("drop-guided", "frame_list_signal"))
 assert re.search(r"reset p in", fn("drop-guided", "frame_swap"))
 assert re.search(r"dec p;\s+match", fn("drop-guided", "frame_branch"))
+assert re.search(r"dec s;", fn("drop-guided", "frame_conflicting_return"))
+assert re.search(r"reset p in", fn("drop-guided", "frame_transitive_return"))
+
+collision = re.sub(r"\x1b\[[0-9;]*m", "", (root / "collision.rc").read_text())
+body = re.search(r"^fun type_known_outside_match\(.*?(?=\n\n|\Z)", collision, re.M | re.S)[0]
+assert "let var219 = make_pair(a, b) in" in body
+token = re.search(r"let (\w+) = reset var219 in", body)[1]
+assert token != "var219" and re.search(r"reuse " + token + r" in Ctor0", body)
+print("Generated C compiles with the colliding source name and a distinct reset token.")
 print("Drop-guided erases exactly to Disabled RC, and expected sites match.")
 PY
 

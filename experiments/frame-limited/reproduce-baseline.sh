@@ -2,7 +2,13 @@
 set -euo pipefail
 repo=$(git rev-parse --show-toplevel)
 fixture="$repo/experiments/frame-limited/fixtures.rizz"
-source /tmp/rizzo-dense-ui-toolchain.wD5R3d/env.sh
+if [[ $# -gt 1 ]]; then
+  echo "Usage: $0 [toolchain-env.sh]" >&2
+  exit 2
+fi
+if [[ $# -eq 1 ]]; then
+  source "$1"
+fi
 tmp=$(mktemp -d /tmp/rizzo-frame-limited.XXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir "$tmp/compiler" "$tmp/standalone"

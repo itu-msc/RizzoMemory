@@ -45,6 +45,30 @@ fun frame_unknown f a b =
     let p = f a b in
     (snd p, fst p)
 
+type FrameShape = FrameOne (Int) | FrameTwo (Int, Int)
+
+fun frame_mixed_shape choose n =
+    if choose then FrameOne (n) else FrameTwo (n, n + 1)
+
+fun frame_shape_value s =
+    match s with
+    | FrameOne (n) -> n
+    | FrameTwo (n, _) -> n
+
+fun frame_conflicting_return choose n =
+    let s = frame_mixed_shape choose n in
+    let x = frame_shape_value s in
+    (x, x + 1)
+
+fun frame_pair_choice choose a b =
+    if choose then frame_make_pair a b else frame_make_pair b a
+
+fun frame_pair_relay choose a b = frame_pair_choice choose a b
+
+fun frame_transitive_return choose a b =
+    let p = frame_pair_relay choose a b in
+    (snd p, fst p)
+
 let frame_global = ("north", "south")
 
 fun frame_first p = fst p == "north"
@@ -77,5 +101,6 @@ fun frame_retire_root probe input output =
 fun entry _ =
     retain_frame_regression (frame_make_fields, frame_to_signal, frame_to_fields, frame_map,
         frame_stop, frame_list_signal, frame_swap, frame_branch, frame_wrong_size, frame_unknown,
+        frame_conflicting_return, frame_transitive_return,
         frame_borrowed_pap, frame_owned_pap,
         frame_global_swap, frame_source, frame_source_lists, frame_retire_root, list_append, list_reverse)
