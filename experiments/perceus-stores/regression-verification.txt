@@ -1,0 +1,453 @@
+Command: source /tmp/rizzo-dense-ui-toolchain.wD5R3d/env.sh && python3 experiments/perceus-stores/regression.py --jobs 4
+cc (Debian 14.2.0-19) 14.2.0
+Build compiler: opam exec -- dune build src/bin/main.exe
+PASS generated C drop/eager: {}
+PASS generated C drop/drop-guided: {}
+PASS generated C drop/disabled: {}
+PASS generated C drop-stores/eager: {'list_append': [1], 'list_reverse_acc': [1], 'reg_wide': [15], 'reg_equal_new': [2], 'reg_tree': [5, 30], 'reg_signal_child': [1], 'reg_from_signal_once': [1]}
+PASS generated C drop-stores/drop-guided: {'list_append': [1], 'list_reverse_acc': [1], 'reg_wide': [15], 'reg_equal_new': [2], 'reg_tree': [5, 30], 'reg_signal_child': [1], 'reg_from_signal_once': [1]}
+PASS generated C drop-stores/disabled: {}
+PASS generated C both/eager: {}
+PASS generated C both/drop-guided: {}
+PASS generated C both/disabled: {}
+PASS generated C both-stores/eager: {'list_append': [1], 'list_reverse_acc': [1], 'reg_wide': [15], 'reg_equal_new': [2], 'reg_tree': [5, 30], 'reg_signal_child': [1], 'reg_from_signal_once': [1]}
+PASS generated C both-stores/drop-guided: {'list_append': [1], 'list_reverse_acc': [1], 'reg_wide': [15], 'reg_equal_new': [2], 'reg_tree': [5, 30], 'reg_signal_child': [1], 'reg_from_signal_once': [1]}
+PASS generated C both-stores/disabled: {}
+PASS native drop/eager/scheduler=0/destination=0/fields=5
+    wide/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    swap/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-true/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-false/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-true/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-false/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    append/unique calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    reverse/unique calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    tree/unique calls=2 preserving=0 hits=0 nulls=0 writes=8 skipped=0
+    signal-child/unique calls=1 preserving=0 hits=0 nulls=0 writes=3 skipped=0
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    wide/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    swap/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-true/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-false/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-true/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-false/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    append/shared calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    reverse/shared calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    tree/shared calls=2 preserving=0 hits=0 nulls=0 writes=8 skipped=0
+    signal-child/shared calls=1 preserving=0 hits=0 nulls=0 writes=3 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+PASS native drop/eager/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native drop/eager/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native drop/eager/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native drop/eager/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native drop/eager/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native drop/eager/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native drop/eager/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native drop/drop-guided/scheduler=0/destination=0/fields=5
+    wide/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    swap/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/unique calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    reverse/unique calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    tree/unique calls=2 preserving=0 hits=0 nulls=0 writes=8 skipped=0
+    signal-child/unique calls=1 preserving=0 hits=0 nulls=0 writes=3 skipped=0
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    wide/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    swap/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/shared calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    reverse/shared calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    tree/shared calls=2 preserving=0 hits=0 nulls=0 writes=8 skipped=0
+    signal-child/shared calls=1 preserving=0 hits=0 nulls=0 writes=3 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+PASS native drop/drop-guided/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native drop/drop-guided/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native drop/drop-guided/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native drop/drop-guided/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native drop/drop-guided/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native drop/drop-guided/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native drop/drop-guided/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native drop/disabled/scheduler=0/destination=0/fields=5
+    wide/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    swap/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    equal-new/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    reverse/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    tree/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    signal-child/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal-once/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    wide/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    swap/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    equal-new/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    reverse/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    tree/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    signal-child/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal-once/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+PASS native drop/disabled/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native drop/disabled/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native drop/disabled/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native drop/disabled/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native drop/disabled/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native drop/disabled/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native drop/disabled/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native drop-stores/eager/scheduler=0/destination=0/fields=5
+    wide/unique calls=1 preserving=1 hits=1 nulls=0 writes=1 skipped=4
+    swap/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/unique calls=1 preserving=1 hits=1 nulls=0 writes=1 skipped=1
+    branch-true/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-false/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-true/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-false/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    append/unique calls=3 preserving=3 hits=3 nulls=0 writes=3 skipped=3
+    reverse/unique calls=3 preserving=3 hits=3 nulls=0 writes=3 skipped=3
+    tree/unique calls=2 preserving=2 hits=2 nulls=0 writes=2 skipped=6
+    signal-child/unique calls=1 preserving=1 hits=1 nulls=0 writes=2 skipped=1
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/unique calls=1 preserving=1 hits=0 nulls=0 writes=5 skipped=0
+    wide/shared calls=1 preserving=1 hits=0 nulls=1 writes=5 skipped=0
+    swap/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/shared calls=1 preserving=1 hits=0 nulls=1 writes=2 skipped=0
+    branch-true/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-false/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-true/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-false/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    append/shared calls=3 preserving=3 hits=0 nulls=3 writes=6 skipped=0
+    reverse/shared calls=3 preserving=3 hits=0 nulls=3 writes=6 skipped=0
+    tree/shared calls=2 preserving=2 hits=0 nulls=2 writes=8 skipped=0
+    signal-child/shared calls=1 preserving=1 hits=0 nulls=1 writes=3 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/shared calls=1 preserving=1 hits=0 nulls=1 writes=5 skipped=0
+PASS native drop-stores/eager/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native drop-stores/eager/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native drop-stores/eager/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native drop-stores/eager/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native drop-stores/eager/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native drop-stores/eager/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native drop-stores/eager/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native drop-stores/drop-guided/scheduler=0/destination=0/fields=5
+    wide/unique calls=1 preserving=1 hits=1 nulls=0 writes=1 skipped=4
+    swap/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/unique calls=1 preserving=1 hits=1 nulls=0 writes=1 skipped=1
+    branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/unique calls=3 preserving=3 hits=3 nulls=0 writes=3 skipped=3
+    reverse/unique calls=3 preserving=3 hits=3 nulls=0 writes=3 skipped=3
+    tree/unique calls=2 preserving=2 hits=2 nulls=0 writes=2 skipped=6
+    signal-child/unique calls=1 preserving=1 hits=1 nulls=0 writes=2 skipped=1
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/unique calls=1 preserving=1 hits=0 nulls=0 writes=5 skipped=0
+    wide/shared calls=1 preserving=1 hits=0 nulls=1 writes=5 skipped=0
+    swap/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/shared calls=1 preserving=1 hits=0 nulls=1 writes=2 skipped=0
+    branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/shared calls=3 preserving=3 hits=0 nulls=3 writes=6 skipped=0
+    reverse/shared calls=3 preserving=3 hits=0 nulls=3 writes=6 skipped=0
+    tree/shared calls=2 preserving=2 hits=0 nulls=2 writes=8 skipped=0
+    signal-child/shared calls=1 preserving=1 hits=0 nulls=1 writes=3 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/shared calls=1 preserving=1 hits=0 nulls=1 writes=5 skipped=0
+PASS native drop-stores/drop-guided/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native drop-stores/drop-guided/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native drop-stores/drop-guided/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native drop-stores/drop-guided/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native drop-stores/drop-guided/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native drop-stores/drop-guided/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native drop-stores/drop-guided/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native drop-stores/disabled/scheduler=0/destination=0/fields=5
+    wide/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    swap/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    equal-new/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    reverse/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    tree/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    signal-child/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal-once/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    wide/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    swap/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    equal-new/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    reverse/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    tree/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    signal-child/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal-once/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+PASS native drop-stores/disabled/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native drop-stores/disabled/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native drop-stores/disabled/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native drop-stores/disabled/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native drop-stores/disabled/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native drop-stores/disabled/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native drop-stores/disabled/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native both/eager/scheduler=0/destination=0/fields=5
+    wide/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    swap/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-true/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-false/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-true/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-false/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    append/unique calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    reverse/unique calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    tree/unique calls=2 preserving=0 hits=0 nulls=0 writes=8 skipped=0
+    signal-child/unique calls=1 preserving=0 hits=0 nulls=0 writes=3 skipped=0
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    wide/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    swap/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-true/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-false/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-true/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-false/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    append/shared calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    reverse/shared calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    tree/shared calls=2 preserving=0 hits=0 nulls=0 writes=8 skipped=0
+    signal-child/shared calls=1 preserving=0 hits=0 nulls=0 writes=3 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+PASS native both/eager/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native both/eager/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native both/eager/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native both/eager/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native both/eager/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native both/eager/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native both/eager/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native both/drop-guided/scheduler=0/destination=0/fields=5
+    wide/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    swap/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/unique calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    reverse/unique calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    tree/unique calls=2 preserving=0 hits=0 nulls=0 writes=8 skipped=0
+    signal-child/unique calls=1 preserving=0 hits=0 nulls=0 writes=3 skipped=0
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    wide/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    swap/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/shared calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    reverse/shared calls=3 preserving=0 hits=0 nulls=0 writes=6 skipped=0
+    tree/shared calls=2 preserving=0 hits=0 nulls=0 writes=8 skipped=0
+    signal-child/shared calls=1 preserving=0 hits=0 nulls=0 writes=3 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+PASS native both/drop-guided/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native both/drop-guided/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native both/drop-guided/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native both/drop-guided/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native both/drop-guided/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native both/drop-guided/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native both/drop-guided/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native both/disabled/scheduler=0/destination=0/fields=5
+    wide/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    swap/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    equal-new/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    reverse/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    tree/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    signal-child/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal-once/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    wide/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    swap/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    equal-new/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    reverse/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    tree/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    signal-child/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal-once/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+PASS native both/disabled/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native both/disabled/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native both/disabled/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native both/disabled/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native both/disabled/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native both/disabled/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native both/disabled/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native both-stores/eager/scheduler=0/destination=0/fields=5
+    wide/unique calls=1 preserving=1 hits=1 nulls=0 writes=1 skipped=4
+    swap/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/unique calls=1 preserving=1 hits=1 nulls=0 writes=1 skipped=1
+    branch-true/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-false/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-true/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-false/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    append/unique calls=3 preserving=3 hits=3 nulls=0 writes=3 skipped=3
+    reverse/unique calls=3 preserving=3 hits=3 nulls=0 writes=3 skipped=3
+    tree/unique calls=2 preserving=2 hits=2 nulls=0 writes=2 skipped=6
+    signal-child/unique calls=1 preserving=1 hits=1 nulls=0 writes=2 skipped=1
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/unique calls=1 preserving=1 hits=0 nulls=0 writes=5 skipped=0
+    wide/shared calls=1 preserving=1 hits=0 nulls=1 writes=5 skipped=0
+    swap/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/shared calls=1 preserving=1 hits=0 nulls=1 writes=2 skipped=0
+    branch-true/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    branch-false/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-true/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    token-branch-false/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    append/shared calls=3 preserving=3 hits=0 nulls=3 writes=6 skipped=0
+    reverse/shared calls=3 preserving=3 hits=0 nulls=3 writes=6 skipped=0
+    tree/shared calls=2 preserving=2 hits=0 nulls=2 writes=8 skipped=0
+    signal-child/shared calls=1 preserving=1 hits=0 nulls=1 writes=3 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/shared calls=1 preserving=1 hits=0 nulls=1 writes=5 skipped=0
+PASS native both-stores/eager/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native both-stores/eager/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native both-stores/eager/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native both-stores/eager/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native both-stores/eager/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native both-stores/eager/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native both-stores/eager/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native both-stores/drop-guided/scheduler=0/destination=0/fields=5
+    wide/unique calls=1 preserving=1 hits=1 nulls=0 writes=1 skipped=4
+    swap/unique calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/unique calls=1 preserving=1 hits=1 nulls=0 writes=1 skipped=1
+    branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/unique calls=3 preserving=3 hits=3 nulls=0 writes=3 skipped=3
+    reverse/unique calls=3 preserving=3 hits=3 nulls=0 writes=3 skipped=3
+    tree/unique calls=2 preserving=2 hits=2 nulls=0 writes=2 skipped=6
+    signal-child/unique calls=1 preserving=1 hits=1 nulls=0 writes=2 skipped=1
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/unique calls=1 preserving=1 hits=0 nulls=0 writes=5 skipped=0
+    wide/shared calls=1 preserving=1 hits=0 nulls=1 writes=5 skipped=0
+    swap/shared calls=1 preserving=0 hits=0 nulls=0 writes=2 skipped=0
+    equal-new/shared calls=1 preserving=1 hits=0 nulls=1 writes=2 skipped=0
+    branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/shared calls=3 preserving=3 hits=0 nulls=3 writes=6 skipped=0
+    reverse/shared calls=3 preserving=3 hits=0 nulls=3 writes=6 skipped=0
+    tree/shared calls=2 preserving=2 hits=0 nulls=2 writes=8 skipped=0
+    signal-child/shared calls=1 preserving=1 hits=0 nulls=1 writes=3 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=1 preserving=0 hits=0 nulls=0 writes=5 skipped=0
+    from-signal-once/shared calls=1 preserving=1 hits=0 nulls=1 writes=5 skipped=0
+PASS native both-stores/drop-guided/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native both-stores/drop-guided/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native both-stores/drop-guided/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native both-stores/drop-guided/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native both-stores/drop-guided/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native both-stores/drop-guided/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native both-stores/drop-guided/scheduler=4/destination=1/fields=6 (identical counts)
+PASS native both-stores/disabled/scheduler=0/destination=0/fields=5
+    wide/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    swap/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    equal-new/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    reverse/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    tree/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    signal-child/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    to-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal-once/unique calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    wide/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    swap/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    equal-new/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-true/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    token-branch-false/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    append/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    reverse/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    tree/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    signal-child/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    to-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+    from-signal-once/shared calls=0 preserving=0 hits=0 nulls=0 writes=0 skipped=0
+PASS native both-stores/disabled/scheduler=0/destination=0/fields=6 (identical counts)
+PASS native both-stores/disabled/scheduler=0/destination=1/fields=5 (identical counts)
+PASS native both-stores/disabled/scheduler=0/destination=1/fields=6 (identical counts)
+PASS native both-stores/disabled/scheduler=4/destination=0/fields=5 (identical counts)
+PASS native both-stores/disabled/scheduler=4/destination=0/fields=6 (identical counts)
+PASS native both-stores/disabled/scheduler=4/destination=1/fields=5 (identical counts)
+PASS native both-stores/disabled/scheduler=4/destination=1/fields=6 (identical counts)
+PASS: 12 generated C checks; 96 ASan/UBSan native configurations.
+Synthetic RC emission check (compiled directly against rizzoc.cma after native matrix):
+    success: rz_reuse_object_preserving(..., UINT64_C(0x1), ...)
+    escape_before: rz_reuse_object(...)
+    escape_after: rz_reuse_object(...)
+    child_use: rz_reuse_object(...)
