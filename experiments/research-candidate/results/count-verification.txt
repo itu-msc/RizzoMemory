@@ -1,0 +1,3 @@
+native: 137 counted/plain rows; 20 archived consolidated count controls; 50 archived managed HO trace controls; exact consolidated fixture and generated hybrid endpoint hashes
+wasm: 113 counted/plain rows; 20 archived consolidated count controls; 40 archived managed HO trace controls; exact consolidated fixture and generated hybrid endpoint hashes
+113 native/Node logical count and trace comparisons exact; requested memory sizes target-specific

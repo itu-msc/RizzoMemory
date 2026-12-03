@@ -108,3 +108,181 @@ not general productivity, uniform stack bounds, allocator failure
 equivalence or all possible effectful callbacks. The original
 consolidated 695 measured rows remain historical evidence and are
 not repeated here.
+
+## Incremental application evidence
+
+The [application experiment](applications.md) uses the exact archived
+consolidated fixture source and independent actual application oracles.
+The candidate includes the existing compiled spreadsheet host, dashboard,
+Todo, counter/list FRP, pure list and managed HO models. The published
+reference lacks some newer diagnostic fields; they remain unavailable,
+not zero. All comparisons use the appropriate pinned compiler, stdlib
+and runtime. The instrumentation counts direct fused shared decrements
+as pointer mutations, unique-shell zero writes separately, actual
+PAP allocation/capture ownership and live requested bytes. Memory
+is requested runtime allocation size, not RSS or C stack size.
+
+137 native and 113 Node/Wasm counted/plain profiles pass. 113
+cross-target logical operation and trace comparisons match exactly.
+Forty archived consolidated endpoint controls reproduce the selected
+counts, and 90 archived managed HO trace controls reproduce.
+The native candidate ready+destination without deferral/singleton
+matches the 5f34c8e reference in all 12 selected event count profiles.
+The 695 earlier consolidated profiles remain unchanged.
+
+The following native counts compare actual published scan, previous
+consolidated hybrid/off with combined ready blocks, and the lean
+candidate at the same combined runtime. RC includes actual pointer
+increments, decrements and parent-zero writes.
+
+| Workload | Allocations: published / combined / candidate | RC: published / combined / candidate |
+|---|---:|---:|
+| Unique list | 256 / 256 / 256 | 99,072 / 99,072 / 33,536 |
+| Shared list | 16,640 / 16,640 / 16,640 | 115,968 / 115,968 / 115,968 |
+| List-heavy | 1,404,928 / 1,290,240 / 1,060,864 | 5,533,696 / 4,902,912 / 3,698,688 |
+| Dashboard sparse | 158,240 / 145,408 / 114,304 | 739,296 / 691,072 / 576,256 |
+| Dashboard dense | 2,192,800 / 2,037,120 / 1,683,584 | 10,688,096 / 9,909,760 / 7,308,544 |
+| Sheet sparse | 2,016 / 1,760 / 1,760 | 8,208 / 7,120 / 6,704 |
+| Sheet dense | 491,840 / 409,856 / 409,856 | 1,967,296 / 1,557,504 / 1,557,504 |
+| Managed HO dense | 1,179,648 / 1,179,648 / 851,968 | 4,587,520 / 4,587,520 / 2,424,832 |
+
+The dense dashboard allocation difference against either previous
+combined compiler endpoint is exactly 353,536 PAP allocations.
+List-heavy removes 229,376 PAPs. General Perceus both-stores still
+removes 81,920 additional RC mutations in dense dashboard versus the
+lean candidate, but no additional allocations. Shared reverse has
+16,384 direct shared decrements rather than generic consumption;
+there is no reduction in the number of RC mutations. The unique
+reverse already obtains the same RC reduction as prior Perceus
+both-stores. On the managed HO dense case, list fusion removes
+262,144 PAPs; enabling HO rather than explicit 0 removes another
+65,536 signal allocations and 327,680 RC mutations. These are separate
+mechanisms and not a product of measured latency ratios.
+
+The actual consolidated app has no HO adapter. Its auto and optout
+counts are identical; the positive managed HO fixture is distinct.
+The actual browser apps have the same property. Deferral and singleton
+refresh remain independent. The new merge reproduces the old ready-only
+counts exactly, and the new combined managed HO run proves compatibility
+of deferral/singleton with forwarding. The measured allocation benefits
+must not be interpreted as universal savings in every workload.
+
+## Incremental timing and decision
+
+Native and Node/Wasm timing ran serially on CPU 4 in one agreed quiet
+window. The first focused run uses six adjacent AB/BA pairs over seven
+application and four HO cases, restricted to available variants.
+There are 86 native and 75 Wasm comparisons, not a rerun of 695 rows.
+Each sample validates its oracle, compiled configuration and prepared
+binary hash. The independent follow-up uses 12 pairs for direct lean
+candidate vs published references, and repeats the problematic pure
+list comparisons with 4,096 reversals rather than 256. It validates
+fresh counted/plain profiles before timing the longer input. All
+raw samples, event samples where available, pair orders and commands
+are preserved in [timing archive](results/timing-results.tar.gz).
+The [runner](runner.py) and [repeat](repeat.py) use the existing
+prepared verified executables, not timing instrumented counts.
+
+The table uses directly paired medians, not ratios multiplied across
+runs. Lower is better. Pure list in the follow-up is a longer run with
+64 managed strings, not the earlier pure-map fixture.
+
+| Workload | Lean vs published scan, native | Lean vs published ready, native | Lean vs published scan, Wasm | Lean vs published ready, Wasm |
+|---|---:|---:|---:|---:|
+| Unique list | 0.990 | 1.045 | 0.687 | 0.741 |
+| Shared list | 0.948 | 0.957 | 0.792 | 0.774 |
+| List-heavy | 0.870 | 0.745 | 0.940 | 0.793 |
+| Dashboard sparse | 0.560 | 0.800 | 1.031 | 0.882 |
+| Dashboard dense | 0.911 | 0.781 | 0.897 | 0.783 |
+| Sheet sparse | 0.014 | 0.855 | 0.071 | 1.003 |
+| Sheet dense | 1.032 | 0.823 | 1.121 | 0.861 |
+
+| Workload | Lean vs previous combined/off, native | Stores candidate vs previous combined/stores, native | Stores vs lean, native |
+|---|---:|---:|---:|
+| Unique list, longer repeat | 1.030 | 0.922 | 0.915 |
+| Shared list, longer repeat | 0.964 | 0.806 | 1.200 |
+| List-heavy | 0.830 | 0.824 | 1.023 |
+| Dashboard sparse | 0.891 | 0.870 | 1.017 |
+| Dashboard dense | 0.860 | 0.841 | 1.016 |
+| Sheet sparse | 0.977 | 0.936 | 1.003 |
+| Sheet dense | 0.994 | 1.018 | 0.999 |
+| Managed HO sparse | 0.803 | 0.745 | 0.940 |
+| Managed HO dense | 0.741 | 0.747 | 0.959 |
+
+The old shared-list adverse result is reduced against the matched
+prior combined/stores baseline, but stores remains 20% slower than
+lean in the longer native repeat. The lean path is close to the
+published native baseline on unique and shared reverse. The initial
+short Wasm shared-list stores comparison gave 2.779 against the prior
+combined/stores baseline. In the longer 4,096-reversal repeat it is
+0.864. Lean against previous combined/off is 0.725, while stores
+against lean is 1.070. These large changes with sample duration are
+a reason not to pick compiler policy from the short cold Node tests.
+The longer unique Wasm stores/lean ratio is 1.108. The initial sparse
+sheet Wasm stores/previous stores ratio was 1.293; the targeted
+repeat gives 1.035. Some isolated differences are small relative
+to run-to-run variation. The native and Wasm gains do not establish
+a performance or memory advantage for every workload.
+
+The separate paired scheduler/HO controls at the stores compiler
+endpoint show the policy still works with the merged runtime:
+
+| Comparison | Native ratio | Wasm ratio |
+|---|---:|---:|
+| Ready auto / explicit 0, managed sparse | 0.927 | 0.458 |
+| Ready auto / explicit 0, managed dense | 0.933 | 0.918 |
+| Ready auto / explicit 0, stock sparse | 1.000 | 1.075 |
+| Ready auto / explicit 0, stock dense | 1.000 | 0.997 |
+| Scan / ready auto, managed sparse | 3.074 | 1.781 |
+| Scan / ready auto, stock sparse | 6.796 | 2.297 |
+| Scan / ready auto, stock dense | 0.738 | 0.897 |
+| Scan / ready auto, dashboard dense | 0.883 | 0.894 |
+| Scan / ready auto, sheet dense | 0.896 | 0.888 |
+| Delta / ready auto, dashboard sparse | 0.940 | 0.964 |
+| Delta / ready auto, sheet sparse | 0.847 | 0.920 |
+
+The sparse Wasm measurements are noisy; the previous longer HO repeat
+provides a more stable independent check. The earlier forced-HO scan
+regression remains avoided by identical auto/0 preprocessed C in
+the new merge. The separate native count matrix also reproduces the
+prior forced scan controls. The dashboard and sheet dense candidates
+with scan use less peak requested memory: dashboard 633,360 vs
+769,088 bytes, sheet 2,314,752 vs 3,055,968 bytes. Delta sparse sheet
+uses 2,937,744 rather than 3,060,288 bytes. The matrix does not
+establish a scheduler ranking for every case or for tails.
+
+**Recommended local configuration.** Keep the lean profile
+(hybrid, list both, Perceus off, typed backend off) as the initial
+candidate. It retains the major RC/PAP reductions, avoids the
+shared-list store regression and does not impose the general Perceus
+guard when the exact list transfer suffices. Keep both-stores and
+typed int as independent opt-ins. The combined typed-int configuration
+passed correctness checks, but this incremental timing matrix does
+not measure its performance. Ready blocks with destination and
+conditional HO are the local sparse HO profile. Scan with destination
+and no auto HO is a useful dense/list-heavy alternative; delta with
+singleton and destination is a useful sparse workbook/dashboard
+alternative. The specific scan/delta timing comparisons above use
+both-stores; the lean alternatives have not been directly timed at
+those scheduler settings. No universal default change follows.
+
+## Merged regression evidence
+
+- [Native report](../ho-auto-policy/native-merged-966f97f.md): five
+  187-test native suites, all 27 scheduler modes in three compiler
+  settings, 27 ASan/UBSan mode checks with three 20,000-input seeds,
+  96 list/HO regression runs, 212 count controls and 18 separate
+  scheduler probes. Includes exact auto/explicit preprocessing,
+  ownership/effects/equality/retirement, debug layout, ordinary
+  recursion and fallback. The expanded scheduler trace matches
+  the scheduler parent.
+- [Wasm report](wasm-merged-966f97f/wasm-verification.md): nine
+  actual npm test invocations across candidate, published and local
+  reference, 315 Chromium tests, positive Node HO checks (135),
+  six list regressions and nine scheduler differential configurations
+  with seeded traces. Profile-wrapper output hashes match explicit
+  build flags. Original web artifacts remain unchanged.
+
+The combined candidate is empirically compatible for the tested
+programs. This is a local research branch, not a proof or a general
+release configuration.

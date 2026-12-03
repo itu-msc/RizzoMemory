@@ -1,0 +1,17 @@
+published-scan app prepared
+published-scan ho prepared
+published-ready app prepared
+published-ready ho prepared
+combined-off app prepared
+combined-off ho prepared
+combined-stores app prepared
+combined-stores ho prepared
+candidate-off app prepared
+candidate-off ho prepared
+candidate-stores app prepared
+candidate-stores ho prepared
+candidate-no-ho app prepared
+candidate-no-ho ho prepared
+candidate-scan app prepared
+candidate-scan ho prepared
+candidate-delta app prepared
