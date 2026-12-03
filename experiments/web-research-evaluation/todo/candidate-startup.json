@@ -1,0 +1,1438 @@
+{
+  "mode": "startup",
+  "chromium": "159.0.8154.6",
+  "node": "v24.21.0",
+  "vite": "8.4.0",
+  "cpu": "AMD Ryzen 5 8600G w/ Radeon 760M Graphics",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "distTodoHtmlSha256": "89449f034855b7ee51c094892eaf1bfa5b8abe7497e413903e3283940b050c7b",
+  "cases": [
+    {
+      "count": 500,
+      "renderer": "dom",
+      "samples": [
+        {
+          "navigationToReadyMs": 60.014999985694885,
+          "navigationResponseEndMs": 6.399999976158142,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 23.854999899864197,
+              "responseEnd": 33.43499994277954,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 23.984999895095825,
+              "responseEnd": 32.75499999523163,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 39.329999923706055,
+              "responseEnd": 47.799999952316284,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 39.5699999332428,
+              "responseEnd": 46.3199999332428,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 45.79000008106232,
+          "navigationResponseEndMs": 1.6299999952316284,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.365000009536743,
+              "responseEnd": 23.62999999523163,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.509999990463257,
+              "responseEnd": 22.81000006198883,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 29.5,
+              "responseEnd": 34.47000002861023,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 29.769999980926514,
+              "responseEnd": 33.83500003814697,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 52.11500000953674,
+          "navigationResponseEndMs": 1.5149999856948853,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.90000009536743,
+              "responseEnd": 24.40000009536743,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.020000100135803,
+              "responseEnd": 23.5900000333786,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 29.62000000476837,
+              "responseEnd": 34.16000008583069,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 29.865000009536743,
+              "responseEnd": 34.43500006198883,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 44.519999980926514,
+          "navigationResponseEndMs": 1.4500000476837158,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.884999990463257,
+              "responseEnd": 23.40499997138977,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.024999976158142,
+              "responseEnd": 22.649999976158142,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 28.644999980926514,
+              "responseEnd": 32.980000019073486,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 28.894999980926514,
+              "responseEnd": 32.575000047683716,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 44.49500000476837,
+          "navigationResponseEndMs": 1.284999966621399,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.55999994277954,
+              "responseEnd": 22.360000014305115,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.694999933242798,
+              "responseEnd": 21.87000000476837,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 29.054999947547913,
+              "responseEnd": 33.125,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 29.30999994277954,
+              "responseEnd": 32.66499996185303,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 45.66499996185303,
+          "navigationResponseEndMs": 1.3899999856948853,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.3400000333786,
+              "responseEnd": 23.299999952316284,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.4650000333786,
+              "responseEnd": 23.625,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 30.625,
+              "responseEnd": 34.75999999046326,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 30.9099999666214,
+              "responseEnd": 34.28999996185303,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 45.02499997615814,
+          "navigationResponseEndMs": 1.2999999523162842,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.365000009536743,
+              "responseEnd": 23.5,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.4650000333786,
+              "responseEnd": 23.12000000476837,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 29.759999990463257,
+              "responseEnd": 34.139999985694885,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 30.024999976158142,
+              "responseEnd": 33.644999980926514,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 44.74500000476837,
+          "navigationResponseEndMs": 1.3250000476837158,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.144999980926514,
+              "responseEnd": 22.28000009059906,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.269999980926514,
+              "responseEnd": 21.69000005722046,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 28.75,
+              "responseEnd": 32.8400000333786,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 29.02500009536743,
+              "responseEnd": 32.394999980926514,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 43.74500000476837,
+          "navigationResponseEndMs": 1.3249999284744263,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.30999994277954,
+              "responseEnd": 22.68499994277954,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.429999947547913,
+              "responseEnd": 21.955000042915344,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 28.97000002861023,
+              "responseEnd": 33.05499994754791,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 29.240000009536743,
+              "responseEnd": 32.644999980926514,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 42.80499994754791,
+          "navigationResponseEndMs": 1.3899999856948853,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.87999999523163,
+              "responseEnd": 22.889999985694885,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18,
+              "responseEnd": 22.234999895095825,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 27.84499990940094,
+              "responseEnd": 32.21999990940094,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 28.09999990463257,
+              "responseEnd": 32.4449999332428,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 500
+        }
+      ]
+    },
+    {
+      "count": 500,
+      "renderer": "react",
+      "samples": [
+        {
+          "navigationToReadyMs": 73.7150000333786,
+          "navigationResponseEndMs": 1.3199999332427979,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.84500002861023,
+              "responseEnd": 23.169999957084656,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.99500000476837,
+              "responseEnd": 22.524999976158142,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 31.12999999523163,
+              "responseEnd": 35.019999980926514,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 31.365000009536743,
+              "responseEnd": 39.7150000333786,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 68.82500004768372,
+          "navigationResponseEndMs": 1.3350000381469727,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.43500006198883,
+              "responseEnd": 22.675000071525574,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.5900000333786,
+              "responseEnd": 22.019999980926514,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 27.975000023841858,
+              "responseEnd": 32.06500005722046,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 28.230000019073486,
+              "responseEnd": 35.61500000953674,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 69.91999995708466,
+          "navigationResponseEndMs": 1.2400000095367432,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.15499997138977,
+              "responseEnd": 22.62000000476837,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.240000009536743,
+              "responseEnd": 22.34500002861023,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 28.115000009536743,
+              "responseEnd": 31.699999928474426,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 28.37000000476837,
+              "responseEnd": 37.169999957084656,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 81.64999997615814,
+          "navigationResponseEndMs": 1.434999942779541,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 26.574999928474426,
+              "responseEnd": 32.204999923706055,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 26.819999933242798,
+              "responseEnd": 33.24000000953674,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 39.87999999523163,
+              "responseEnd": 43.6949999332428,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 40.14999997615814,
+              "responseEnd": 47.88499999046326,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 73.90500009059906,
+          "navigationResponseEndMs": 1.5850000381469727,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.600000023841858,
+              "responseEnd": 25.7150000333786,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.705000042915344,
+              "responseEnd": 25.47000002861023,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 31.680000066757202,
+              "responseEnd": 35.625,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 31.975000023841858,
+              "responseEnd": 38.9300000667572,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 69.63999998569489,
+          "navigationResponseEndMs": 1.4250000715255737,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.93500006198883,
+              "responseEnd": 24.985000014305115,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.055000066757202,
+              "responseEnd": 24.74500000476837,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 30.445000052452087,
+              "responseEnd": 34.139999985694885,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 30.68500006198883,
+              "responseEnd": 37.3050000667572,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 71.48500001430511,
+          "navigationResponseEndMs": 1.25,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.730000019073486,
+              "responseEnd": 24.450000047683716,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.825000047683716,
+              "responseEnd": 23.759999990463257,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 29.375,
+              "responseEnd": 33.34500002861023,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 29.679999947547913,
+              "responseEnd": 36.87999999523163,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 70.2849999666214,
+          "navigationResponseEndMs": 1.5799999237060547,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.600000023841858,
+              "responseEnd": 22.954999923706055,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.68999993801117,
+              "responseEnd": 22.264999985694885,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 28.639999985694885,
+              "responseEnd": 33.24000000953674,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 28.889999985694885,
+              "responseEnd": 35.93999993801117,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 72.67499995231628,
+          "navigationResponseEndMs": 1.4199999570846558,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.704999923706055,
+              "responseEnd": 23.43999993801117,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.83999991416931,
+              "responseEnd": 22.959999918937683,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 30.304999947547913,
+              "responseEnd": 35.574999928474426,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 30.554999947547913,
+              "responseEnd": 37.99500000476837,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        },
+        {
+          "navigationToReadyMs": 71.78999996185303,
+          "navigationResponseEndMs": 1.3799999952316284,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.429999947547913,
+              "responseEnd": 22.299999952316284,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.5349999666214,
+              "responseEnd": 21.59999990463257,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 30.919999957084656,
+              "responseEnd": 34.96999990940094,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 31.18999993801117,
+              "responseEnd": 39.3199999332428,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 500
+        }
+      ]
+    },
+    {
+      "count": 5000,
+      "renderer": "dom",
+      "samples": [
+        {
+          "navigationToReadyMs": 99.26999998092651,
+          "navigationResponseEndMs": 1.459999918937683,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.209999918937683,
+              "responseEnd": 23.289999961853027,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.365000009536743,
+              "responseEnd": 22.929999947547913,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 33.64999997615814,
+              "responseEnd": 37.91499996185303,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 33.91499996185303,
+              "responseEnd": 37.37000000476837,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 101.95000004768372,
+          "navigationResponseEndMs": 1.340000033378601,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.960000038146973,
+              "responseEnd": 22.820000052452087,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.09500002861023,
+              "responseEnd": 22.134999990463257,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 33.71000003814697,
+              "responseEnd": 37.394999980926514,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 33.97500002384186,
+              "responseEnd": 37.90499997138977,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 102.58000004291534,
+          "navigationResponseEndMs": 1.5299999713897705,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18,
+              "responseEnd": 25.115000009536743,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.139999985694885,
+              "responseEnd": 24.289999961853027,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 34.33500003814697,
+              "responseEnd": 38.71000003814697,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 34.62000000476837,
+              "responseEnd": 39.019999980926514,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 100.21000003814697,
+          "navigationResponseEndMs": 1.25,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.610000014305115,
+              "responseEnd": 22.68500006198883,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 17.740000009536743,
+              "responseEnd": 21.56500005722046,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 33.88499999046326,
+              "responseEnd": 37.97000002861023,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 34.16499996185303,
+              "responseEnd": 37.50999999046326,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 100.4300000667572,
+          "navigationResponseEndMs": 1.3899999856948853,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.1599999666214,
+              "responseEnd": 23.180000066757202,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.5900000333786,
+              "responseEnd": 22.110000014305115,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 34.88499999046326,
+              "responseEnd": 38.74500000476837,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 35.11500000953674,
+              "responseEnd": 39.0550000667572,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 97.41499996185303,
+          "navigationResponseEndMs": 1.2999999523162842,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.87000000476837,
+              "responseEnd": 22.509999990463257,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.104999899864197,
+              "responseEnd": 21.859999895095825,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 33.62999999523163,
+              "responseEnd": 37.359999895095825,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 33.859999895095825,
+              "responseEnd": 37.67999994754791,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 100.66499996185303,
+          "navigationResponseEndMs": 1.4550000429153442,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.325000047683716,
+              "responseEnd": 23.56500005722046,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.455000042915344,
+              "responseEnd": 22.81000006198883,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 35.44000005722046,
+              "responseEnd": 39.77499997615814,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 35.7150000333786,
+              "responseEnd": 39.299999952316284,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 101.91499996185303,
+          "navigationResponseEndMs": 1.4749999046325684,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.079999923706055,
+              "responseEnd": 24.144999980926514,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.299999952316284,
+              "responseEnd": 23.25499999523163,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 35.99000000953674,
+              "responseEnd": 40.16499996185303,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 36.24500000476837,
+              "responseEnd": 39.579999923706055,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 99.51499998569489,
+          "navigationResponseEndMs": 1.46999990940094,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.269999980926514,
+              "responseEnd": 26.894999980926514,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.37999999523163,
+              "responseEnd": 26.00499999523163,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 32.799999952316284,
+              "responseEnd": 37.50999999046326,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 33.18499994277954,
+              "responseEnd": 36.27999997138977,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 98.0349999666214,
+          "navigationResponseEndMs": 1.5049999952316284,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.09500002861023,
+              "responseEnd": 23.24500000476837,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.230000019073486,
+              "responseEnd": 22.325000047683716,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 32.18499994277954,
+              "responseEnd": 36.67999994754791,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-dom-DREafbAL.js",
+              "startTime": 32.43499994277954,
+              "responseEnd": 35.84500002861023,
+              "decodedBodySize": 5136,
+              "transferSize": 2312
+            }
+          ],
+          "rows": 5000
+        }
+      ]
+    },
+    {
+      "count": 5000,
+      "renderer": "react",
+      "samples": [
+        {
+          "navigationToReadyMs": 145.58500003814697,
+          "navigationResponseEndMs": 1.2350000143051147,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.305000066757202,
+              "responseEnd": 23.31000006198883,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.425000071525574,
+              "responseEnd": 23.075000047683716,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 33.78000009059906,
+              "responseEnd": 37.28000009059906,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 34.00499999523163,
+              "responseEnd": 41.35000002384186,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 154.63999998569489,
+          "navigationResponseEndMs": 1.5850000381469727,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.27999997138977,
+              "responseEnd": 23.634999990463257,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.47000002861023,
+              "responseEnd": 23.080000042915344,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 34.94000005722046,
+              "responseEnd": 39.00999999046326,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 35.205000042915344,
+              "responseEnd": 42.1800000667572,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 147.32999992370605,
+          "navigationResponseEndMs": 1.2999999523162842,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.174999952316284,
+              "responseEnd": 25.169999957084656,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.33999991416931,
+              "responseEnd": 24.519999980926514,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 34.875,
+              "responseEnd": 38.489999890327454,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 35.144999980926514,
+              "responseEnd": 42.95999991893768,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 148.93500006198883,
+          "navigationResponseEndMs": 1.3350000381469727,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 17.94000005722046,
+              "responseEnd": 23.330000042915344,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.080000042915344,
+              "responseEnd": 22.610000014305115,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 34.860000014305115,
+              "responseEnd": 38.980000019073486,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 35.08500003814697,
+              "responseEnd": 42.14999997615814,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 146.29999995231628,
+          "navigationResponseEndMs": 1.3899999856948853,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.585000038146973,
+              "responseEnd": 23.804999947547913,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.75499999523163,
+              "responseEnd": 23.019999980926514,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 35.7150000333786,
+              "responseEnd": 39.875,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 35.96000003814697,
+              "responseEnd": 43.7849999666214,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 151.09500002861023,
+          "navigationResponseEndMs": 1.4399999380111694,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 19.669999957084656,
+              "responseEnd": 25.99500000476837,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 19.819999933242798,
+              "responseEnd": 26.584999918937683,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 38.204999923706055,
+              "responseEnd": 41.919999957084656,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 38.43999993801117,
+              "responseEnd": 45.674999952316284,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 143.83000004291534,
+          "navigationResponseEndMs": 1.3250000476837158,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.490000009536743,
+              "responseEnd": 23.28500008583069,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.615000009536743,
+              "responseEnd": 22.355000019073486,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 35.50999999046326,
+              "responseEnd": 40.62000000476837,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 35.735000014305115,
+              "responseEnd": 42.75499999523163,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 146.38000011444092,
+          "navigationResponseEndMs": 1.3200000524520874,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.335000038146973,
+              "responseEnd": 22.99500000476837,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.580000042915344,
+              "responseEnd": 22.03000009059906,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 36.11500000953674,
+              "responseEnd": 41.3950001001358,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 36.385000109672546,
+              "responseEnd": 44.47500002384186,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 151.54500007629395,
+          "navigationResponseEndMs": 1.4950000047683716,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.8400000333786,
+              "responseEnd": 24.050000071525574,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 19.00499999523163,
+              "responseEnd": 23.075000047683716,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 35.610000014305115,
+              "responseEnd": 40.575000047683716,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 35.83500003814697,
+              "responseEnd": 42.639999985694885,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        },
+        {
+          "navigationToReadyMs": 146.11500000953674,
+          "navigationResponseEndMs": 1.4149999618530273,
+          "resources": [
+            {
+              "name": "/assets/todo-PLN5zFgX.js",
+              "startTime": 18.2849999666214,
+              "responseEnd": 23.25,
+              "decodedBodySize": 50694,
+              "transferSize": 18215
+            },
+            {
+              "name": "/assets/todo-Dr5Gq52W.css",
+              "startTime": 18.375,
+              "responseEnd": 22.375,
+              "decodedBodySize": 2566,
+              "transferSize": 1225
+            },
+            {
+              "name": "/assets/todo-C75FNTuj.wasm",
+              "startTime": 35.1599999666214,
+              "responseEnd": 39,
+              "decodedBodySize": 66111,
+              "transferSize": 27336
+            },
+            {
+              "name": "/assets/todo-react-CzGkar7t.js",
+              "startTime": 35.389999985694885,
+              "responseEnd": 42.27499997615814,
+              "decodedBodySize": 222651,
+              "transferSize": 69103
+            }
+          ],
+          "rows": 5000
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "mode": "verify",
+  "chromium": "159.0.8154.6",
+  "node": "v24.21.0",
+  "vite": "8.4.0",
+  "cpu": "AMD Ryzen 5 8600G w/ Radeon 760M Graphics",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "distTodoHtmlSha256": "89449f034855b7ee51c094892eaf1bfa5b8abe7497e413903e3283940b050c7b",
+  "cases": [
+    {
+      "count": 50,
+      "renderer": "dom",
+      "pass": "verify",
+      "targetId": 25,
+      "liveSignals": 2,
+      "actions": 12,
+      "finalStateSha256": "74802c034c01e89dbb597633e6088cdc70b431eedc4e3d493c3cacaaa66a30ea"
+    },
+    {
+      "count": 50,
+      "renderer": "react",
+      "pass": "verify",
+      "targetId": 25,
+      "liveSignals": 2,
+      "actions": 12,
+      "finalStateSha256": "74802c034c01e89dbb597633e6088cdc70b431eedc4e3d493c3cacaaa66a30ea"
+    },
+    {
+      "count": 500,
+      "renderer": "dom",
+      "pass": "verify",
+      "targetId": 250,
+      "liveSignals": 2,
+      "actions": 12,
+      "finalStateSha256": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58"
+    },
+    {
+      "count": 500,
+      "renderer": "react",
+      "pass": "verify",
+      "targetId": 250,
+      "liveSignals": 2,
+      "actions": 12,
+      "finalStateSha256": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58"
+    },
+    {
+      "count": 5000,
+      "renderer": "dom",
+      "pass": "verify",
+      "targetId": 1,
+      "liveSignals": 2,
+      "actions": 12,
+      "finalStateSha256": "ccf6468ded219eef09b095efb29724cc56b0031c171185423636a60fc1118687"
+    },
+    {
+      "count": 5000,
+      "renderer": "react",
+      "pass": "verify",
+      "targetId": 1,
+      "liveSignals": 2,
+      "actions": 12,
+      "finalStateSha256": "ccf6468ded219eef09b095efb29724cc56b0031c171185423636a60fc1118687"
+    }
+  ]
+}
