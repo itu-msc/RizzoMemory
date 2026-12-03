@@ -1,0 +1,20 @@
+/tmp/rizzo-owned-count.RLtZQq/default-ho-0-0
+879e755b91bb133f700715b630aa06e952e8fdfcc872757fbb63e767d0026c09  /tmp/rizzo-owned-count.RLtZQq/default-ho-0-0
+0000000000009180 000000000000057a T rizz_list_fold
+0000000000009700 000000000000023f T rizz_list_map
+0000000000005cf0 0000000000000800 t rz_apply1
+/tmp/rizzo-owned-count.RLtZQq/default-ho-0-1
+1e787e798a553d123dde12d48785a8bb0a8c13ce6f91975946b987ab19aa6ff4  /tmp/rizzo-owned-count.RLtZQq/default-ho-0-1
+0000000000009030 000000000000057a T rizz_list_fold
+00000000000095b0 000000000000023f T rizz_list_map
+0000000000005ba0 00000000000005f4 t rz_apply1
+/tmp/rizzo-owned-count.RLtZQq/lean-ho-0-0
+daebdafe63d1864c4fa1b341a8207c3e04daed750bb4f77e1651a22675b8f87a  /tmp/rizzo-owned-count.RLtZQq/lean-ho-0-0
+000000000000bcb0 00000000000002de T rizz_list_fold
+000000000000bf90 000000000000031f T rizz_list_map
+0000000000008c80 00000000000001de t rz_apply1_destination
+/tmp/rizzo-owned-count.RLtZQq/lean-ho-0-1
+a17fde570e4757d1548f1e02cc94fb7407c1c787819777c784dcf3166c2d9231  /tmp/rizzo-owned-count.RLtZQq/lean-ho-0-1
+000000000000bd50 00000000000002de T rizz_list_fold
+000000000000c030 000000000000031f T rizz_list_map
+0000000000008cc0 000000000000028b t rz_apply1_destination
