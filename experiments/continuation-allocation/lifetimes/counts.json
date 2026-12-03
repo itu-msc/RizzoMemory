@@ -1,0 +1,871 @@
+{
+  "js": {
+    "dense": {
+      "effective": 13,
+      "sha256": "ac80a0e8b351367f224f62231b2294f9e2462b6991f6b33c464682eb34e259f1",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "liveEdges": 0,
+        "steps": 13,
+        "effectiveActions": 13,
+        "scannedNodes": 16653,
+        "derivedComputations": 16640,
+        "leftComputations": 0,
+        "rightComputations": 0,
+        "diamondComputations": 0,
+        "selectedComputations": 0,
+        "denseComputations": 16640,
+        "childComputations": 0
+      }
+    },
+    "sparse": {
+      "effective": 60,
+      "sha256": "0529a33c92e6afe83cafdcb634b4357332b1a7c15be34a9bd7bfb1b4c62a01de",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "liveEdges": 0,
+        "steps": 60,
+        "effectiveActions": 60,
+        "scannedNodes": 292,
+        "derivedComputations": 224,
+        "leftComputations": 56,
+        "rightComputations": 56,
+        "diamondComputations": 56,
+        "selectedComputations": 56,
+        "denseComputations": 0,
+        "childComputations": 0
+      }
+    },
+    "switch": {
+      "effective": 96,
+      "sha256": "fad3409637868a15c5f9687bcf9bd91d850e35a4708c11fc81c688ec56a8c45d",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "liveEdges": 0,
+        "steps": 96,
+        "effectiveActions": 96,
+        "scannedNodes": 224,
+        "derivedComputations": 160,
+        "leftComputations": 32,
+        "rightComputations": 32,
+        "diamondComputations": 32,
+        "selectedComputations": 64,
+        "denseComputations": 0,
+        "childComputations": 0
+      }
+    }
+  },
+  "scan": {
+    "dense": {
+      "effective": 13,
+      "sha256": "ac80a0e8b351367f224f62231b2294f9e2462b6991f6b33c464682eb34e259f1",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "steps": 13,
+        "scannedNodes": 116493,
+        "derivedComputations": 16640,
+        "leftComputations": 0,
+        "rightComputations": 0,
+        "diamondComputations": 0,
+        "selectedComputations": 0,
+        "childComputations": 0
+      },
+      "histograms": {
+        "1:app_entry": {
+          "1": 13
+        },
+        "1:delay_before_inc": {
+          "1": 13
+        },
+        "1:arg_before_force": {
+          "2": 13
+        },
+        "1:delay_at_force": {
+          "2": 13
+        },
+        "1:thunk_before_inc": {
+          "1": 13
+        },
+        "1:thunk_at_apply": {
+          "2": 13
+        },
+        "1:thunk_capture_before_apply": {
+          "2": 13
+        },
+        "1:forced_pap": {
+          "1": 13
+        },
+        "1:forced_capture": {
+          "3": 13
+        },
+        "1:arg_before_app_release": {
+          "4": 13
+        },
+        "1:arg_after_app_release": {
+          "2": 13
+        },
+        "1:pap_before_application": {
+          "1": 13
+        },
+        "1:capture_before_application": {
+          "1": 13
+        },
+        "2:app_entry": {
+          "1": 16640
+        },
+        "2:delay_before_inc": {
+          "1": 16640
+        },
+        "2:arg_before_force": {
+          "1": 16640
+        },
+        "2:delay_at_force": {
+          "2": 16640
+        },
+        "2:thunk_before_inc": {
+          "1": 16640
+        },
+        "2:thunk_at_apply": {
+          "2": 16640
+        },
+        "2:thunk_capture_before_apply": {
+          "1": 16640
+        },
+        "2:forced_pap": {
+          "1": 16640
+        },
+        "2:forced_capture": {
+          "2": 16640
+        },
+        "2:arg_before_app_release": {
+          "2": 16640
+        },
+        "2:arg_after_app_release": {
+          "1": 16640
+        },
+        "2:pap_before_application": {
+          "1": 16640
+        },
+        "2:capture_before_application": {
+          "1": 16640
+        },
+        "2:tail_source_before_inc": {
+          "1281": 16640
+        },
+        "2:tail_source_after_drop": {
+          "1281": 16640
+        },
+        "7:map_callback_entry": {
+          "1": 16640
+        },
+        "7:map_source_entry": {
+          "1281": 16640
+        },
+        "7:mk_sig_arg_entry": {
+          "1": 13
+        }
+      }
+    },
+    "sparse": {
+      "effective": 60,
+      "sha256": "0529a33c92e6afe83cafdcb634b4357332b1a7c15be34a9bd7bfb1b4c62a01de",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "steps": 60,
+        "scannedNodes": 537660,
+        "derivedComputations": 224,
+        "leftComputations": 56,
+        "rightComputations": 56,
+        "diamondComputations": 56,
+        "selectedComputations": 56,
+        "childComputations": 0
+      },
+      "histograms": {
+        "1:app_entry": {
+          "1": 56
+        },
+        "1:delay_before_inc": {
+          "1": 56
+        },
+        "1:arg_before_force": {
+          "2": 56
+        },
+        "1:delay_at_force": {
+          "2": 56
+        },
+        "1:thunk_before_inc": {
+          "1": 56
+        },
+        "1:thunk_at_apply": {
+          "2": 56
+        },
+        "1:thunk_capture_before_apply": {
+          "2": 56
+        },
+        "1:forced_pap": {
+          "1": 56
+        },
+        "1:forced_capture": {
+          "3": 56
+        },
+        "1:arg_before_app_release": {
+          "4": 56
+        },
+        "1:arg_after_app_release": {
+          "2": 56
+        },
+        "1:pap_before_application": {
+          "1": 56
+        },
+        "1:capture_before_application": {
+          "1": 56
+        },
+        "2:app_entry": {
+          "1": 112
+        },
+        "2:delay_before_inc": {
+          "1": 112
+        },
+        "2:arg_before_force": {
+          "1": 112
+        },
+        "2:delay_at_force": {
+          "2": 112
+        },
+        "2:thunk_before_inc": {
+          "1": 112
+        },
+        "2:thunk_at_apply": {
+          "2": 112
+        },
+        "2:thunk_capture_before_apply": {
+          "1": 112
+        },
+        "2:forced_pap": {
+          "1": 112
+        },
+        "2:forced_capture": {
+          "2": 112
+        },
+        "2:arg_before_app_release": {
+          "2": 112
+        },
+        "2:arg_after_app_release": {
+          "1": 112
+        },
+        "2:pap_before_application": {
+          "1": 112
+        },
+        "2:capture_before_application": {
+          "1": 112
+        },
+        "2:tail_source_before_inc": {
+          "3": 112,
+          "5": 168
+        },
+        "2:tail_source_after_drop": {
+          "3": 112,
+          "5": 168
+        },
+        "4:app_entry": {
+          "1": 112
+        },
+        "4:delay_before_inc": {
+          "1": 112
+        },
+        "4:arg_before_force": {
+          "1": 112
+        },
+        "4:delay_at_force": {
+          "2": 112
+        },
+        "4:thunk_before_inc": {
+          "1": 112
+        },
+        "4:thunk_at_apply": {
+          "2": 112
+        },
+        "4:thunk_capture_before_apply": {
+          "1": 112
+        },
+        "4:forced_pap": {
+          "2": 112
+        },
+        "4:arg_before_app_release": {
+          "2": 112
+        },
+        "4:arg_after_app_release": {
+          "1": 112
+        },
+        "4:pap_before_application": {
+          "1": 112
+        },
+        "7:map_callback_entry": {
+          "1": 112
+        },
+        "7:map_source_entry": {
+          "5": 112
+        },
+        "7:mk_sig_arg_entry": {
+          "1": 56
+        }
+      }
+    },
+    "switch": {
+      "effective": 96,
+      "sha256": "fad3409637868a15c5f9687bcf9bd91d850e35a4708c11fc81c688ec56a8c45d",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "steps": 96,
+        "scannedNodes": 860256,
+        "derivedComputations": 160,
+        "leftComputations": 32,
+        "rightComputations": 32,
+        "diamondComputations": 32,
+        "selectedComputations": 64,
+        "childComputations": 0
+      },
+      "histograms": {
+        "1:app_entry": {
+          "1": 64
+        },
+        "1:delay_before_inc": {
+          "1": 64
+        },
+        "1:arg_before_force": {
+          "2": 64
+        },
+        "1:delay_at_force": {
+          "2": 64
+        },
+        "1:thunk_before_inc": {
+          "1": 64
+        },
+        "1:thunk_at_apply": {
+          "2": 64
+        },
+        "1:thunk_capture_before_apply": {
+          "2": 64
+        },
+        "1:forced_pap": {
+          "1": 64
+        },
+        "1:forced_capture": {
+          "3": 64
+        },
+        "1:arg_before_app_release": {
+          "4": 64
+        },
+        "1:arg_after_app_release": {
+          "2": 64
+        },
+        "1:pap_before_application": {
+          "1": 64
+        },
+        "1:capture_before_application": {
+          "1": 64
+        },
+        "2:app_entry": {
+          "1": 64
+        },
+        "2:delay_before_inc": {
+          "1": 64
+        },
+        "2:arg_before_force": {
+          "1": 64
+        },
+        "2:delay_at_force": {
+          "2": 64
+        },
+        "2:thunk_before_inc": {
+          "1": 64
+        },
+        "2:thunk_at_apply": {
+          "2": 64
+        },
+        "2:thunk_capture_before_apply": {
+          "1": 64
+        },
+        "2:forced_pap": {
+          "1": 64
+        },
+        "2:forced_capture": {
+          "2": 64
+        },
+        "2:arg_before_app_release": {
+          "2": 64
+        },
+        "2:arg_after_app_release": {
+          "1": 64
+        },
+        "2:pap_before_application": {
+          "1": 64
+        },
+        "2:capture_before_application": {
+          "1": 64
+        },
+        "2:tail_source_before_inc": {
+          "3": 96,
+          "4": 64
+        },
+        "2:tail_source_after_drop": {
+          "3": 96,
+          "4": 64
+        },
+        "4:app_entry": {
+          "1": 96
+        },
+        "4:delay_before_inc": {
+          "1": 96
+        },
+        "4:arg_before_force": {
+          "1": 96
+        },
+        "4:delay_at_force": {
+          "2": 96
+        },
+        "4:thunk_before_inc": {
+          "1": 96
+        },
+        "4:thunk_at_apply": {
+          "2": 96
+        },
+        "4:thunk_capture_before_apply": {
+          "1": 96
+        },
+        "4:forced_pap": {
+          "2": 96
+        },
+        "4:arg_before_app_release": {
+          "2": 96
+        },
+        "4:arg_after_app_release": {
+          "1": 96
+        },
+        "4:pap_before_application": {
+          "1": 96
+        },
+        "7:map_callback_entry": {
+          "1": 64
+        },
+        "7:map_source_entry": {
+          "4": 64
+        },
+        "7:mk_sig_arg_entry": {
+          "1": 64
+        }
+      }
+    }
+  },
+  "lean": {
+    "dense": {
+      "effective": 13,
+      "sha256": "ac80a0e8b351367f224f62231b2294f9e2462b6991f6b33c464682eb34e259f1",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "steps": 13,
+        "scannedNodes": 16653,
+        "derivedComputations": 16640,
+        "leftComputations": 0,
+        "rightComputations": 0,
+        "diamondComputations": 0,
+        "selectedComputations": 0,
+        "childComputations": 0
+      },
+      "histograms": {
+        "1:app_entry": {
+          "1": 13
+        },
+        "1:delay_before_inc": {
+          "1": 13
+        },
+        "1:arg_before_force": {
+          "2": 13
+        },
+        "1:delay_at_force": {
+          "2": 13
+        },
+        "1:thunk_before_inc": {
+          "1": 13
+        },
+        "1:thunk_at_apply": {
+          "2": 13
+        },
+        "1:thunk_capture_before_apply": {
+          "2": 13
+        },
+        "1:forced_pap": {
+          "1": 13
+        },
+        "1:forced_capture": {
+          "3": 13
+        },
+        "1:arg_before_app_release": {
+          "4": 13
+        },
+        "1:arg_after_app_release": {
+          "2": 13
+        },
+        "1:pap_before_application": {
+          "1": 13
+        },
+        "1:capture_before_application": {
+          "1": 13
+        },
+        "2:app_entry": {
+          "1": 16640
+        },
+        "2:delay_before_inc": {
+          "1": 16640
+        },
+        "2:arg_before_force": {
+          "1": 16640
+        },
+        "2:delay_at_force": {
+          "2": 16640
+        },
+        "2:thunk_before_inc": {
+          "1": 16640
+        },
+        "2:thunk_at_apply": {
+          "2": 16640
+        },
+        "2:thunk_capture_before_apply": {
+          "1": 16640
+        },
+        "2:forced_pap": {
+          "1": 16640
+        },
+        "2:forced_capture": {
+          "2": 16640
+        },
+        "2:arg_before_app_release": {
+          "2": 16640
+        },
+        "2:arg_after_app_release": {
+          "1": 16640
+        },
+        "2:pap_before_application": {
+          "1": 16640
+        },
+        "2:capture_before_application": {
+          "1": 16640
+        },
+        "2:tail_source_before_inc": {
+          "1281": 16640
+        },
+        "2:tail_source_after_drop": {
+          "1281": 16640
+        },
+        "7:map_callback_entry": {
+          "1": 16640
+        },
+        "7:map_source_entry": {
+          "1281": 16640
+        },
+        "7:mk_sig_arg_entry": {
+          "1": 13
+        }
+      }
+    },
+    "sparse": {
+      "effective": 60,
+      "sha256": "0529a33c92e6afe83cafdcb634b4357332b1a7c15be34a9bd7bfb1b4c62a01de",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "steps": 60,
+        "scannedNodes": 280,
+        "derivedComputations": 224,
+        "leftComputations": 56,
+        "rightComputations": 56,
+        "diamondComputations": 56,
+        "selectedComputations": 56,
+        "childComputations": 0
+      },
+      "histograms": {
+        "1:app_entry": {
+          "1": 56
+        },
+        "1:delay_before_inc": {
+          "1": 56
+        },
+        "1:arg_before_force": {
+          "2": 56
+        },
+        "1:delay_at_force": {
+          "2": 56
+        },
+        "1:thunk_before_inc": {
+          "1": 56
+        },
+        "1:thunk_at_apply": {
+          "2": 56
+        },
+        "1:thunk_capture_before_apply": {
+          "2": 56
+        },
+        "1:forced_pap": {
+          "1": 56
+        },
+        "1:forced_capture": {
+          "3": 56
+        },
+        "1:arg_before_app_release": {
+          "4": 56
+        },
+        "1:arg_after_app_release": {
+          "2": 56
+        },
+        "1:pap_before_application": {
+          "1": 56
+        },
+        "1:capture_before_application": {
+          "1": 56
+        },
+        "2:app_entry": {
+          "1": 112
+        },
+        "2:delay_before_inc": {
+          "1": 112
+        },
+        "2:arg_before_force": {
+          "1": 112
+        },
+        "2:delay_at_force": {
+          "2": 112
+        },
+        "2:thunk_before_inc": {
+          "1": 112
+        },
+        "2:thunk_at_apply": {
+          "2": 112
+        },
+        "2:thunk_capture_before_apply": {
+          "1": 112
+        },
+        "2:forced_pap": {
+          "1": 112
+        },
+        "2:forced_capture": {
+          "2": 112
+        },
+        "2:arg_before_app_release": {
+          "2": 112
+        },
+        "2:arg_after_app_release": {
+          "1": 112
+        },
+        "2:pap_before_application": {
+          "1": 112
+        },
+        "2:capture_before_application": {
+          "1": 112
+        },
+        "2:tail_source_before_inc": {
+          "3": 112,
+          "5": 168
+        },
+        "2:tail_source_after_drop": {
+          "3": 112,
+          "5": 168
+        },
+        "4:app_entry": {
+          "1": 112
+        },
+        "4:delay_before_inc": {
+          "1": 112
+        },
+        "4:arg_before_force": {
+          "1": 112
+        },
+        "4:delay_at_force": {
+          "2": 112
+        },
+        "4:thunk_before_inc": {
+          "1": 112
+        },
+        "4:thunk_at_apply": {
+          "2": 112
+        },
+        "4:thunk_capture_before_apply": {
+          "1": 112
+        },
+        "4:forced_pap": {
+          "2": 112
+        },
+        "4:arg_before_app_release": {
+          "2": 112
+        },
+        "4:arg_after_app_release": {
+          "1": 112
+        },
+        "4:pap_before_application": {
+          "1": 112
+        },
+        "7:map_callback_entry": {
+          "1": 112
+        },
+        "7:map_source_entry": {
+          "5": 112
+        },
+        "7:mk_sig_arg_entry": {
+          "1": 56
+        }
+      }
+    },
+    "switch": {
+      "effective": 96,
+      "sha256": "fad3409637868a15c5f9687bcf9bd91d850e35a4708c11fc81c688ec56a8c45d",
+      "statsDelta": {
+        "liveNodes": 0,
+        "attachments": 0,
+        "steps": 96,
+        "scannedNodes": 224,
+        "derivedComputations": 160,
+        "leftComputations": 32,
+        "rightComputations": 32,
+        "diamondComputations": 32,
+        "selectedComputations": 64,
+        "childComputations": 0
+      },
+      "histograms": {
+        "1:app_entry": {
+          "1": 64
+        },
+        "1:delay_before_inc": {
+          "1": 64
+        },
+        "1:arg_before_force": {
+          "2": 64
+        },
+        "1:delay_at_force": {
+          "2": 64
+        },
+        "1:thunk_before_inc": {
+          "1": 64
+        },
+        "1:thunk_at_apply": {
+          "2": 64
+        },
+        "1:thunk_capture_before_apply": {
+          "2": 64
+        },
+        "1:forced_pap": {
+          "1": 64
+        },
+        "1:forced_capture": {
+          "3": 64
+        },
+        "1:arg_before_app_release": {
+          "4": 64
+        },
+        "1:arg_after_app_release": {
+          "2": 64
+        },
+        "1:pap_before_application": {
+          "1": 64
+        },
+        "1:capture_before_application": {
+          "1": 64
+        },
+        "2:app_entry": {
+          "1": 64
+        },
+        "2:delay_before_inc": {
+          "1": 64
+        },
+        "2:arg_before_force": {
+          "1": 64
+        },
+        "2:delay_at_force": {
+          "2": 64
+        },
+        "2:thunk_before_inc": {
+          "1": 64
+        },
+        "2:thunk_at_apply": {
+          "2": 64
+        },
+        "2:thunk_capture_before_apply": {
+          "1": 64
+        },
+        "2:forced_pap": {
+          "1": 64
+        },
+        "2:forced_capture": {
+          "2": 64
+        },
+        "2:arg_before_app_release": {
+          "2": 64
+        },
+        "2:arg_after_app_release": {
+          "1": 64
+        },
+        "2:pap_before_application": {
+          "1": 64
+        },
+        "2:capture_before_application": {
+          "1": 64
+        },
+        "2:tail_source_before_inc": {
+          "3": 96,
+          "4": 64
+        },
+        "2:tail_source_after_drop": {
+          "3": 96,
+          "4": 64
+        },
+        "4:app_entry": {
+          "1": 96
+        },
+        "4:delay_before_inc": {
+          "1": 96
+        },
+        "4:arg_before_force": {
+          "1": 96
+        },
+        "4:delay_at_force": {
+          "2": 96
+        },
+        "4:thunk_before_inc": {
+          "1": 96
+        },
+        "4:thunk_at_apply": {
+          "2": 96
+        },
+        "4:thunk_capture_before_apply": {
+          "1": 96
+        },
+        "4:forced_pap": {
+          "2": 96
+        },
+        "4:arg_before_app_release": {
+          "2": 96
+        },
+        "4:arg_after_app_release": {
+          "1": 96
+        },
+        "4:pap_before_application": {
+          "1": 96
+        },
+        "7:map_callback_entry": {
+          "1": 64
+        },
+        "7:map_source_entry": {
+          "4": 64
+        },
+        "7:mk_sig_arg_entry": {
+          "1": 64
+        }
+      }
+    }
+  }
+}

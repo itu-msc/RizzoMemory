@@ -1,0 +1,403 @@
+------- Reference counted -------
+channel: Owned
+fun sheet_global_ALL_OWNED228(channel) =
+  let var229 = sheet_global(channel) in
+  dec channel;
+  ret var229
+
+channel: Owned, row: Owned
+fun sheet_input_b_ALL_OWNED226(channel, row) =
+  let var227 = sheet_input_b(channel, row) in
+  dec row;
+  dec channel;
+  ret var227
+
+channel: Owned, row: Owned
+fun sheet_input_a_ALL_OWNED224(channel, row) =
+  let var225 = sheet_input_a(channel, row) in
+  dec row;
+  dec channel;
+  ret var225
+
+continue: Owned, unit_arg3: Owned
+fun thunk_2_ALL_OWNED222(continue, unit_arg3) =
+  let var223 = thunk_2(continue, unit_arg3) in
+  dec unit_arg3;
+  dec continue;
+  ret var223
+
+continue: Owned, unit_arg3: Owned
+fun thunk_2_ALL_OWNED220(continue, unit_arg3) =
+  let var221 = thunk_2(continue, unit_arg3) in
+  dec unit_arg3;
+  dec continue;
+  ret var221
+
+selected: Owned
+fun sheet_child_value_ALL_OWNED218(selected) =
+  let var219 = sheet_child_value(selected) in
+  dec selected;
+  ret var219
+
+row: Owned, global: Owned
+fun sheet_dependent_value_ALL_OWNED216(row, global) =
+  let var217 = sheet_dependent_value(row, global) in
+  dec global;
+  dec row;
+  ret var217
+
+left: Owned, right: Owned
+fun sheet_diamond_value_ALL_OWNED214(left, right) =
+  let var215 = sheet_diamond_value(left, right) in
+  dec right;
+  dec left;
+  ret var215
+
+a: Owned
+fun sheet_right_value_ALL_OWNED212(a) =
+  let var213 = sheet_right_value(a) in
+  dec a;
+  ret var213
+
+a: Owned
+fun sheet_left_value_ALL_OWNED210(a) =
+  let var211 = sheet_left_value(a) in
+  dec a;
+  ret var211
+
+cont: Owned, unit_arg59: Owned
+fun thunk_58_ALL_OWNED208(cont, unit_arg59) =
+  let var209 = thunk_58(cont, unit_arg59) in
+  dec unit_arg59;
+  dec cont;
+  ret var209
+
+f: Owned, unit_arg70: Owned
+fun thunk_69_ALL_OWNED206(f, unit_arg70) =
+  let var207 = thunk_69(f, unit_arg70) in
+  dec unit_arg70;
+  ret var207
+
+later: Owned, unit_arg72: Owned
+fun thunk_71_ALL_OWNED204(later, unit_arg72) =
+  let var205 = thunk_71(later, unit_arg72) in
+  dec unit_arg72;
+  ret var205
+
+later: Owned, a: Owned
+fun lifted_fun73_ALL_OWNED202(later, a) =
+  let var203 = lifted_fun73(later, a) in
+  dec a;
+  ret var203
+
+a: Owned, b: Owned, selector: Owned, switch_channel: Owned, update: Owned
+fun lifted_fun1(a, b, selector, switch_channel, update) =
+  match update with
+  | #0 dec update;
+       let var187 = sheet_selected(switch_channel, a, b, selector) in
+       ret var187
+  | #1 dec selector;
+       let ctor_field76 = proj_0 update in
+       inc ctor_field76;
+       dec update;
+       let var188 = sheet_selected(switch_channel, a, b, ctor_field76) in
+       ret var188
+  | #2 dec selector;
+       let ctor_field78 = proj_1 update in
+       inc ctor_field78;
+       dec update;
+       let var189 = sheet_selected(switch_channel, a, b, ctor_field78) in
+       ret var189
+  | default dec update;
+            dec switch_channel;
+            dec selector;
+            dec b;
+            dec a;
+            let var190 = match_fail("Non-exhaustive pattern match") in
+            ret var190
+
+continue: Borrowed, unit_arg3: Borrowed
+fun thunk_2(continue, unit_arg3) =
+  inc continue;
+  ret continue
+
+f: Owned, xs: Owned, ys: Owned, mysync: Owned
+fun lifted_fun57(f, xs, ys, mysync) =
+  match mysync with
+  | #0 dec xs;
+       let ctor_field80 = proj_0 mysync in
+       inc ctor_field80;
+       dec mysync;
+       let var183 = map2(f, ctor_field80, ys) in
+       ret var183
+  | #1 dec ys;
+       let ctor_field81 = proj_0 mysync in
+       inc ctor_field81;
+       dec mysync;
+       let var184 = map2(f, xs, ctor_field81) in
+       ret var184
+  | #2 dec ys;
+       dec xs;
+       let ctor_field82 = proj_0 mysync in
+       inc ctor_field82;
+       let ctor_field83 = proj_1 mysync in
+       inc ctor_field83;
+       dec mysync;
+       let var185 = map2(f, ctor_field82, ctor_field83) in
+       ret var185
+  | default dec ys;
+            dec xs;
+            dec mysync;
+            dec f;
+            let var186 = match_fail("Non-exhaustive pattern match") in
+            ret var186
+
+cont: Borrowed, unit_arg59: Borrowed
+fun thunk_58(cont, unit_arg59) =
+  inc cont;
+  ret cont
+
+f: Owned, unit_arg70: Borrowed
+fun thunk_69(f, unit_arg70) =
+  let var182 = pap map(f) in
+  ret var182
+
+later: Owned, a: Borrowed
+fun lifted_fun73(later, a) =
+  let var89 = mk_sig(later) in
+  inc a;
+  let var181 = Signal(a, var89) in
+  ret var181
+
+later: Owned, unit_arg72: Borrowed
+fun thunk_71(later, unit_arg72) =
+  let var180 = pap lifted_fun73_ALL_OWNED202(later) in
+  ret var180
+
+later: Owned
+fun mk_sig(later) =
+  inc later;
+  let var90 = pap thunk_71_ALL_OWNED204(later) in
+  let var91 = Ctor0(var90) in
+  let var179 = Ctor6(var91, later) in
+  ret var179
+
+c: Borrowed
+fun mk_sig_of_channel(c) =
+  inc c;
+  let var92 = Ctor1(c) in
+  let var178 = mk_sig(var92) in
+  ret var178
+
+c: Borrowed, x: Borrowed
+fun init_signal(c, x) =
+  let var93 = mk_sig_of_channel(c) in
+  inc x;
+  let var177 = Signal(x, var93) in
+  ret var177
+
+f: Owned, s: Owned
+fun map(f, s) =
+  match s with
+  | #0 let sig_head86 = proj_0 s in
+       inc sig_head86;
+       let sig_tail85 = Ctor2(s) in
+       inc f;
+       let var94 = f sig_head86 in
+       let var95 = pap thunk_69_ALL_OWNED206(f) in
+       let var96 = Ctor0(var95) in
+       let var97 = Ctor6(var96, sig_tail85) in
+       let var175 = Signal(var94, var97) in
+       ret var175
+  | default dec s;
+            dec f;
+            let var176 = match_fail("Non-exhaustive pattern match") in
+            ret var176
+
+f: Owned, xs: Owned, ys: Owned
+fun map2(f, xs, ys) =
+  inc f;
+  inc xs;
+  inc ys;
+  let cont = pap lifted_fun57(f, xs, ys) in
+  let var98 = proj_0 xs in
+  inc var98;
+  let var99 = proj_0 ys in
+  inc var99;
+  let f174 = f var98 in
+  let var100 = f174 var99 in
+  let var101 = pap thunk_58_ALL_OWNED208(cont) in
+  let var102 = Ctor0(var101) in
+  let var103 = Ctor2(xs) in
+  let var104 = Ctor2(ys) in
+  let var105 = Ctor4(var103, var104) in
+  let var106 = Ctor6(var102, var105) in
+  let var173 = Signal(var100, var106) in
+  ret var173
+
+channel: Borrowed, row: Borrowed
+fun sheet_input_a(channel, row) =
+  let var107 = mod(row, 31) in
+  let var172 = init_signal(channel, var107) in
+  dec var107;
+  ret var172
+
+channel: Borrowed, row: Borrowed
+fun sheet_input_b(channel, row) =
+  let var108 = mod(row, 17) in
+  let var109 = sub(0, var108) in
+  dec var108;
+  let var171 = init_signal(channel, var109) in
+  dec var109;
+  ret var171
+
+channel: Borrowed
+fun sheet_global(channel) =
+  let var170 = init_signal(channel, 0) in
+  ret var170
+
+a: Borrowed
+fun sheet_left_value(a) =
+  let var110 = mul(a, 2) in
+  let var169 = add(var110, 1) in
+  dec var110;
+  ret var169
+
+a: Borrowed
+fun sheet_right_value(a) =
+  let var111 = mul(a, 3) in
+  let var168 = sub(var111, 2) in
+  dec var111;
+  ret var168
+
+left: Borrowed, right: Borrowed
+fun sheet_diamond_value(left, right) =
+  let var167 = add(left, right) in
+  ret var167
+
+selector: Borrowed, value: Borrowed
+fun sheet_selected_value(selector, value) =
+  let var112 = eq(selector, 0) in
+  match var112 with
+  | #0 dec var112;
+       let var113 = mul(value, 7) in
+       let var166 = add(var113, 3) in
+       dec var113;
+       ret var166
+  | #1 dec var112;
+       let var114 = mul(value, 11) in
+       let var165 = sub(var114, 4) in
+       dec var114;
+       ret var165
+
+row: Borrowed, global: Borrowed
+fun sheet_dependent_value(row, global) =
+  let var164 = add(global, row) in
+  ret var164
+
+selected: Borrowed
+fun sheet_child_value(selected) =
+  let var115 = mul(selected, 2) in
+  let var163 = add(var115, 1) in
+  dec var115;
+  ret var163
+
+a: Owned
+fun sheet_left(a) =
+  let var116 = pap sheet_left_value_ALL_OWNED210() in
+  let var162 = map(var116, a) in
+  ret var162
+
+a: Owned
+fun sheet_right(a) =
+  let var117 = pap sheet_right_value_ALL_OWNED212() in
+  let var161 = map(var117, a) in
+  ret var161
+
+left: Owned, right: Owned
+fun sheet_diamond(left, right) =
+  let var118 = pap sheet_diamond_value_ALL_OWNED214() in
+  let var160 = map2(var118, left, right) in
+  ret var160
+
+row: Owned, global: Owned
+fun sheet_dependent(row, global) =
+  let var119 = pap sheet_dependent_value_ALL_OWNED216(row) in
+  let var159 = map(var119, global) in
+  ret var159
+
+selected: Owned
+fun sheet_child(selected) =
+  let var120 = pap sheet_child_value_ALL_OWNED218() in
+  let var158 = map(var120, selected) in
+  ret var158
+
+switch_channel: Owned, a: Owned, b: Owned, selector: Owned
+fun sheet_selected(switch_channel, a, b, selector) =
+  let var121 = eq(selector, 0) in
+  match var121 with
+  | #0 dec var121;
+       inc a;
+       inc selector;
+       inc switch_channel;
+       let continue = pap lifted_fun1(a, b, selector, switch_channel) in
+       let var122 = proj_0 a in
+       inc var122;
+       let var123 = sheet_selected_value(selector, var122) in
+       dec var122;
+       dec selector;
+       let var124 = pap thunk_2_ALL_OWNED220(continue) in
+       let var125 = Ctor0(var124) in
+       let var126 = Ctor2(a) in
+       let var127 = Ctor1(switch_channel) in
+       let var128 = Ctor4(var126, var127) in
+       let var129 = Ctor6(var125, var128) in
+       let var157 = Signal(var123, var129) in
+       ret var157
+  | #1 dec var121;
+       inc b;
+       inc selector;
+       inc switch_channel;
+       let continue = pap lifted_fun1(a, b, selector, switch_channel) in
+       let var130 = proj_0 b in
+       inc var130;
+       let var131 = sheet_selected_value(selector, var130) in
+       dec var130;
+       dec selector;
+       let var132 = pap thunk_2_ALL_OWNED222(continue) in
+       let var133 = Ctor0(var132) in
+       let var134 = Ctor2(b) in
+       let var135 = Ctor1(switch_channel) in
+       let var136 = Ctor4(var134, var135) in
+       let var137 = Ctor6(var133, var136) in
+       let var156 = Signal(var131, var137) in
+       ret var156
+
+var87: Borrowed
+fun retain_for_host(var87) =
+  ret 0
+
+var88: Borrowed
+fun entry(var88) =
+  let var138 = pap sheet_input_a_ALL_OWNED224() in
+  let var139 = pap sheet_input_b_ALL_OWNED226() in
+  let var140 = pap sheet_global_ALL_OWNED228() in
+  let var141 = pap sheet_left() in
+  let var142 = pap sheet_right() in
+  let var143 = pap sheet_diamond() in
+  let var144 = pap sheet_selected() in
+  let var145 = pap sheet_dependent() in
+  let var146 = pap sheet_child() in
+  let var147 = Ctor0(var145, var146) in
+  let var148 = Ctor0(var144, var147) in
+  let var149 = Ctor0(var143, var148) in
+  let var150 = Ctor0(var142, var149) in
+  let var151 = Ctor0(var141, var150) in
+  let var152 = Ctor0(var140, var151) in
+  let var153 = Ctor0(var139, var152) in
+  let var154 = Ctor0(var138, var153) in
+  let var155 = retain_for_host(var154) in
+  dec var154;
+  ret var155
+
+Compilation successful! Executable generated at: /tmp/rizzo-lifetime-probe.ftxO3o/archive/spreadsheet

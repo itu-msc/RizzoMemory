@@ -1,0 +1,331 @@
+diff --git a/src/lib/backend_c.ml b/src/lib/backend_c.ml
+index 135447d..efefe8b 100644
+--- a/src/lib/backend_c.ml
++++ b/src/lib/backend_c.ml
+@@ -275,6 +275,60 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
+     | RProj _ -> facts
+     | rhs -> S.filter (fun x -> not (uses_rhs x rhs)) facts in
+ 
++  (* Certify only final RC bodies that construct a PAP with one owned
++     capture and return it unchanged. RC insertion wraps partial application
++     targets with borrowed parameters in all-owned entries, so the target of
++     an actual RPartialApp accepts both arguments owned. The lookup is used
++     only when the thunk's second argument is RZ_UNIT (an immediate), making
++     an optional decrement of that argument a no-op. *)
++  let delay_fusion_targets =
++    let global_bindings =
++      List.map fst functions @ List.map fst globals @ ["console"; "keyboard"] in
++    let c_name_counts = List.fold_left (fun counts name ->
++      M.update (mangle name) (function None -> Some 1 | Some n -> Some (n + 1)) counts
++    ) M.empty global_bindings in
++    let delay_local name =
++      local_name name && not (M.mem (mangle name) c_name_counts) in
++    let distinct_params capture unit_arg =
++      delay_local capture && delay_local unit_arg && mangle capture <> mangle unit_arg in
++    let binary_functions = List.fold_left (fun acc (name, Fun (params, _)) ->
++      match params with
++      | [capture; unit_arg]
++        when distinct_params capture unit_arg
++             && not (S.mem name global_names)
++             && M.find_opt (mangle name) c_name_counts = Some 1 ->
++          S.add name acc
++      | _ -> acc
++    ) S.empty functions in
++    let returns_thunk_result result unit_arg = function
++      | FnRet (Var returned) -> returned = result
++      | FnDec (arg, FnRet (Var returned)) -> arg = unit_arg && returned = result
++      | _ -> false
++    in
++    let rec find_targets targets =
++      let next = List.fold_left (fun acc (name, Fun (params, body)) ->
++        match params, body with
++        | [capture; unit_arg], FnLet (result, rhs, rest)
++          when S.mem name binary_functions && delay_local result
++               && mangle result <> mangle capture && mangle result <> mangle unit_arg
++               && returns_thunk_result result unit_arg rest ->
++            (match rhs with
++             | RPartialApp (target, [Var arg])
++               when arg = capture && S.mem target binary_functions ->
++                 M.add name target acc
++             | RCall (callee, [Var first; Var second])
++               when first = capture && second = unit_arg ->
++                 (match M.find_opt callee targets with
++                  | Some target -> M.add name target acc
++                  | None -> acc)
++             | _ -> acc)
++        | _ -> acc
++      ) targets functions in
++      if M.equal String.equal targets next then targets else find_targets next
++    in
++    find_targets M.empty
++  in
++
+   let fused_site locals facts (owner, mask, projections, increments, token, _) =
+     let children = List.map fst projections in
+     fused_transfer && mask = 3L && List.length children = 2
+@@ -350,6 +404,8 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
+   let rec emit_program (RefProg{functions; globals}:program) : unit = 
+     if not (S.is_empty adapters) then
+       write "#if defined(RZ_HEAP_DESTINATION) && defined(RZ_HEAP_DESTINATION_HO) && RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n";
++    if not (M.is_empty delay_fusion_targets) then
++      write "#if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION\n#define RZ_DELAY_FUSION_METADATA 1\n#endif\n";
+     write "#include \"rizzo.h\"\n";
+     write "\n";
+ 
+@@ -371,6 +427,15 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
+         ("return " ^ String.concat " || " (List.map (fun name -> "fn == " ^ mangle name) (S.elements adapters)) ^ ";\n");
+       write "}\n#endif\n\n"
+     );
++    if not (M.is_empty delay_fusion_targets) then (
++      write "#if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION\n";
++      write "static rz_fun *rz_delay_fusion_target(rz_fun *fn) {\n";
++      M.iter (fun name target ->
++        write ~indent:standard_indent (Printf.sprintf "if (fn == %s) return %s;\n" (mangle name) (mangle target))
++      ) delay_fusion_targets;
++      write ~indent:standard_indent "return NULL;\n";
++      write "}\n#endif\n"
++    );
+ 
+     declare_globals globals;
+ 
+diff --git a/src/runtime/heap.h b/src/runtime/heap.h
+index c723344..11ad5e8 100644
+--- a/src/runtime/heap.h
++++ b/src/runtime/heap.h
+@@ -10,6 +10,10 @@
+ #define RZ_HEAP_DESTINATION_HO 0
+ #endif
+ 
++#ifndef RZ_HEAP_DELAY_FUSION
++#define RZ_HEAP_DELAY_FUSION 0
++#endif
++
+ #if RZ_HEAP_DESTINATION && (defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO))
+ #include <assert.h>
+ #endif
+@@ -382,6 +386,72 @@ static rz_box_t rz_advance_root_destination(rz_object_t *later, rz_channel_t cha
+ }
+ #endif
+ 
++#if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
++static rz_fun *rz_delay_fusion_target(rz_fun *fn);
++
++/* Only certified thunks that return an exact one-capture PAP may skip forcing
++   the thunk and allocating that PAP. A failed check leaves the root untouched. */
++static bool rz_try_advance_root_delay_fusion(rz_object_t *later, rz_channel_t chan, rz_box_t v,
++#if RZ_HEAP_DESTINATION
++                                            rz_destination_t *dest,
++#endif
++                                            rz_box_t *result)
++{
++    if (rz_object_get_type(later) != RZ_OBJECT ||
++        rz_object_tag(later) != RZ_TAG_LATER_APP || later->header.num_fields != 2)
++        return false;
++
++    rz_box_t delayed = rz_object_get_field(later, 0);
++    if (delayed.kind != RZ_BOX_PTR || delayed.as.obj == NULL)
++        return false;
++    rz_object_t *delay = rz_unbox_ptr(delayed);
++    if (rz_object_get_type(delay) != RZ_OBJECT ||
++        rz_object_tag(delay) != RZ_TAG_DELAY || delay->header.num_fields != 1)
++        return false;
++
++    rz_box_t thunk_box = rz_object_get_field(delay, 0);
++    if (thunk_box.kind != RZ_BOX_PTR || thunk_box.as.obj == NULL)
++        return false;
++    rz_object_t *thunk_obj = rz_unbox_ptr(thunk_box);
++    if (rz_object_get_type(thunk_obj) != RZ_PARTIAL_APP ||
++        thunk_obj->header.refcount <= 0 || thunk_obj->header.num_fields != 1)
++        return false;
++    rz_function_t *thunk = rz_unbox_fun(thunk_box);
++    if (rz_function_get_arity(thunk) != 2)
++        return false;
++    rz_fun *target = rz_delay_fusion_target(thunk->fun);
++    if (target == NULL)
++        return false;
++#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
++    if (rz_destination_is_adapter(target))
++        return false;
++#endif
++
++#ifdef RZ_HEAP_DELAY_FUSION_HIT
++    RZ_HEAP_DELAY_FUSION_HIT();
++#endif
++    /* Match the ownership order of forcing Delay, then advancing the argument.
++       The capture replaces the owned capture of the eliminated result PAP. */
++    rz_refcount_inc(delay);
++    rz_refcount_inc(thunk_obj);
++    rz_refcount_dec(delay);
++    rz_box_t capture = ARGS_OF(thunk)->args[0];
++    rz_refcount_inc_box(capture);
++    rz_refcount_dec(thunk_obj);
++
++    rz_box_t arg_later = rz_object_get_field(later, 1);
++    rz_refcount_inc_box(arg_later);
++    rz_refcount_dec(later);
++    rz_box_t arg = rz_advance(rz_unbox_ptr(arg_later), chan, v);
++#if RZ_HEAP_DESTINATION
++    *result = rz_call_destination(target, 2, (rz_box_t[]){capture, arg}, dest);
++#else
++    *result = target(2, (rz_box_t[]){capture, arg});
++#endif
++    return true;
++}
++#endif
++
+ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
+ {
+ #ifdef RZ_HEAP_VISIT
+@@ -404,11 +474,21 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
+ #if RZ_HEAP_DESTINATION
+     rz_destination_t dest = {0};
+     RZ_HEAP_STAT(destination_attempts, +=, 1);
++#if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
++    rz_box_t result;
++    if (!rz_try_advance_root_delay_fusion(tail, chan, v, &dest, &result))
++#if RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
++        result = rz_advance_root_destination(tail, chan, v, &dest);
++#else
++        result = rz_advance_destination(tail, chan, v, &dest);
++#endif
++#else
+ #if RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+     rz_box_t result = rz_advance_root_destination(tail, chan, v, &dest);
+ #else
+     rz_box_t result = rz_advance_destination(tail, chan, v, &dest);
+ #endif
++#endif
+ #if defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO)
+     assert(dest.filled == (result.kind == RZ_BOX_PTR && rz_unbox_ptr(result) == NULL));
+     assert(rz_pending_destination == NULL && rz_pending_destination_fn == NULL);
+@@ -422,8 +502,14 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
+     }
+     else
+     {
++#else
++#if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
++    rz_box_t result;
++    if (!rz_try_advance_root_delay_fusion(tail, chan, v, &result))
++        result = rz_advance(tail, chan, v);
+ #else
+     rz_box_t result = rz_advance(tail, chan, v);
++#endif
+ #endif
+     rz_signal_t *advanced = (rz_signal_t *)rz_unbox_ptr(result);
+     sig->updated_epoch = rz_heap_epoch;
+diff --git a/src/test/test_destination_backend.ml b/src/test/test_destination_backend.ml
+index 2042245..ea8b1a5 100644
+--- a/src/test/test_destination_backend.ml
++++ b/src/test/test_destination_backend.ml
+@@ -89,7 +89,111 @@ let test_higher_order_adapters () =
+     Alcotest.(check bool) "no direct destination call" false (contains "rz_call_destination(")
+   )
+ 
++let test_delay_fusion_metadata () =
++  let ret = FnRet (Var "result") in
++  let body rhs = FnLet ("result", rhs, ret) in
++  let pap target = RPartialApp (target, [Var "capture"]) in
++  let call target = RCall (target, [Var "capture"; Var "unit_arg"]) in
++  let fn name body = name, Fun (["capture"; "unit_arg"], body) in
++  let target name = name, Fun (["a"; "b"], FnDec ("b", FnRet (Var "a"))) in
++  let entry = "entry", Fun (["unused"], FnRet (Const (CInt 0))) in
++  let positives = [
++    fn "wrapper2" (body (call "wrapper1"));
++    fn "wrapper1" (FnLet ("result", call "leaf'", FnDec ("unit_arg", ret)));
++    fn "leaf'" (body (pap "target'"));
++    fn "unit_cleanup" (FnLet ("result", pap "target'", FnDec ("unit_arg", ret)));
++  ] in
++  let negatives = [
++    fn "capture_inc" (FnInc ("capture", body (pap "target'")));
++    fn "capture_dec" (FnLet ("result", pap "target'", FnDec ("capture", ret)));
++    fn "result_dec" (FnLet ("result", pap "target'", FnDec ("result", ret)));
++    fn "extra_cleanup" (FnLet ("result", pap "target'", FnDec ("unit_arg", FnDec ("unit_arg", ret))));
++    fn "extra_effect" (FnLet ("tmp", RCall ("random_int", [Const (CInt 0)]), body (pap "target'")));
++    fn "wrong_return" (FnLet ("result", pap "target'", FnRet (Var "capture")));
++    fn "rebound" (FnLet ("capture", pap "target'", FnRet (Var "capture")));
++    fn "rebound_unit" (FnLet ("unit_arg", pap "target'", FnRet (Var "unit_arg")));
++    fn "global_result" (FnLet ("global", pap "target'", FnRet (Var "global")));
++    fn "function_result" (FnLet ("target'", pap "target'", FnRet (Var "target'")));
++    fn "wrong_capture" (body (RPartialApp ("target'", [Var "unit_arg"])));
++    fn "constant_capture" (body (RPartialApp ("target'", [Const (CInt 0)])));
++    fn "extra_capture" (body (RPartialApp ("target'", [Var "capture"; Var "unit_arg"])));
++    fn "no_capture" (body (RPartialApp ("target'", [])));
++    fn "builtin_target" (body (pap "add"));
++    fn "arity_one" (body (pap "unary"));
++    fn "arity_three" (body (pap "ternary"));
++    fn "duplicate_target" (body (pap "duplicate"));
++    fn "colliding_target" (body (pap "ta'rget_"));
++    fn "permuted" (body (RCall ("leaf'", [Var "unit_arg"; Var "capture"])));
++    fn "repeated_arg" (body (RCall ("leaf'", [Var "capture"; Var "capture"])));
++    fn "extra_arg" (body (RCall ("leaf'", [Var "capture"; Var "unit_arg"; Var "capture"])));
++    fn "missing_arg" (body (RCall ("leaf'", [Var "capture"])));
++    fn "unknown_callee" (body (call "unknown"));
++    fn "uncertified_callee" (body (call "capture_inc"));
++    fn "wrapper_capture_dec" (FnLet ("result", call "leaf'", FnDec ("capture", ret)));
++    fn "wrapper_wrong_return" (FnLet ("result", call "leaf'", FnRet (Var "unit_arg")));
++    fn "cycle1" (body (call "cycle2"));
++    fn "cycle2" (body (call "cycle1"));
++    fn "self" (body (call "self"));
++    "duplicate_params", Fun (["capture"; "capture"], body (pap "target'"));
++    "extra_param", Fun (["capture"; "unit_arg"; "other"], body (pap "target'"));
++    "colliding_params", Fun (["ca'pture_"; "ca_pture'"], body (RPartialApp ("target'", [Var "ca'pture_"])));
++    "colliding_result", Fun (["ca'pture_"; "unit_arg"],
++      FnLet ("ca_pture'", RPartialApp ("target'", [Var "ca'pture_"]), FnRet (Var "ca_pture'")));
++    "global_param", Fun (["global"; "unit_arg"], body (RPartialApp ("target'", [Var "global"])));
++    "function_param", Fun (["target'"; "unit_arg"], body (RPartialApp ("target'", [Var "target'"])));
++    "colliding_global_param", Fun (["gl_obal'"; "unit_arg"], body (RPartialApp ("target'", [Var "gl_obal'"])));
++    fn "dupli_leaf" (body (pap "target'"));
++    fn "dupli_leaf" (body (pap "target'"));
++    fn "coll'ide_" (body (pap "target'"));
++    fn "coll_ide'" (body (pap "target'"));
++  ] in
++  let other_functions = [
++    target "target'";
++    target "duplicate";
++    target "duplicate";
++    target "ta'rget_";
++    target "ta_rget'";
++    "unary", Fun (["a"], FnRet (Var "a"));
++    "ternary", Fun (["a"; "b"; "c"], FnDec ("b", FnDec ("c", FnRet (Var "a"))));
++    entry;
++  ] in
++  let with_source functions check =
++    let program = RefProg {
++      functions;
++      globals = ["global", FnRet (Const (CInt 0)); "gl'obal_", FnRet (Const (CInt 0))];
++    } in
++    let path = Filename.temp_file "delay-fusion-metadata" ".c" in
++    Fun.protect ~finally:(fun () -> Sys.remove path) (fun () ->
++      Rizzoc.emit program path;
++      let source = In_channel.with_open_bin path In_channel.input_all in
++      let contains substring = Test_end_to_end.contains_substring ~text:source ~substring in
++      check contains
++    )
++  in
++  with_source (positives @ negatives @ other_functions) (fun contains ->
++    Alcotest.(check bool) "guarded marker before include" true
++      (contains "#if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION\n#define RZ_DELAY_FUSION_METADATA 1\n#endif\n#include \"rizzo.h\"");
++    Alcotest.(check bool) "exact guarded target lookup" true
++      (contains ("#if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION\n"
++        ^ "static rz_fun *rz_delay_fusion_target(rz_fun *fn) {\n"
++        ^ "    if (fn == _rizz_leaf_) return _rizz_target_;\n"
++        ^ "    if (fn == rizz_unit_cleanup) return _rizz_target_;\n"
++        ^ "    if (fn == rizz_wrapper1) return _rizz_target_;\n"
++        ^ "    if (fn == rizz_wrapper2) return _rizz_target_;\n"
++        ^ "    return NULL;\n}\n#endif\n"));
++    Alcotest.(check bool) "ordinary leaf still constructs PAP" true
++      (contains "rz_box_t rizz_result = rz_lift_c_fun(_rizz_target_, 2, (rz_box_t[]){rizz_capture}, 1);");
++    Alcotest.(check bool) "ordinary wrapper preserves cleanup" true
++      (contains ("rz_box_t rizz_result = rz_call(_rizz_leaf_, 2, (rz_box_t[]){rizz_capture, rizz_unit_arg});\n"
++        ^ "    rz_refcount_dec_box(rizz_unit_arg);\n    return rizz_result;"))
++  );
++  with_source (negatives @ other_functions) (fun contains ->
++    Alcotest.(check bool) "no marker without certified bodies" false (contains "RZ_DELAY_FUSION_METADATA");
++    Alcotest.(check bool) "no target lookup without certified bodies" false (contains "rz_delay_fusion_target")
++  )
++
+ let tests = [
+   Alcotest.test_case "immediate direct call cycles" `Quick test_direct_cycles;
+   Alcotest.test_case "exact higher order adapters" `Quick test_higher_order_adapters;
++  Alcotest.test_case "exact Delay fusion metadata" `Quick test_delay_fusion_metadata;
+ ]

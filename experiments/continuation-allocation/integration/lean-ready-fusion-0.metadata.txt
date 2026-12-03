@@ -1,0 +1,19 @@
+2:#define RZ_DELAY_FUSION_METADATA 1
+3-#endif
+4-#include "rizzo.h"
+5-
+6-static rz_box_t rizz_console;
+7-static rz_box_t rizz_keyboard;
+8-
+9-static char* rz_string_lit3 = "Non-exhaustive pattern match";
+10-
+--
+56:static rz_fun *rz_delay_fusion_target(rz_fun *fn) {
+57-    if (fn == rizz_thunk_69) return rizz_map;
+58-    if (fn == rizz_thunk_69_ALL_OWNED206) return rizz_map;
+59-    if (fn == rizz_thunk_71) return rizz_lifted_fun73_ALL_OWNED202;
+60-    if (fn == rizz_thunk_71_ALL_OWNED204) return rizz_lifted_fun73_ALL_OWNED202;
+61-    return NULL;
+62-}
+63-#endif
+64-rz_box_t rizz_sheet_global_ALL_OWNED228(size_t _, rz_box_t* args) {
