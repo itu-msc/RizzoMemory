@@ -233,3 +233,37 @@ defaults and prior experiment histories remain intact. The scope
 remains well-formed values and finite successful reactions rather than
 general productivity, allocation-failure equivalence or uniform
 resource bounds.
+
+## Council follow-up
+
+The initial independent reviewers scored 9.3 (Astra) and 9.4 (Sol).
+They confirmed the policy and all 69 paired timing medians. Astra found
+a replay blocker: the prepared count reference pinned the original Git
+revision and rejected later evidence-only commits even when compiler
+and runtime hashes matched. Astra also found an incomplete restoration
+path if the supplemental browser backup failed after its first move.
+
+The timing runner now checks the relevant compiler, runtime, generated
+code and fixture hashes rather than exact checkout revision. It
+records the count reference and preparation revisions separately.
+A fresh preparation on `2f72878` against the archived `5bb255b`
+count reference passes all 57 O3 counts and 57 zero-clock native
+oracles. The new verification-only command checks all 143 prepared
+file hashes successfully on the later `9cef807` checkout.
+The original timing manifest remains unchanged as historical evidence;
+a fresh preparation uses the updated script.
+
+The supplemental browser script installs recovery before moving the
+first path and records absent originals. Recovery uses an on-filesystem
+backup and preserves unprocessed paths if a move fails. The permanent
+[recovery test](recovery-test.py) verifies both paths present, one
+absent, and failure on the second move in disposable directories.
+All three checks pass. The previous successful real browser runs
+are unchanged.
+
+[council-followup.tar.gz](council-followup.tar.gz) records the
+preparation, hash verification and recovery evidence. No fresh timing
+samples were taken. Native timing records retain commands, input
+hashes, orders and samples, but not every executable hash or every
+sample's oracle output. Positive HO execution is verified in Node
+Wasm, not Chromium.
