@@ -109,7 +109,7 @@ artifact identities for duplicate modes. The focus timing
 uses 21 warm samples after three preconditioning replays.
 Node rotates all 12 selected engine positions; browser pairs
 JS and Wasm within each bundle, and runs the bundles serially.
-The reverse dense repeat changes bundle order. These are
+The reverse-labelled dense repeat changes bundle order; it is not an exact reversal. These are
 ratios of medians, not paired measurements between distinct
 Wasm builds.
 
@@ -139,7 +139,7 @@ also varies by run order. Counts identify the eliminated
 operations, not their exclusive cycle cost.
 
 Lean delta has the best large Node dense result and the
-lowest Node control medians among indexed modes, but increases
+lowest Node control core medians among indexed modes, but increases
 small dense Node core by 3.8% versus lean ready. Delta is a
 pre-existing candidate scheduler mode, not a new optimization.
 It is 11.079 times slower than matched JS in large dense Node
