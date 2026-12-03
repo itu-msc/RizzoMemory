@@ -26,6 +26,7 @@ for mode in "${modes[@]}"; do
   test ! -e "$scratch/$mode.browser-$suffix.json"
   (cd "$scratch/$mode/web" && sha256sum -c "$scratch/$mode.sha256") >/dev/null
 done
+cmp "$here/prepared.sha256" "$scratch/prepared.sha256"
 (cd "$scratch" && sha256sum -c "$scratch/prepared.sha256") >/dev/null
 python3 "$here/../../continuation-allocation/measurement/check-verification.py" "$scratch" "$SHEET_VERIFICATION" "${modes[@]}"
 mkdir "$out"
