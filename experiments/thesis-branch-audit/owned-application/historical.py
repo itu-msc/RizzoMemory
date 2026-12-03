@@ -12,6 +12,11 @@ import sys
 HERE=Path(__file__).resolve().parent
 EXP=HERE.parents[1]
 WORK=Path(sys.argv[1]).resolve()
+OUTPUT=Path(sys.argv[2]).resolve()
+if OUTPUT.exists():
+    raise FileExistsError(OUTPUT)
+if not WORK.is_dir() or any(WORK.iterdir()):
+    raise ValueError('historical replay requires a fresh empty work directory')
 PINS=('f474acc','d9701d9','10c131d')
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 def run(args,cwd=WORK):
@@ -83,4 +88,4 @@ for pin in PINS:
         assert a['rc_mutations']-b['rc_mutations']==2*b['owned_managed']+b['owned_unique']
         assert a['box_inc_calls']-b['box_inc_calls']==a['box_dec_calls']-b['box_dec_calls']==b['owned_captures']
         assert a['malloc_calls']==b['malloc_calls']
-with gzip.open(HERE/'historical-results.json.gz','wt') as f: json.dump(evidence,f,indent=2)
+with gzip.open(OUTPUT,'xt') as f: json.dump(evidence,f,indent=2)

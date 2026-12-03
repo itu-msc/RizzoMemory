@@ -30,7 +30,8 @@ def main():
     assert a.cpu in os.sched_getaffinity(0)
     with gzip.open(a.evidence,'rt') as f: evidence=json.load(f)
     work=a.work.resolve()
-    report={'cpu':a.cpu,'pairs':a.pairs,'policy':a.policy,'rows':{}}
+    report={'cpu':a.cpu,'pairs':a.pairs,'policy':a.policy,
+            'evidence_sha256':hashlib.sha256(a.evidence.read_bytes()).hexdigest(),'rows':{}}
     for case in a.case or CASES:
         group='ho' if case.startswith('ho-') else 'app'
         row=evidence['applications'][f'{a.policy}/{case}']
@@ -51,7 +52,8 @@ def main():
                 assert output['step_ns']>0
                 samples[i].append(output['step_ns'])
         ratios=[b/a for a,b in zip(*samples)]
-        report['rows'][case]={'baseline_ns':samples[0],'transfer_ns':samples[1],'order':order,'ratios':ratios,'median_ratio':statistics.median(ratios)}
+        report['rows'][case]={'baseline_ns':samples[0],'transfer_ns':samples[1],'order':order,'ratios':ratios,'median_ratio':statistics.median(ratios),
+                              'binaries':[{'path':str(b),'sha256':evidence['hashes'][str(b)]} for b in binaries]}
     a.output.write_text(json.dumps(report,indent=2)+'\n')
 
 if __name__=='__main__': main()

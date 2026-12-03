@@ -12,6 +12,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("work", type=Path)
+p.add_argument("--evidence", type=Path, default=HERE / "counts.json.gz")
 p.add_argument("--cpu", type=int, required=True)
 p.add_argument("--pairs", type=int, default=12)
 p.add_argument("--output", type=Path, required=True)
@@ -19,9 +20,9 @@ a = p.parse_args()
 assert a.pairs > 0 and a.pairs % 2 == 0 and not a.output.exists()
 work = a.work.resolve()
 sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
-with gzip.open(HERE / "counts.json.gz", "rt") as f:
+with gzip.open(a.evidence, "rt") as f:
     evidence = json.load(f)
-report = {"cpu": a.cpu, "pairs": a.pairs, "repetitions": 4096, "rows": {}}
+report = {"cpu": a.cpu, "pairs": a.pairs, "repetitions": 4096, "evidence_sha256": sha(a.evidence), "rows": {}}
 with tempfile.TemporaryDirectory(prefix="rz-owned-pure-repeat.") as tmp:
     tmp = Path(tmp)
     for case in ("pure-structures", "capture"):

@@ -87,8 +87,10 @@ python3 pure-repeat.py "$w" --cpu 4 --pairs 24 --output /tmp/owned-pure-repeat.j
 ```
 
 Use the same GCC 14.2.0 toolchain and reconstruct the prepared
-work directory with `count.py` if necessary. Fresh builds
-produce their own binary hashes. The original count evidence
+work directory with `count.py` if necessary. Supply its new
+evidence path to the timing runners with `--evidence`. Fresh builds
+produce their own binary hashes. New timing reports record the input
+evidence digest and application binary hashes. The original count evidence
 and its hashes remain unchanged. The raw paired samples are
 retained in the timing JSON files. These are local wall-clock
 measurements in a coordinated quiet window, not a controlled

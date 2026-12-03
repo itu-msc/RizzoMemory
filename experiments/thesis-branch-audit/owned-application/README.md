@@ -146,11 +146,14 @@ Activate the pinned toolchain, then run from this directory:
 
 ```sh
 source /tmp/rizzo-dense-ui-toolchain.wD5R3d/env.sh
-python3 count.py /tmp/rizzo-research-candidate-build.RfXRJI "$(mktemp -u /tmp/rizzo-owned-count.XXXXXX)"
-python3 historical.py "$(mktemp -d /tmp/rizzo-owned-history.XXXXXX)"
+root=$(mktemp -d /tmp/rizzo-owned-replay.XXXXXX)
+python3 count.py /tmp/rizzo-research-candidate-build.RfXRJI "$root/count-work" "$root/counts.json.gz"
+mkdir "$root/history-work"
+python3 historical.py "$root/history-work" "$root/historical-results.json.gz"
 ```
 
-The scripts write the two evidence files in this directory. All runtime
+The scripts require new evidence paths and never replace the retained
+measurements. All runtime
 variants and generated models live in the temporary build directories.
 The optional `timing.py` is for the parent to run serially later. It
 validates the binary hashes, checks each trial's semantic trace, pins a

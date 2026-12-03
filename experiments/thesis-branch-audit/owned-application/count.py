@@ -16,6 +16,9 @@ import run as correctness
 candidate = correctness.candidate
 ARCHIVE = Path(sys.argv[1]).resolve() / '966f97f'
 WORK = Path(sys.argv[2]).resolve()
+OUTPUT = Path(sys.argv[3]).resolve()
+if OUTPUT.exists():
+    raise FileExistsError(OUTPUT)
 WORK.mkdir()
 env = {k:v for k,v in os.environ.items() if not k.startswith(('RIZZO_', 'RZ_HEAP_'))}
 commands = []
@@ -172,4 +175,4 @@ try:
                 results['applications'][f'{policy}/{case}']=row
                 print(policy,case,row['delta'],flush=True)
 finally:
-    with gzip.open(HERE/'counts.json.gz','wt') as f: json.dump(results,f,indent=2)
+    with gzip.open(OUTPUT,'xt') as f: json.dump(results,f,indent=2)
