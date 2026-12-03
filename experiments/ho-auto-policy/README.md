@@ -267,3 +267,9 @@ samples were taken. Native timing records retain commands, input
 hashes, orders and samples, but not every executable hash or every
 sample's oracle output. Positive HO execution is verified in Node
 Wasm, not Chromium.
+
+Final independent re-review of `4df418a`: Astra 9.7/10, Sol 9.6/10.
+Both confirmed the replay and recovery fixes and found no remaining
+blocker for local experimental use. Both independently recomputed
+all 69 paired timing medians. The compiler and runtime remain
+unchanged from `5bb255b`.
