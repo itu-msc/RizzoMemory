@@ -1,0 +1,12 @@
+# Executed in original native B counted source extraction.
+# To reproduce, extract exact recorded source-and-binary.tar.gz to a new scratch directory.
+# Source preparation (only if rebuilding source from the pinned local Git refs):
+git show 90a4ada:experiments/stable-dispatch-research/counts/artifacts.tar.gz | tar xzf - -C "$S"
+git show 8919591:experiments/ho-auto-policy/ho-auto.h > "$S/ho-auto.h"
+python3 "$D/instrument.py" "$S"
+# Native count-only build. No timing or profiling API.
+(cd "$S"; cc -std=gnu11 -O2 -include ho-auto.h -DRZ_HEAP_DESTINATION=1 -DRZ_HEAP_SCHEDULER=4 -DRZ_HEAP_DEFER_BLOCKS=1 -DRZ_HEAP_STABLE_TAIL=2 -DRZ_HEAP_CHANNEL_HEADS=0 -DRZ_HEAP_DELAY_FUSION=1 -DRZ_HEAP_TAIL_REPLACEMENT=1 -DSHEET_SCHEDULER_BUILD -DSHEET_INSTRUMENT -I src/runtime -I web -I web/.build driver.c -o trace-ready4 -lm)
+git show 90a4ada:experiments/stable-dispatch-research/counts/counts.json.gz > "$S/prior.json.gz"
+# Use a separate output directory to preserve the existing evidence.
+node "$D/replay.mjs" "$S" "$OUT"
+python3 "$D/analyze.py" "$OUT"

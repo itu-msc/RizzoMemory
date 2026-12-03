@@ -1,0 +1,45 @@
+PASS scan interval
+PASS scan block
+PASS scan scheduler
+PASS scan destination
+PASS ready interval
+PASS ready block
+PASS ready scheduler
+PASS ready destination
+PASS shortcut interval
+PASS shortcut block
+PASS shortcut scheduler
+PASS shortcut destination
+PASS interval interval
+PASS interval block
+PASS interval scheduler
+PASS interval destination
+PASS ready-lean interval
+PASS ready-lean block
+PASS ready-lean scheduler
+PASS ready-lean destination
+PASS shortcut-lean interval
+PASS shortcut-lean block
+PASS shortcut-lean scheduler
+PASS shortcut-lean destination
+PASS interval-lean interval
+PASS interval-lean block
+PASS interval-lean scheduler
+PASS interval-lean destination
+PASS ready-heads interval
+PASS ready-heads block
+PASS ready-heads scheduler
+PASS ready-heads destination
+PASS shortcut-heads interval
+PASS shortcut-heads block
+PASS shortcut-heads scheduler
+PASS shortcut-heads destination
+PASS interval-heads interval
+PASS interval-heads block
+PASS interval-heads scheduler
+PASS interval-heads destination
+PASS all requested regression modes
+Native layout identical: block=328 signal=88 edge=48 stats=488.
+Wasm layout identical: block=168 signal=88 edge=32 stats=488.
+Block probe: Ready-block trace over 4511 events: f94ffa36cb7b40c2
+All 129 archived trace hashes verified.

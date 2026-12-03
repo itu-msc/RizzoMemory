@@ -1,0 +1,279 @@
+--- a/src/runtime/heap_blocks.h
++++ b/src/runtime/heap_blocks.h
+@@ -1,5 +1,18 @@
+ #pragma once
+ 
++#ifndef RZ_HEAP_FRONT_ORDER
++#define RZ_HEAP_FRONT_ORDER 0
++#endif
++
++#ifndef RZ_HEAP_INTERVAL_ACTIVATION
++#define RZ_HEAP_INTERVAL_ACTIVATION 0
++#endif
++
++/* Optional experiment-local operation counts; no product stats layout change. */
++#ifndef RZ_HEAP_FRONTIER_COUNT
++#define RZ_HEAP_FRONTIER_COUNT(field) ((void)0)
++#endif
++
+ /* The block list and the tree's in-order traversal both follow the heap list. */
+ enum
+ {
+@@ -402,7 +415,111 @@
+     return rz_heap_block_rank(a->block) < rz_heap_block_rank(b->block);
+ }
+ 
++#if RZ_HEAP_INTERVAL_ACTIVATION
++/* The batch is local to seed or notify. Its blocks cannot move or disappear
++   until the final flush. Only ready masks change during the batch. */
++typedef struct
++{
++    rz_heap_block_t *first, *last;
++    size_t count;
++    unsigned eager_remaining;
++} rz_heap_activation_batch_t;
++
++static inline rz_heap_activation_batch_t rz_heap_activation_begin(void)
++{
++    unsigned height = rz_heap_block_height(rz_heap_block_root);
++    return (rz_heap_activation_batch_t){.eager_remaining = height > 4 ? height : 4};
++}
++
++/* As in rz_heap_block_rank, but count endpoint walks separately from order tests. */
++static size_t rz_heap_activation_rank(const rz_heap_block_t *block)
++{
++    size_t rank = rz_heap_block_subtree_count(block->left);
++    while (block->parent != NULL)
++    {
++        RZ_HEAP_FRONTIER_COUNT(activation_interval_rank_steps);
++        const rz_heap_block_t *parent = block->parent;
++        if (parent->right == block)
++            rank += 1 + rz_heap_block_subtree_count(parent->left);
++        block = parent;
++    }
++    return rank;
++}
++
++/* Repair exactly the ancestor closure of the activated interval.
++   start is the absolute rank of the subtree's leftmost block. */
++static void rz_heap_activation_repair(rz_heap_block_t *block, size_t start,
++                                      size_t lo, size_t hi)
++{
++    if (block == NULL)
++        return;
++    RZ_HEAP_FRONTIER_COUNT(activation_interval_checks);
++    if (start > hi || start + block->subtree_count <= lo)
++        return;
++    size_t rank = start + rz_heap_block_subtree_count(block->left);
++    rz_heap_activation_repair(block->left, start, lo, hi);
++    rz_heap_activation_repair(block->right, rank + 1, lo, hi);
++    RZ_HEAP_FRONTIER_COUNT(activation_interval_visits);
++    RZ_HEAP_STAT(tree_steps, +=, 1);
++    block->first_ready = rz_heap_block_first_ready(block);
++}
++
++static void rz_heap_activation_flush(rz_heap_activation_batch_t *batch)
++{
++    if (batch->count == 0)
++        return;
++    RZ_HEAP_FRONTIER_COUNT(activation_interval_flushes);
++    if (batch->count <= 2)
++    {
++        rz_heap_block_t *block = batch->first;
++        for (size_t i = 0; i < batch->count; ++i, block = block->next)
++        {
++            RZ_HEAP_FRONTIER_COUNT(activation_interval_list_visits);
++            rz_heap_block_refresh_ready(block);
++        }
++    }
++    else
++    {
++        RZ_HEAP_FRONTIER_COUNT(activation_interval_range_repairs);
++        size_t lo = rz_heap_activation_rank(batch->first);
++        size_t hi = rz_heap_activation_rank(batch->last);
++        rz_heap_activation_repair(rz_heap_block_root, 0, lo, hi);
++    }
++    batch->first = batch->last = NULL;
++    batch->count = 0;
++}
++
++/* Called only on a real empty-to-nonempty transition, before the bit is set. */
++static inline bool rz_heap_activation_defer(rz_heap_activation_batch_t *batch,
++                                            rz_heap_block_t *block)
++{
++    RZ_HEAP_FRONTIER_COUNT(activation_gate_tests);
++    if (batch->eager_remaining != 0)
++    {
++        --batch->eager_remaining;
++        return false;
++    }
++    if (batch->count != 0)
++    {
++        RZ_HEAP_FRONTIER_COUNT(activation_neighbor_tests);
++        if (block->next == batch->first)
++            batch->first = block;
++        else if (block->prev == batch->last)
++            batch->last = block;
++        else
++            rz_heap_activation_flush(batch);
++    }
++    if (batch->count == 0)
++        batch->first = batch->last = block;
++    ++batch->count;
++    RZ_HEAP_FRONTIER_COUNT(activation_deferred_blocks);
++    return true;
++}
++
++static inline void rz_heap_block_enqueue_impl(rz_signal_t *sig, rz_heap_activation_batch_t *batch)
++#else
+ static void rz_heap_block_enqueue(rz_signal_t *sig)
++#endif
+ {
+     rz_heap_block_t *block = sig->block;
+     if (block == NULL)
+@@ -411,15 +528,29 @@
+     uint32_t previous = block->ready;
+     if ((previous & bit) != 0)
+         return;
++#if RZ_HEAP_INTERVAL_ACTIVATION
++    bool deferred = previous == 0 && batch != NULL && rz_heap_activation_defer(batch, block);
++#endif
+     block->ready = previous | bit;
+     RZ_HEAP_STAT(enqueues, +=, 1);
+     if (previous == 0)
+     {
+         RZ_HEAP_STAT(block_activations, +=, 1);
++#if RZ_HEAP_INTERVAL_ACTIVATION
++        if (deferred)
++            return;
++#endif
+         rz_heap_block_refresh_ready(block);
+     }
+ }
+ 
++#if RZ_HEAP_INTERVAL_ACTIVATION
++static inline void rz_heap_block_enqueue(rz_signal_t *sig)
++{
++    rz_heap_block_enqueue_impl(sig, NULL);
++}
++#endif
++
+ static void rz_heap_block_dequeue(rz_signal_t *sig)
+ {
+     rz_heap_block_t *block = sig->block;
+--- a/src/runtime/heap_index.h
++++ b/src/runtime/heap_index.h
+@@ -95,12 +95,24 @@
+ #if RZ_HEAP_SCHEDULER == 4
+ #include "heap_blocks.h"
+ 
++#if RZ_HEAP_INTERVAL_ACTIVATION
++static inline void rz_heap_enqueue(rz_signal_t *sig)
++#else
+ static void rz_heap_enqueue(rz_signal_t *sig)
++#endif
+ {
+     RZ_HEAP_STAT(enqueue_attempts, +=, 1);
+     rz_heap_block_enqueue(sig);
+ }
+ 
++#if RZ_HEAP_INTERVAL_ACTIVATION
++static inline void rz_heap_enqueue_batch(rz_heap_activation_batch_t *batch, rz_signal_t *sig)
++{
++    RZ_HEAP_STAT(enqueue_attempts, +=, 1);
++    rz_heap_block_enqueue_impl(sig, batch);
++}
++#endif
++
+ #define rz_heap_queue_clear rz_heap_block_clear
+ #define rz_heap_queue_take rz_heap_block_pop
+ #define rz_heap_release_queue rz_heap_block_release
+@@ -897,27 +909,49 @@
+     rz_heap_wait_head_t *head = *rz_heap_find_wait_head(channel);
+     if (head == NULL)
+         return;
+-    for (rz_heap_edge_t *edge = head->edges;
+-         edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
+-    {
+-        RZ_HEAP_STAT(wait_edge_visits, +=, 1);
+-        rz_heap_enqueue(edge->owner);
+-    }
++    rz_heap_edge_t *first = head->edges;
+ #else
+     size_t slot = rz_heap_wait_slot(channel, rz_heap_wait_capacity);
+-    for (rz_heap_edge_t *edge = rz_heap_wait_buckets[slot];
++    rz_heap_edge_t *first = rz_heap_wait_buckets[slot];
++#endif
++#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_INTERVAL_ACTIVATION
++    if (first == NULL || !rz_heap_using_candidates)
++        return;
++    rz_heap_activation_batch_t batch = rz_heap_activation_begin();
++#endif
++    for (rz_heap_edge_t *edge = first;
+          edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
+     {
+         RZ_HEAP_STAT(wait_edge_visits, +=, 1);
+-        if (edge->trigger.key.channel == channel)
+-            rz_heap_enqueue(edge->owner);
++#if !RZ_HEAP_CHANNEL_HEADS
++        if (edge->trigger.key.channel != channel)
++            continue;
++#endif
++#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_INTERVAL_ACTIVATION
++        rz_heap_enqueue_batch(&batch, edge->owner);
++#else
++        rz_heap_enqueue(edge->owner);
++#endif
+     }
++#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_INTERVAL_ACTIVATION
++    rz_heap_activation_flush(&batch);
+ #endif
+ }
+ 
+ static void rz_heap_notify(rz_signal_t *source)
+ {
+     /* New allocations and replaced tails are at or before the current cursor. */
++#if RZ_HEAP_SCHEDULER == 4 && (RZ_HEAP_FRONT_ORDER || RZ_HEAP_INTERVAL_ACTIVATION)
++    if (source->dependents == NULL || !rz_heap_using_candidates)
++        return;
++#endif
++#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_FRONT_ORDER
++    /* Deferred live signals may not have blocks, so use the live list. */
++    bool first_live = source->prev == &rz_heap_head;
++#endif
++#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_INTERVAL_ACTIVATION
++    rz_heap_activation_batch_t batch = rz_heap_activation_begin();
++#endif
+     unsigned mask = RZ_DEP_TAIL;
+     bool checked_watch = false;
+     for (rz_heap_edge_t *edge = source->dependents;
+@@ -925,6 +959,15 @@
+     {
+         RZ_HEAP_STAT(dependent_edge_visits, +=, 1);
+ #if RZ_HEAP_SCHEDULER == 4
++#if RZ_HEAP_FRONT_ORDER
++        if (first_live)
++        {
++            RZ_HEAP_FRONTIER_COUNT(shortcut_tests);
++            if (source == edge->owner)
++                continue;
++        }
++        else
++#endif
+         if (!rz_heap_block_before(source, edge->owner))
+ #else
+         if (edge->owner->order <= source->order)
+@@ -937,6 +980,13 @@
+                 mask |= RZ_DEP_WATCH;
+         }
+         if ((edge->trigger.mask & mask) != 0)
++#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_INTERVAL_ACTIVATION
++            rz_heap_enqueue_batch(&batch, edge->owner);
++#else
+             rz_heap_enqueue(edge->owner);
++#endif
+     }
++#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_INTERVAL_ACTIVATION
++    rz_heap_activation_flush(&batch);
++#endif
+ }
