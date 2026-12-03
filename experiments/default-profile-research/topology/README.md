@@ -103,7 +103,9 @@ Prepare into a new scratch directory. This command compiles and verifies but doe
 ```sh
 source /tmp/rizzo-web.hFZAnf/emsdk-4.0.10/emsdk_env.sh
 here=experiments/default-profile-research/topology
-python3 "$here/topology.py" prepare /tmp/new-topology-archive
+scratch=$(mktemp -d /tmp/rizzo-topology-replay.XXXXXX)
+rmdir "$scratch"
+python3 "$here/topology.py" prepare "$scratch"
 ```
 
 The completed preparation is retained in the scratch directory in [scratch-path.txt](scratch-path.txt) and in [prepared.tar](prepared.tar), with the archive checksum in [prepared.tar.sha256](prepared.tar.sha256). The initial layout probe setup failure was a missing C11 POSIX feature macro, corrected in the common build flags; the fresh preparation completed successfully.
@@ -114,8 +116,11 @@ The timing wrapper verifies the hashes before and after the serial run. It uses 
 here=experiments/default-profile-research/topology
 scratch=$(cat "$here/scratch-path.txt")
 python3 "$here/topology.py" preflight "$scratch"
-PUBLICATION_QUIET_WINDOW=confirmed taskset -c 4 "$here/time.sh" "$scratch" "$here/forward.json" forward
-PUBLICATION_QUIET_WINDOW=confirmed taskset -c 4 "$here/time.sh" "$scratch" "$here/reverse.json" reverse
+out=$(mktemp -d /tmp/rizzo-topology-timing.XXXXXX)
+PUBLICATION_QUIET_WINDOW=confirmed taskset -c 4 "$here/time.sh" "$scratch" "$out/forward.json" forward
+PUBLICATION_QUIET_WINDOW=confirmed taskset -c 4 "$here/time.sh" "$scratch" "$out/reverse.json" reverse
 ```
 
 Use the same CPU affinity as the coordinated suite. Do not run the two commands concurrently or while compiling other experiments. Set `SHEET_SAMPLES` only if the main suite uses a different sample count. No fresh elapsed results existed when this preparation was recorded.
+
+The replay entry point accepts descendants of the immutable publication pin only when actual runtime and historical suite inputs match. The original archived preparation manifest pins results/original-topology.py, the exact original runner. A fresh preparation pins the current runner instead. The timing report records the executing runner hash on future runs. No original manifest or measurement changed.

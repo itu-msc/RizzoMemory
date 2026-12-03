@@ -24,16 +24,23 @@ export EM_CACHE=/tmp/rizzo-publication-native.Nkqt9s/emscripten-cache
 d=experiments/default-profile-research/reactive
 work=$(mktemp -d /tmp/rizzo-reactive.XXXXXX)
 rmdir "$work"
-python3 "$d/run.py" prepare --work "$work"
-python3 "$d/run.py" verify --work "$work"
+evidence=$(mktemp -d /tmp/rizzo-reactive-evidence.XXXXXX)
+python3 "$d/run.py" prepare --work "$work" --evidence "$evidence"
+python3 "$d/run.py" verify --work "$work" --evidence "$evidence"
 ```
 
 The original scratch directory is recorded in `work-path.txt`. Only the parent should run the timing phase, after all heavy build and verification processes have stopped. The timing wrapper reuses the verified production binaries, verifies their bytes and oracle against the retained verification result, pins the native process or Node process to the specified CPU and runs adjacent forward/reverse pairs serially. It never compiles.
 
 ```sh
+# Reuse the fresh work and evidence paths from the preceding block.
+out=$(mktemp -d /tmp/rizzo-reactive-timing.XXXXXX)
+python3 "$d/run.py" timing --work "$work" --evidence "$evidence" --cpu 4 --pairs 12 --output "$out/reactive.json"
+
+# Or replay the retained original prepared scratch, with fresh output:
 d=experiments/default-profile-research/reactive
 work=$(cat "$d/work-path.txt")
-python3 "$d/run.py" timing --work "$work" --cpu 4 --pairs 6 --output "$d/timing.json"
+out=$(mktemp -d /tmp/rizzo-reactive-timing.XXXXXX)
+python3 "$d/run.py" timing --work "$work" --evidence "$d" --cpu 4 --pairs 12 --output "$out/reactive.json"
 ```
 
 ## Verification result
@@ -43,3 +50,5 @@ All 205 runs passed: 82 plain, 82 counted and 41 native sanitizer runs. The 82 c
 `summary.json` contains the event-region malloc/realloc counts, requested bytes, peak requested storage, index peaks, direct and HO destination hits and production file sizes. The churn counts cover its complete native-style oracle suite, including setup and all cleanup; the other counts subtract setup. Compiler-generated scalar int C differs from scalar off for the consolidated source, but the managed HO and scheduler generated sources are byte-identical across scalar settings. Their dense profiles can still activate runtime Delay fusion. Module sizes refer to the full compiled translation unit for each of the three source groups, not to a separately stripped workload.
 
 For the native base profiles, auto removes 4,096, 32,768 and 16,384 allocations for the list-small, list-quarter and mixed-half cases respectively. The same reductions occur with scan forced HO 1, and disappear with ready forced HO 0. This identifies those allocations as HO policy effects rather than scheduler indexing effects. The native list-heavy event count is 1,060,864 malloc calls for either base scheduler and 946,176 for either dense scheduler. The native web FRP counts are 9,184 and 8,160 respectively. The ready index peak is 67,352 bytes for list-heavy and 840 bytes for web FRP.
+
+The measured preparation and timing runner source snapshots remain in results/. The current replay entry point requires explicit evidence for prepare/verify, refuses existing result JSON and writes the source tar through gzip. The old prepared evidence and measured bytes are unchanged.

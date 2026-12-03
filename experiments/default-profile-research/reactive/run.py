@@ -65,7 +65,8 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 def save(path, value):
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
+    with path.open("x") as f:
+        f.write(json.dumps(value, indent=2, sort_keys=True) + "\n")
 
 def call(argv, *, timing=False, cwd=ROOT):
     argv = list(map(str, argv))
@@ -152,6 +153,8 @@ static void step(rz_channel_t channel, int64_t value)''')
 
 def prepare(work, evidence):
     assert sha(PIN) == PIN_SHA
+    assert evidence.is_dir() and not (evidence/"manifest.json").exists()
+    assert not (evidence/"verification.json").exists()
     work.mkdir(parents=True, exist_ok=False)
     runtime = PIN_ROOT / "src/runtime"
     prof = work / "runtime-counted"
@@ -221,9 +224,10 @@ def prepare(work, evidence):
     manifest["commands"]=COMMANDS.copy()
     save(evidence/"manifest.json",manifest)
     # Retain generated code, disposable hosts, and counted runtime for audit.
-    with gzip.open(evidence/"sources.tar.gz","wb") as f:
-        subprocess.run(["tar","-C",str(work),"-cf","-","drivers","runtime-counted","app.rizz","ho.rizz","scheduler.rizz","off","int"],
-                       stdout=f,check=True)
+    # Pass tar bytes through gzip.write, not its underlying file descriptor.
+    raw_tar = subprocess.check_output(["tar","-C",str(work),"-cf","-","drivers","runtime-counted","app.rizz","ho.rizz","scheduler.rizz","off","int"])
+    with gzip.open(evidence/"sources.tar.gz","xb") as f:
+        f.write(raw_tar)
 
 def bin_path(work,v,group,platform,mode):
     return work/platform/(f"{v}-{group}-{mode}"+(".js" if platform=="wasm" else ""))
@@ -263,6 +267,7 @@ def oracle(row):
         ph:row[ph]["signals"] for ph in ("setup","events","teardown") if ph in row}
 
 def verify(work,evidence):
+    assert not (evidence/"verification.json").exists()
     m=json.loads((evidence/"manifest.json").read_text())
     rows={}
     for c in CASES:
@@ -311,15 +316,18 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode",choices=("prepare","verify","timing"))
     p.add_argument("--work",required=True,type=Path)
-    p.add_argument("--evidence",type=Path,default=HERE)
+    p.add_argument("--evidence",type=Path)
     p.add_argument("--cpu",type=int,default=4)
     p.add_argument("--pairs",type=int,default=6)
     p.add_argument("--platform",action="append",choices=("native","wasm"))
     p.add_argument("--output",type=Path)
     a=p.parse_args()
-    if a.mode=="prepare":prepare(a.work.resolve(),a.evidence)
-    elif a.mode=="verify":verify(a.work.resolve(),a.evidence)
+    if a.mode in ("prepare", "verify") and a.evidence is None:
+        p.error("prepare and verify require a fresh explicit --evidence directory")
+    evidence = a.evidence or HERE
+    if a.mode=="prepare":prepare(a.work.resolve(),evidence)
+    elif a.mode=="verify":verify(a.work.resolve(),evidence)
     else:
         assert a.output and not a.output.exists()
-        timing(a.work.resolve(),a.evidence,a.output,a.cpu,a.pairs,a.platform or ["native","wasm"])
+        timing(a.work.resolve(),evidence,a.output,a.cpu,a.pairs,a.platform or ["native","wasm"])
 if __name__=="__main__":main()

@@ -76,8 +76,12 @@ def source_pins():
     git_inputs = [str(p.relative_to(ROOT)) for p in paths if not p.is_relative_to(HERE)]
     subprocess.run(["git", "diff", "--exit-code", REVISION, "--", *git_inputs],
                    cwd=ROOT, check=True)
-    if capture(["git", "rev-parse", "HEAD"]).strip() != REVISION:
-        raise RuntimeError("Unexpected source revision")
+    # The research scripts live on a descendant of the immutable product pin.
+    # Require that ancestry and compare the actual historical input files.
+    subprocess.run(["git", "merge-base", "--is-ancestor", REVISION, "HEAD"],
+                   cwd=ROOT, check=True)
+    subprocess.run(["git", "diff", "--exit-code", REVISION, "--", "src/runtime"],
+                   cwd=ROOT, check=True)
     return {str(path.relative_to(ROOT)): sha(path) for path in paths}
 
 
@@ -109,7 +113,15 @@ def checked_count(sample):
 
 def verify_preparation(directory):
     manifest = json.loads((directory / "manifest.json").read_text())
-    assert manifest["sources"] == source_pins()
+    assert manifest["revision"] == REVISION
+    actual = source_pins()
+    # The archived manifest pins the original coordinator source. Accept that
+    # exact preserved snapshot only for the repaired replay entry point.
+    runner = str((HERE / "topology.py").relative_to(ROOT))
+    original = HERE / "results/original-topology.py"
+    if manifest["sources"].get(runner) == sha(original):
+        actual[runner] = sha(original)
+    assert manifest["sources"] == actual
     assert manifest["runtime_sha256"] == bench.runtime_hash()
     assert manifest["node"]["version"] == capture([NODE, "--version"]).strip()
     assert manifest["node"]["sha256"] == sha(Path(NODE).resolve())
@@ -215,6 +227,7 @@ def time_runs(directory, output, order, samples):
     orders = list(bench.rotations(mode_order, samples))
     result = {
         "prepared_manifest_sha256": sha(directory / "manifest.json"),
+        "timing_runner_sha256": sha(Path(__file__)),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "platform": platform.platform(), "cpu_affinity": sorted(os.sched_getaffinity(0)),
         "order": order, "paired_rotation_orders": orders,
