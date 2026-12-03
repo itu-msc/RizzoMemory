@@ -716,7 +716,7 @@ static void rz_heap_index_disable(void)
 }
 
 #if RZ_HEAP_SCHEDULER >= 3
-#if RZ_HEAP_STABLE_TAIL
+#if RZ_HEAP_STABLE_TAIL == 1
 static inline bool rz_heap_stable_tail(const rz_signal_t *sig)
 {
     RZ_HEAP_STAT(stable_tail_checks, +=, 1);
@@ -749,6 +749,66 @@ static inline bool rz_heap_stable_tail(const rz_signal_t *sig)
         }
     }
 }
+#elif RZ_HEAP_STABLE_TAIL == 2
+/* Decode singleton refreshes once. A changed key uses the same allocation
+   order as the sorted patch; more complex clocks use the existing collector. */
+static inline bool rz_heap_refresh_singleton(rz_signal_t *sig)
+{
+    RZ_HEAP_STAT(stable_tail_checks, +=, 1);
+    rz_heap_edge_t **link = &sig->subscriptions;
+    rz_heap_edge_t *edge = *link;
+    if (edge == NULL || edge->next_subscription != NULL)
+        return false;
+
+    rz_object_t *later = rz_unbox_ptr(sig->tail);
+    rz_heap_trigger_t trigger;
+    for (;;)
+    {
+        RZ_HEAP_STAT(stable_tail_nodes, +=, 1);
+        switch (rz_object_tag(later))
+        {
+        case RZ_TAG_LATER_APP:
+            later = rz_unbox_ptr(rz_object_get_field(later, 1));
+            continue;
+        case RZ_TAG_LATER_WAIT:
+            trigger = (rz_heap_trigger_t){.key.channel = rz_unbox_int(rz_object_get_field(later, 0))};
+            break;
+        case RZ_TAG_LATER_TAIL:
+        case RZ_TAG_LATER_WATCH:
+            trigger = (rz_heap_trigger_t){
+                .key.source = (rz_signal_t *)rz_unbox_ptr(rz_object_get_field(later, 0)),
+                .mask = rz_object_tag(later) == RZ_TAG_LATER_TAIL ? RZ_DEP_TAIL : RZ_DEP_WATCH,
+            };
+            break;
+        case RZ_TAG_LATER_NEVER:
+            rz_heap_unsubscribe(link, true);
+            return true;
+        default:
+            return false;
+        }
+        break;
+    }
+
+    int cmp = rz_heap_compare_triggers(edge->trigger, trigger);
+    if (cmp == 0)
+    {
+        if (edge->trigger.mask == trigger.mask)
+            RZ_HEAP_STAT(stable_tail_skips, +=, 1);
+        else
+            rz_heap_update_trigger_mask(edge, trigger.mask);
+        return true;
+    }
+    if (cmp < 0)
+        rz_heap_unsubscribe(link, true);
+    if (!rz_heap_subscribe_at(sig, link, trigger, true))
+    {
+        rz_heap_index_disable();
+        return true;
+    }
+    if (cmp > 0)
+        rz_heap_unsubscribe(&(*link)->next_subscription, true);
+    return true;
+}
 #endif
 
 static void rz_heap_delta_update(rz_signal_t *sig, bool refresh)
@@ -758,7 +818,10 @@ static void rz_heap_delta_update(rz_signal_t *sig, bool refresh)
 
     RZ_HEAP_STAT(delta_attempts, +=, 1);
     RZ_HEAP_STAT(delta_refreshes, +=, refresh);
-#if RZ_HEAP_STABLE_TAIL
+#if RZ_HEAP_STABLE_TAIL == 2
+    if (refresh && rz_heap_refresh_singleton(sig))
+        return;
+#elif RZ_HEAP_STABLE_TAIL == 1
     /* A matching singleton already represents the complete new descriptor set. */
     if (refresh && rz_heap_stable_tail(sig))
     {
@@ -804,6 +867,12 @@ static void rz_heap_attach_survivors(rz_signal_t *current)
     for (rz_signal_t *sig = current->prev; sig->queue_pos == RZ_HEAP_UNINDEXED; sig = sig->prev)
     {
         sig->queue_pos = 0;
+#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_DEFER_BLOCKS
+        /* Register from current backwards, so next always bounds the indexed
+           order. Earlier survivors still have no block until their turn. */
+        if (rz_heap_index_available && !rz_heap_block_insert(sig, sig->prev, sig->next))
+            rz_heap_index_disable();
+#endif
         rz_heap_attach(sig);
     }
 }

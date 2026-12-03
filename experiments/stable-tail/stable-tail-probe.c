@@ -9,8 +9,7 @@ static unsigned source_frees;
 
 static void *probe_alloc(size_t size, const char *file)
 {
-    if (fail_index_alloc && strstr(file, "heap_index.h")) {
-        fail_index_alloc--;
+    if (fail_index_alloc && strstr(file, "heap_index.h") && --fail_index_alloc == 0) {
         return NULL;
     }
     void *ptr = malloc(size);
@@ -39,8 +38,8 @@ static void probe_free(void *ptr)
 #define RZ_HEAP_STATS 1
 #include "rizzo.h"
 
-#if !RZ_HEAP_STABLE_TAIL || RZ_HEAP_SCHEDULER != 4 || RZ_HEAP_CHANNEL_HEADS
-#error "This probe requires scheduler 4, stable tails and no channel heads"
+#if !RZ_HEAP_STABLE_TAIL || RZ_HEAP_SCHEDULER != 4
+#error "This probe requires scheduler 4 with stable tails"
 #endif
 
 static rz_signal_t *signal(rz_box_t box)
@@ -89,6 +88,10 @@ static void reset(void)
     assert(rz_heap_size == 0 && rz_heap_head.next == &rz_heap_tail && rz_heap_tail.prev == &rz_heap_head);
     assert(rz_heap_stats.live_edges == 0 && rz_heap_stats.edge_links == rz_heap_stats.edge_unlinks);
     assert(rz_heap_stats.delta_scratch_bytes == 0 && rz_heap_wait_count == 0);
+#if RZ_HEAP_CHANNEL_HEADS
+    assert(rz_heap_stats.live_wait_heads == 0);
+    assert(rz_heap_stats.wait_head_links == rz_heap_stats.wait_head_unlinks);
+#endif
     rz_heap_init();
     assert(rz_heap_index_available && rz_heap_wait_buckets == NULL && live_allocations == 0);
 }
@@ -288,22 +291,22 @@ static void test_retirement(bool keep_wait)
     reset();
 }
 
-static void test_fallback(void)
+static void test_fallback(rz_channel_t old, rz_channel_t next, unsigned fail_at)
 {
-    rz_box_t changed = on_switch(1, 2);
-    rz_box_t peer = rz_builtin_make_channel_signal(1, rz_make_int(-1));
-    fail_index_alloc = 1;
-    step(1, rz_make_int(21));
+    rz_box_t changed = on_switch(old, next);
+    rz_box_t peer = rz_builtin_make_channel_signal(old, rz_make_int(-1));
+    fail_index_alloc = fail_at;
+    step(old, rz_make_int(21));
     assert(fail_index_alloc == 0 && !rz_heap_index_available);
     assert(rz_heap_stats.stable_tail_checks == 1 && rz_heap_stats.stable_tail_skips == 0);
     assert(rz_heap_stats.fallbacks == 1 && rz_heap_stats.live_edges == 0);
     assert(signal(changed)->subscriptions == NULL && signal(peer)->subscriptions == NULL);
     check_signal(changed, 21, true);
     check_signal(peer, 21, true);
-    step(2, rz_make_int(22));
+    step(next, rz_make_int(22));
     check_signal(changed, 22, true);
     check_signal(peer, 21, false);
-    step(1, rz_make_int(23));
+    step(old, rz_make_int(23));
     check_signal(changed, 22, false);
     check_signal(peer, 23, true);
     assert(rz_heap_stats.fallbacks == 3 && rz_heap_stats.scan_visits > 0);
@@ -321,7 +324,13 @@ int main(void)
     test_sync();
     test_retirement(false);
     test_retirement(true);
-    test_fallback();
+    test_fallback(1, 2, 1);
+    test_fallback(2, 1, 1);
+#if RZ_HEAP_CHANNEL_HEADS
+    // Descending key inserts before unlinking. The edge allocation succeeds
+    // but the absent channel head allocation fails.
+    test_fallback(2, 1, 2);
+#endif
     free(rz_global_output_signals);
     free(rz_global_port_output_signals);
     puts("Stable tail wait, mask, sync, source retirement, and allocation fallback checks passed.");

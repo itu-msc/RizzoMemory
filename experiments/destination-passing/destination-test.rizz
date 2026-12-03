@@ -68,5 +68,8 @@ fun destination_effect_switch trigger old_channel new_channel =
     let replacement = map destination_effect (init_signal new_channel 2) in
     (replacement, switch old ((fun _ -> replacement) |> wait trigger))
 
+fun destination_rewire_next channel x = x :: mk_sig_of_channel channel
+fun destination_rewire old new = 0 :: (destination_rewire_next new |> wait old)
+
 @effectful fun retain_destination_test _ = 0
-fun entry _ = retain_destination_test (destination_nested, destination_nested_arg, destination_unique, destination_shared, destination_fields, destination_boxed, destination_boxed_value, destination_switch, destination_recursive, destination_recursive_nonterminal, destination_recursive_dynamic, destination_retire, destination_effect_switch)
+fun entry _ = retain_destination_test (destination_nested, destination_nested_arg, destination_unique, destination_shared, destination_fields, destination_boxed, destination_boxed_value, destination_switch, destination_recursive, destination_recursive_nonterminal, destination_recursive_dynamic, destination_retire, destination_effect_switch, destination_rewire)

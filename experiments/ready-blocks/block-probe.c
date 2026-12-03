@@ -23,7 +23,7 @@ static void record_visit(void);
 #include "rizzo.h"
 
 enum { CAPACITY = 160, ACTIVE_CHANNEL = 1 };
-enum mutation { NO_MUTATION, SPLIT_AND_RETIRE, FAIL_SPLIT };
+enum mutation { NO_MUTATION, SPLIT_AND_RETIRE, FAIL_SPLIT, FAIL_LATE_SPLIT, SURVIVOR_SOURCE };
 
 struct entry {
     rz_signal_t *signal;
@@ -103,6 +103,8 @@ static void recycle(int old_id, int new_id)
     register_signal(new_id, reused, head);
 }
 
+static void add_follower(int id, int source_id);
+
 static void record_tick(int id)
 {
     assert(tick_count < CAPACITY);
@@ -127,7 +129,15 @@ static rz_box_t tick(size_t argc, rz_box_t *args)
         for (int fresh = 96; fresh < 144; ++fresh)
             add_waiter(fresh, ACTIVE_CHANNEL);
 #if RZ_HEAP_SCHEDULER == 4
+#if RZ_HEAP_DEFER_BLOCKS
+        assert(pending->block == original_block && pending->block_slot != 0);
+        for (int fresh = 96; fresh < 144; ++fresh) {
+            assert(entries[fresh].signal->block == NULL);
+            assert(entries[fresh].signal->queue_pos == RZ_HEAP_UNINDEXED);
+        }
+#else
         assert(pending->block != original_block && pending->block_slot != 0);
+#endif
         assert((pending->block->ready & (UINT32_C(1) << (pending->block_slot - 1))) != 0);
 #endif
         recycle(17, 144);
@@ -142,6 +152,19 @@ static rz_box_t tick(size_t argc, rz_box_t *args)
         block_allocations_until_failure = 1;
 #endif
         add_waiter(32, ACTIVE_CHANNEL);
+        break;
+    case FAIL_LATE_SPLIT:
+        mutation = NO_MUTATION;
+#if RZ_HEAP_SCHEDULER == 4
+        block_allocations_until_failure = 2;
+#endif
+        for (int fresh = 32; fresh < 112; ++fresh)
+            add_waiter(fresh, ACTIVE_CHANNEL);
+        break;
+    case SURVIVOR_SOURCE:
+        mutation = NO_MUTATION;
+        add_waiter(96, ACTIVE_CHANNEL);
+        add_follower(97, 96);
         break;
     case NO_MUTATION:
         break;
@@ -170,6 +193,36 @@ static void add_follower(int id, int source_id)
                                          apply_later(tick_dependency, id, 0, later));
     register_signal(id, object, head);
 }
+
+#if RZ_HEAP_SCHEDULER == 4
+static void check_block_order(void)
+{
+    rz_signal_t *node = rz_heap_head.next;
+    rz_heap_block_t *block = rz_heap_block_root;
+    if (block != NULL)
+        while (block->left != NULL)
+            block = block->left;
+    if (rz_heap_index_available)
+        for (; block != NULL; block = block->next) {
+            assert(block->count > 0 && block->ready == 0);
+            for (unsigned slot = 0; slot < block->count; ++slot) {
+                assert(node != &rz_heap_tail && block->signals[slot] == node);
+                assert(node->block == block && node->block_slot == slot + 1);
+                assert(node->queue_pos == 0);
+                node = node->next;
+            }
+        }
+    else {
+        assert(block == NULL);
+        for (; node != &rz_heap_tail; node = node->next) {
+            assert(node->block == NULL && node->block_slot == 0);
+            // If the index failed during a callback, earlier deferred owners
+            // can keep the marker until deletion. No index is consulted.
+        }
+    }
+    assert(node == &rz_heap_tail);
+}
+#endif
 
 static void run_event(const char *scenario, rz_channel_t channel, int64_t value,
                       const int *expected, size_t count, bool candidates_only)
@@ -223,6 +276,9 @@ static void run_event(const char *scenario, rz_channel_t channel, int64_t value,
         }
     }
     assert(rz_heap_cursor == &rz_heap_tail && !rz_heap_updating);
+#if RZ_HEAP_SCHEDULER == 4
+    check_block_order();
+#endif
 }
 
 static void reset(void)
@@ -264,15 +320,19 @@ static void test_mutation_with_pending_signals(void)
 
 #if RZ_HEAP_SCHEDULER == 4
     uint64_t splits = rz_heap_stats.block_splits;
+#if !RZ_HEAP_DEFER_BLOCKS
     uint64_t merges = rz_heap_stats.block_merges;
     uint64_t redistributions = rz_heap_stats.block_redistributions;
+#endif
 #endif
     mutation = SPLIT_AND_RETIRE;
     run_event("split, retire, and reuse pending nodes", ACTIVE_CHANNEL, 20, expected, count, true);
 #if RZ_HEAP_SCHEDULER == 4
     assert(rz_heap_stats.block_splits > splits);
+#if !RZ_HEAP_DEFER_BLOCKS
     assert(rz_heap_stats.block_merges > merges);
     assert(rz_heap_stats.block_redistributions > redistributions);
+#endif
     assert(rz_heap_stats.fallbacks == 0);
 #endif
 
@@ -284,6 +344,24 @@ static void test_mutation_with_pending_signals(void)
         if (id < 16 || id > 74)
             expected[count++] = id;
     run_event("fresh and reused waits on next event", ACTIVE_CHANNEL, 21, expected, count, true);
+    reset();
+}
+
+static void test_transient_results(void)
+{
+    int expected[96];
+    for (int id = 0; id < 96; ++id) {
+        add_waiter(id, ACTIVE_CHANNEL);
+        expected[id] = id;
+    }
+#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_DEFER_BLOCKS
+    uint64_t moves = rz_heap_stats.block_moves;
+    uint64_t splits = rz_heap_stats.block_splits;
+#endif
+    run_event("transient results", ACTIVE_CHANNEL, 29, expected, 96, true);
+#if RZ_HEAP_SCHEDULER == 4 && RZ_HEAP_DEFER_BLOCKS
+    assert(rz_heap_stats.block_moves == moves && rz_heap_stats.block_splits == splits);
+#endif
     reset();
 }
 
@@ -313,6 +391,50 @@ static void test_split_allocation_failure(void)
 #endif
     run_event("next event after allocation failure", ACTIVE_CHANNEL, 31,
               (int[]){32, 1, 31}, 3, false);
+    reset();
+}
+
+static void test_survivor_source(void)
+{
+    add_waiter(0, ACTIVE_CHANNEL);
+    add_waiter(1, ACTIVE_CHANNEL);
+    mutation = SURVIVOR_SOURCE;
+    run_event("create survivor and its dependent", ACTIVE_CHANNEL, 33, (int[]){0, 1}, 2, true);
+    run_event("surviving source notifies its dependent", ACTIVE_CHANNEL, 34,
+              (int[]){96, 97, 0, 1}, 4, true);
+    reset();
+}
+
+static void test_late_split_allocation_failure(void)
+{
+    add_waiter(1, ACTIVE_CHANNEL);
+    add_follower(2, 1);
+    for (int id = 3; id < 31; ++id)
+        add_waiter(id, 2);
+    add_waiter(31, ACTIVE_CHANNEL);
+    rz_heap_cursor = entries[1].signal;
+    add_follower(0, 1);
+    rz_heap_cursor = &rz_heap_tail;
+#if RZ_HEAP_SCHEDULER == 4
+    unsigned failures = injected_failures;
+#endif
+    mutation = FAIL_LATE_SPLIT;
+    run_event("later split allocation failure", ACTIVE_CHANNEL, 35, (int[]){1, 2, 31}, 3, false);
+#if RZ_HEAP_SCHEDULER == 4
+    assert(injected_failures == failures + 1 && block_allocations_until_failure == 0);
+    assert(!rz_heap_index_available && rz_heap_stats.block_count == 0);
+#if RZ_HEAP_DEFER_BLOCKS
+    // Failure occurred in the survivor pass, which must clear all markers.
+    for (int fresh = 32; fresh < 112; ++fresh)
+        assert(entries[fresh].signal->queue_pos == 0);
+#endif
+#endif
+    int expected[82];
+    for (int i = 0; i < 80; ++i)
+        expected[i] = 32 + i;
+    expected[80] = 1;
+    expected[81] = 31;
+    run_event("all survivors after partial block failure", ACTIVE_CHANNEL, 36, expected, 82, false);
     reset();
 }
 
@@ -403,7 +525,10 @@ int main(void)
     rz_init_rizzo();
     test_new_ready_bit();
     test_mutation_with_pending_signals();
+    test_transient_results();
     test_split_allocation_failure();
+    test_survivor_source();
+    test_late_split_allocation_failure();
     test_list_model(UINT32_C(1));
     test_list_model(UINT32_C(2654435769));
     test_list_model(UINT32_C(3735928559));

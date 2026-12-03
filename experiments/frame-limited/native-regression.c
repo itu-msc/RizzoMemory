@@ -6,6 +6,7 @@
 #define main frame_generated_main
 #include "frame-generated.c"
 #undef main
+#include "../../src/test/scheduler-config.h"
 
 #ifndef FRAME_REUSE
 #error FRAME_REUSE must be 0 for disabled, 1 for eager or drop-guided
@@ -380,8 +381,9 @@ static void retire_during_step(void)
     puts("FRAME TRACE retirement 50 17 18");
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (print_scheduler_configuration(argc, argv)) return EXIT_SUCCESS;
     assert(frame_generated_main() == 0);
     assert(sizeof(rz_signal_t) == sizeof(rz_object_t) + SIGNAL_FIELDS * sizeof(rz_box_t));
     layouts();

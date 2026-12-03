@@ -1,0 +1,84 @@
+tail-thread-cpu4.json.gz [4] thread CPU
+stable-sparse
+  4: hit median/p95 12.829/13.741 us, miss p95 531 ns, per-run hit p95 median 12.930 us [12.800, 13.880], top 3 runs' share 63.1%, tail counts by hit position [321, 330, 316, 281, 307, 308, 307]
+  4-stable: hit median/p95 12.289/12.520 us, miss p95 531 ns, per-run hit p95 median 12.400 us [12.330, 12.710], top 3 runs' share 60.6%, tail counts by hit position [329, 306, 315, 292, 337, 286, 293]
+  4-single: hit median/p95 12.299/12.920 us, miss p95 531 ns, per-run hit p95 median 12.400 us [12.349, 13.111], top 3 runs' share 65.2%, tail counts by hit position [351, 276, 288, 312, 283, 301, 345]
+  4-defer: hit median/p95 11.450/12.250 us, miss p95 531 ns, per-run hit p95 median 11.560 us [11.440, 14.940], top 3 runs' share 52.4%, tail counts by hit position [301, 324, 332, 307, 317, 284, 312]
+  4-defer-single: hit median/p95 10.490/11.141 us, miss p95 531 ns, per-run hit p95 median 10.630 us [10.450, 11.331], top 3 runs' share 67.7%, tail counts by hit position [306, 320, 305, 309, 297, 314, 301]
+stable-scattered
+  4: hit median/p95 17.880/19.149 us, miss p95 531 ns, per-run hit p95 median 18.410 us [17.900, 25.731], top 3 runs' share 33.3%, tail counts by hit position [301, 276, 316, 305, 323, 328, 304]
+  4-stable: hit median/p95 17.360/18.410 us, miss p95 540 ns, per-run hit p95 median 17.715 us [17.370, 23.260], top 3 runs' share 39.1%, tail counts by hit position [312, 319, 304, 308, 313, 301, 294]
+  4-single: hit median/p95 17.390/18.470 us, miss p95 540 ns, per-run hit p95 median 17.890 us [17.470, 23.350], top 3 runs' share 31.4%, tail counts by hit position [322, 303, 281, 318, 306, 308, 313]
+  4-defer: hit median/p95 16.349/17.630 us, miss p95 540 ns, per-run hit p95 median 16.509 us [16.400, 21.560], top 3 runs' share 38.7%, tail counts by hit position [306, 322, 331, 313, 315, 282, 302]
+  4-defer-single: hit median/p95 15.390/16.281 us, miss p95 531 ns, per-run hit p95 median 15.565 us [15.350, 22.530], top 3 runs' share 42.4%, tail counts by hit position [301, 296, 336, 296, 307, 294, 324]
+tail-wall-cpu2.json.gz [2] monotonic wall
+stable-sparse
+  4: hit median/p95 12.310/12.980 us, miss p95 31 ns, per-run hit p95 median 12.430 us [12.310, 18.359], top 3 runs' share 59.9%, tail counts by hit position [299, 317, 290, 309, 328, 300, 322]
+  4-stable: hit median/p95 11.789/12.681 us, miss p95 31 ns, per-run hit p95 median 11.915 us [11.801, 12.850], top 3 runs' share 61.5%, tail counts by hit position [300, 291, 324, 324, 318, 299, 297]
+  4-single: hit median/p95 11.780/12.011 us, miss p95 31 ns, per-run hit p95 median 11.915 us [11.850, 12.181], top 3 runs' share 55.7%, tail counts by hit position [286, 302, 308, 376, 285, 318, 298]
+  4-defer: hit median/p95 11.000/11.940 us, miss p95 31 ns, per-run hit p95 median 11.135 us [11.050, 12.659], top 3 runs' share 66.0%, tail counts by hit position [300, 308, 310, 293, 331, 315, 312]
+  4-defer-single: hit median/p95 9.941/12.041 us, miss p95 31 ns, per-run hit p95 median 10.085 us [9.990, 12.790], top 3 runs' share 70.2%, tail counts by hit position [304, 307, 288, 304, 320, 311, 317]
+stable-scattered
+  4: hit median/p95 17.240/17.909 us, miss p95 31 ns, per-run hit p95 median 17.565 us [17.320, 27.021], top 3 runs' share 35.5%, tail counts by hit position [303, 313, 329, 304, 301, 302, 300]
+  4-stable: hit median/p95 16.740/18.309 us, miss p95 31 ns, per-run hit p95 median 16.905 us [16.740, 20.230], top 3 runs' share 55.0%, tail counts by hit position [333, 301, 304, 295, 318, 305, 303]
+  4-single: hit median/p95 16.770/20.190 us, miss p95 39 ns, per-run hit p95 median 16.940 us [16.810, 25.541], top 3 runs' share 61.6%, tail counts by hit position [308, 317, 281, 294, 322, 330, 322]
+  4-defer: hit median/p95 15.691/17.029 us, miss p95 31 ns, per-run hit p95 median 15.845 us [15.711, 19.811], top 3 runs' share 53.9%, tail counts by hit position [291, 320, 337, 323, 286, 303, 295]
+  4-defer-single: hit median/p95 14.680/16.830 us, miss p95 31 ns, per-run hit p95 median 14.826 us [14.700, 22.070], top 3 runs' share 58.1%, tail counts by hit position [308, 301, 303, 296, 318, 309, 332]
+tail-wall-cpu4.json.gz [4] monotonic wall
+stable-sparse
+  4: hit median/p95 12.341/13.260 us, miss p95 31 ns, per-run hit p95 median 12.466 us [12.299, 13.510], top 3 runs' share 72.9%, tail counts by hit position [301, 331, 296, 314, 311, 304, 305]
+  4-stable: hit median/p95 11.750/12.220 us, miss p95 31 ns, per-run hit p95 median 11.850 us [11.760, 12.310], top 3 runs' share 70.3%, tail counts by hit position [301, 329, 314, 348, 309, 307, 311]
+  4-single: hit median/p95 11.770/12.240 us, miss p95 31 ns, per-run hit p95 median 11.854 us [11.750, 12.370], top 3 runs' share 67.0%, tail counts by hit position [315, 310, 326, 332, 304, 324, 304]
+  4-defer: hit median/p95 11.010/11.220 us, miss p95 31 ns, per-run hit p95 median 11.145 us [11.081, 11.469], top 3 runs' share 65.5%, tail counts by hit position [336, 313, 331, 317, 331, 301, 315]
+  4-defer-single: hit median/p95 9.910/10.110 us, miss p95 31 ns, per-run hit p95 median 10.040 us [9.930, 10.210], top 3 runs' share 53.3%, tail counts by hit position [327, 298, 286, 314, 317, 315, 295]
+stable-scattered
+  4: hit median/p95 17.250/19.081 us, miss p95 31 ns, per-run hit p95 median 17.489 us [17.260, 19.389], top 3 runs' share 57.8%, tail counts by hit position [322, 303, 315, 300, 293, 296, 328]
+  4-stable: hit median/p95 16.650/17.500 us, miss p95 31 ns, per-run hit p95 median 16.865 us [16.680, 18.080], top 3 runs' share 56.5%, tail counts by hit position [325, 300, 312, 317, 320, 287, 306]
+  4-single: hit median/p95 16.669/17.211 us, miss p95 31 ns, per-run hit p95 median 16.880 us [16.710, 17.400], top 3 runs' share 51.4%, tail counts by hit position [326, 294, 313, 271, 304, 332, 321]
+  4-defer: hit median/p95 15.711/19.671 us, miss p95 31 ns, per-run hit p95 median 15.880 us [15.720, 36.920], top 3 runs' share 86.6%, tail counts by hit position [294, 315, 304, 316, 305, 309, 308]
+  4-defer-single: hit median/p95 14.630/15.311 us, miss p95 31 ns, per-run hit p95 median 14.775 us [14.630, 15.530], top 3 runs' share 64.4%, tail counts by hit position [300, 318, 321, 298, 303, 325, 297]
+tail-with-defer-stable-thread-cpu4.json.gz [4] thread CPU
+stable-sparse
+  4: hit median/p95 12.790/13.479 us, miss p95 531 ns, per-run hit p95 median 12.920 us [12.839, 13.891], top 3 runs' share 65.4%, tail counts by hit position [317, 304, 301, 314, 308, 293, 314]
+  4-stable: hit median/p95 12.281/12.720 us, miss p95 531 ns, per-run hit p95 median 12.410 us [12.290, 12.870], top 3 runs' share 63.2%, tail counts by hit position [308, 318, 304, 313, 331, 319, 300]
+  4-single: hit median/p95 12.279/13.579 us, miss p95 531 ns, per-run hit p95 median 12.410 us [12.339, 13.840], top 3 runs' share 64.3%, tail counts by hit position [316, 335, 303, 293, 283, 312, 316]
+  4-defer: hit median/p95 11.391/11.860 us, miss p95 531 ns, per-run hit p95 median 11.525 us [11.420, 12.010], top 3 runs' share 69.8%, tail counts by hit position [326, 319, 307, 330, 327, 307, 336]
+  4-defer-stable: hit median/p95 10.340/12.050 us, miss p95 531 ns, per-run hit p95 median 10.450 us [10.350, 13.831], top 3 runs' share 74.0%, tail counts by hit position [323, 289, 303, 283, 305, 331, 323]
+  4-defer-single: hit median/p95 10.400/11.129 us, miss p95 531 ns, per-run hit p95 median 10.524 us [10.440, 11.339], top 3 runs' share 71.4%, tail counts by hit position [318, 310, 294, 307, 319, 305, 299]
+stable-scattered
+  4: hit median/p95 18.010/31.581 us, miss p95 551 ns, per-run hit p95 median 19.725 us [17.930, 55.920], top 3 runs' share 94.0%, tail counts by hit position [307, 297, 299, 323, 310, 310, 305]
+  4-stable: hit median/p95 17.520/25.610 us, miss p95 650 ns, per-run hit p95 median 18.120 us [17.420, 54.770], top 3 runs' share 78.8%, tail counts by hit position [301, 294, 302, 316, 308, 324, 308]
+  4-single: hit median/p95 17.440/20.540 us, miss p95 541 ns, per-run hit p95 median 18.070 us [17.390, 26.430], top 3 runs' share 37.2%, tail counts by hit position [313, 306, 291, 315, 322, 294, 315]
+  4-defer: hit median/p95 16.369/19.990 us, miss p95 540 ns, per-run hit p95 median 16.599 us [16.270, 43.840], top 3 runs' share 63.0%, tail counts by hit position [302, 329, 311, 299, 307, 309, 295]
+  4-defer-stable: hit median/p95 15.411/20.720 us, miss p95 600 ns, per-run hit p95 median 15.690 us [15.270, 38.170], top 3 runs' share 69.0%, tail counts by hit position [325, 323, 309, 298, 312, 293, 297]
+  4-defer-single: hit median/p95 15.381/20.600 us, miss p95 550 ns, per-run hit p95 median 15.700 us [15.351, 41.389], top 3 runs' share 75.3%, tail counts by hit position [302, 297, 307, 319, 311, 300, 317]
+tail-with-defer-stable-wall-cpu2.json.gz [2] monotonic wall
+stable-sparse
+  4: hit median/p95 12.361/13.151 us, miss p95 31 ns, per-run hit p95 median 12.500 us [12.350, 18.370], top 3 runs' share 54.0%, tail counts by hit position [313, 295, 305, 301, 334, 313, 295]
+  4-stable: hit median/p95 11.850/12.870 us, miss p95 31 ns, per-run hit p95 median 12.065 us [11.800, 16.630], top 3 runs' share 53.0%, tail counts by hit position [299, 340, 273, 313, 306, 285, 344]
+  4-single: hit median/p95 11.830/12.480 us, miss p95 31 ns, per-run hit p95 median 11.950 us [11.840, 16.650], top 3 runs' share 57.3%, tail counts by hit position [284, 306, 284, 315, 326, 348, 299]
+  4-defer: hit median/p95 10.930/11.580 us, miss p95 31 ns, per-run hit p95 median 11.086 us [10.910, 15.310], top 3 runs' share 50.6%, tail counts by hit position [319, 315, 292, 280, 292, 340, 330]
+  4-defer-stable: hit median/p95 9.971/10.679 us, miss p95 40 ns, per-run hit p95 median 10.145 us [9.891, 14.371], top 3 runs' share 48.8%, tail counts by hit position [296, 296, 312, 306, 338, 297, 309]
+  4-defer-single: hit median/p95 10.039/11.030 us, miss p95 40 ns, per-run hit p95 median 10.165 us [9.991, 13.730], top 3 runs' share 62.9%, tail counts by hit position [318, 312, 274, 304, 368, 276, 328]
+stable-scattered
+  4: hit median/p95 17.290/17.820 us, miss p95 31 ns, per-run hit p95 median 17.570 us [17.280, 21.560], top 3 runs' share 33.3%, tail counts by hit position [308, 289, 292, 326, 324, 356, 298]
+  4-stable: hit median/p95 16.751/17.690 us, miss p95 31 ns, per-run hit p95 median 17.000 us [16.769, 18.390], top 3 runs' share 46.6%, tail counts by hit position [279, 336, 297, 325, 301, 316, 299]
+  4-single: hit median/p95 16.781/17.760 us, miss p95 31 ns, per-run hit p95 median 17.075 us [16.850, 18.371], top 3 runs' share 43.2%, tail counts by hit position [333, 302, 288, 313, 304, 315, 305]
+  4-defer: hit median/p95 15.660/16.110 us, miss p95 31 ns, per-run hit p95 median 15.831 us [15.680, 17.190], top 3 runs' share 45.3%, tail counts by hit position [308, 339, 335, 326, 280, 297, 312]
+  4-defer-stable: hit median/p95 14.691/15.379 us, miss p95 31 ns, per-run hit p95 median 14.935 us [14.620, 20.540], top 3 runs' share 51.5%, tail counts by hit position [305, 306, 288, 309, 309, 327, 310]
+  4-defer-single: hit median/p95 14.730/15.260 us, miss p95 31 ns, per-run hit p95 median 14.899 us [14.690, 16.940], top 3 runs' share 55.3%, tail counts by hit position [325, 309, 294, 302, 301, 311, 317]
+tail-with-defer-stable-wall-cpu4.json.gz [4] monotonic wall
+stable-sparse
+  4: hit median/p95 12.270/12.600 us, miss p95 31 ns, per-run hit p95 median 12.386 us [12.320, 12.730], top 3 runs' share 65.7%, tail counts by hit position [314, 311, 319, 330, 297, 310, 326]
+  4-stable: hit median/p95 11.740/12.280 us, miss p95 31 ns, per-run hit p95 median 11.835 us [11.760, 12.429], top 3 runs' share 69.7%, tail counts by hit position [309, 318, 336, 314, 316, 325, 296]
+  4-single: hit median/p95 11.759/12.371 us, miss p95 31 ns, per-run hit p95 median 11.880 us [11.780, 12.560], top 3 runs' share 68.8%, tail counts by hit position [298, 316, 328, 306, 296, 315, 306]
+  4-defer: hit median/p95 10.880/11.399 us, miss p95 31 ns, per-run hit p95 median 10.996 us [10.900, 15.270], top 3 runs' share 68.6%, tail counts by hit position [286, 319, 311, 325, 331, 314, 267]
+  4-defer-stable: hit median/p95 9.850/11.050 us, miss p95 31 ns, per-run hit p95 median 9.990 us [9.900, 14.831], top 3 runs' share 68.9%, tail counts by hit position [313, 307, 305, 353, 292, 280, 307]
+  4-defer-single: hit median/p95 9.960/10.591 us, miss p95 31 ns, per-run hit p95 median 10.085 us [10.010, 10.730], top 3 runs' share 65.1%, tail counts by hit position [309, 311, 325, 305, 295, 312, 300]
+stable-scattered
+  4: hit median/p95 17.180/18.700 us, miss p95 31 ns, per-run hit p95 median 17.725 us [17.261, 23.170], top 3 runs' share 33.1%, tail counts by hit position [307, 307, 313, 304, 314, 298, 310]
+  4-stable: hit median/p95 16.751/17.670 us, miss p95 31 ns, per-run hit p95 median 17.090 us [16.839, 22.670], top 3 runs' share 35.7%, tail counts by hit position [305, 303, 323, 308, 300, 303, 312]
+  4-single: hit median/p95 16.740/20.260 us, miss p95 40 ns, per-run hit p95 median 17.055 us [16.740, 95.100], top 3 runs' share 59.2%, tail counts by hit position [316, 303, 299, 323, 317, 292, 301]
+  4-defer: hit median/p95 15.581/25.040 us, miss p95 31 ns, per-run hit p95 median 15.806 us [15.570, 88.891], top 3 runs' share 95.7%, tail counts by hit position [313, 315, 306, 303, 303, 308, 303]
+  4-defer-stable: hit median/p95 14.601/17.180 us, miss p95 40 ns, per-run hit p95 median 14.810 us [14.650, 21.480], top 3 runs' share 44.5%, tail counts by hit position [321, 318, 301, 300, 333, 292, 286]
+  4-defer-single: hit median/p95 14.650/15.230 us, miss p95 31 ns, per-run hit p95 median 14.870 us [14.720, 19.650], top 3 runs' share 41.2%, tail counts by hit position [316, 315, 320, 304, 318, 302, 295]

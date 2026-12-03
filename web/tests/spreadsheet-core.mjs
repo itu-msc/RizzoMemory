@@ -231,7 +231,7 @@ function observeClockDeltaEvent(wasm, rows, scenario, instrument, hash) {
 }
 
 export async function runVerification({
-  traceSeed = 0x7725b31f, traceBatches = {}, wasmDirectory, schedulerMode, clockDelta = false,
+  traceSeed = 0x7725b31f, traceBatches = {}, wasmDirectory, schedulerMode, experimentFlags, clockDelta = false,
 } = {}) {
   const { createJsEngine } = await import("../src/spreadsheet/js-engine.js");
   const { createWasmEngine } = await import("../src/spreadsheet/wasm-engine.js");
@@ -241,6 +241,9 @@ export async function runVerification({
     const wasm = await loadNodeWasm(instrument, wasmDirectory);
     if (schedulerMode !== undefined) {
       assert.equal(wasm._sheet_scheduler_mode?.(), schedulerMode, `${wasmDirectory}: scheduler mode`);
+      if (experimentFlags !== undefined) {
+        assert.equal(wasm._sheet_experiment_flags?.(), experimentFlags, `${wasmDirectory}: experiment flags`);
+      }
     }
     if (clockDelta) {
       assert.equal(typeof wasm._sheet_start_shared, "function", `${wasmDirectory}: clock delta workload support`);

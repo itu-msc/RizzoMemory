@@ -29,8 +29,8 @@ if [[ -n $scheduler ]]; then
         *) echo 'RZ_HEAP_SCHEDULER must be 0, 1, 2, 3, or 4' >&2; exit 1 ;;
     esac
     scheduler_flags=(-DRZ_HEAP_SCHEDULER="$scheduler" -DSHEET_SCHEDULER_BUILD)
-    exports+=,_sheet_scheduler_mode
-    counted_exports+=,_sheet_scheduler_mode,_sheet_scheduler_stats_data
+    exports+=,_sheet_scheduler_mode,_sheet_experiment_flags
+    counted_exports+=,_sheet_scheduler_mode,_sheet_experiment_flags,_sheet_scheduler_stats_data,_sheet_destination_stats_data
 fi
 counted_flags=(-DSHEET_INSTRUMENT)
 if [[ ${SHEET_CLOCK_DELTA_WORKLOAD:-} == 1 ]]; then

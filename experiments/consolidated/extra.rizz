@@ -1,0 +1,2 @@
+// Retain a typed entry point for a pure list reverse with allocated strings.
+fun eval_reverse xs : List String -> List String = list_reverse xs

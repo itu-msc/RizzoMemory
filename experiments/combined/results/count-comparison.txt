@@ -1,0 +1,2 @@
+114 native/sanitized pairs match all event counters.
+66 native/Wasm pairs match digests, configuration, stage hits, moves and allocation call counts.

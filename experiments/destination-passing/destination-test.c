@@ -1,8 +1,24 @@
 #include <assert.h>
+#include <stdbool.h>
+#include "allocation.h"
+
+static bool fail_index_alloc;
+static void *test_alloc(size_t bytes, const char *file)
+{
+    if (fail_index_alloc && strstr(file, "heap_index.h")) {
+        fail_index_alloc = false;
+        return NULL;
+    }
+    return malloc(bytes);
+}
+#undef rz_malloc
+#define rz_malloc(bytes) test_alloc(bytes, __FILE__)
+
 
 #define main destination_generated_main
 #include "destination-test-generated.c"
 #undef main
+#include "../../src/test/scheduler-config.h"
 
 static rz_signal_t *signal(rz_box_t box)
 {
@@ -24,6 +40,10 @@ static void check_heap(size_t count)
     for (rz_signal_t *s = rz_heap_head.next; s != &rz_heap_tail; s = s->next) {
         assert(s->next->prev == s && s->prev->next == s);
         assert(++walked <= count);
+#if RZ_HEAP_SCHEDULER == 4
+        assert(s->block != NULL && s->block_slot > 0);
+        assert(s->block->signals[s->block_slot - 1] == s && s->queue_pos == 0);
+#endif
     }
     assert(walked == count);
 #if RZ_HEAP_SCHEDULER != 0
@@ -48,6 +68,9 @@ static void step(rz_channel_t channel, rz_box_t value, uint64_t attempts, uint64
     attempts = hits = 0;
 #endif
     assert(rz_heap_stats.destination_attempts - previous_attempts == attempts);
+    if (rz_heap_stats.destination_hits - previous_hits != hits)
+        fprintf(stderr, "destination hits: got %" PRIu64 ", expected %" PRIu64 "\n",
+                rz_heap_stats.destination_hits - previous_hits, hits);
     assert(rz_heap_stats.destination_hits - previous_hits == hits);
 }
 
@@ -94,7 +117,12 @@ static void test_reset(bool shared)
     } else {
         /* The inner LaterApp allocates uniquely owned fields. Non-null reset must
            use the ordinary constructor path, not fill the destination. */
+        // Disabled compiler reuse constructs a fresh terminal signal instead.
+#if defined(TEST_REUSE_DISABLED) && TEST_REUSE_DISABLED
+        step(trigger, rz_make_int(3), 1, 1);
+#else
         step(trigger, rz_make_int(3), 1, 0);
+#endif
     }
     check_int(sig, 25, true);
     check_heap(1);
@@ -248,8 +276,34 @@ static void test_effect_switch(void)
     check_heap(0);
 }
 
-int main(void)
+static void test_staged_rewire_failure(void)
 {
+#if RZ_HEAP_SCHEDULER >= 3
+    rz_channel_t next = rz_channel_alloc(), old = rz_channel_alloc();
+    rz_box_t changed = rz_call(rizz_destination_rewire, 2,
+        (rz_box_t[]){rz_make_channel(old), rz_make_channel(next)});
+    rz_box_t peer = rz_call(rizz_destination_rewire, 2,
+        (rz_box_t[]){rz_make_channel(old), rz_make_channel(old)});
+    fail_index_alloc = true;
+    /* Descending-key replacement allocates before unlinking. The new staged
+       payload remains owned by the current signal even if indexing fails. */
+    step(old, rz_make_int(21), 2, 2);
+    assert(!fail_index_alloc && !rz_heap_index_available && rz_heap_stats.live_edges == 0);
+    check_int(signal(changed), 21, true);
+    check_int(signal(peer), 21, true);
+    step(next, rz_make_int(22), 1, 1);
+    check_int(signal(changed), 22, true);
+    check_int(signal(peer), 21, false);
+    rz_refcount_dec_box(changed);
+    rz_refcount_dec_box(peer);
+    assert(rz_heap_size == 0 && rz_heap_stats.live_edges == 0);
+    rz_heap_init();
+#endif
+}
+
+int main(int argc, char **argv)
+{
+    if (print_scheduler_configuration(argc, argv)) return EXIT_SUCCESS;
     int status = destination_generated_main();
     if (status != 0)
         return status;
@@ -264,6 +318,7 @@ int main(void)
     test_recursive(rizz_destination_recursive_dynamic, 16, 19, 1);
     test_retire();
     test_effect_switch();
+    test_staged_rewire_failure();
     rz_heap_init();
     free(rz_global_output_signals);
     free(rz_global_port_output_signals);

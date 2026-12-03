@@ -25,6 +25,10 @@
 #define RZ_HEAP_CHANNEL_HEADS 0
 #endif
 
+#ifndef RZ_HEAP_DEFER_BLOCKS
+#define RZ_HEAP_DEFER_BLOCKS 0
+#endif
+
 #ifndef RZ_HEAP_STABLE_TAIL
 #define RZ_HEAP_STABLE_TAIL 0
 #endif
@@ -204,7 +208,11 @@ static inline void rz_insert_signal_node(rz_signal_t *sig)
     rz_signal_t *prev = rz_heap_cursor->prev;
     rz_signal_t *next = rz_heap_cursor;
 #if RZ_HEAP_SCHEDULER == 4
-    if (rz_heap_index_available && !rz_heap_block_insert(sig, prev, next))
+    if (rz_heap_index_available
+#if RZ_HEAP_DEFER_BLOCKS
+        && rz_heap_transitioning == NULL
+#endif
+        && !rz_heap_block_insert(sig, prev, next))
         rz_heap_index_disable();
 #elif RZ_HEAP_SCHEDULER != 0
     sig->order = rz_heap_insert_order(prev, next);

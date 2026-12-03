@@ -1,0 +1,19 @@
+// Dashboard panels subscribe to one of two inputs per group. A shared global
+// adjustment updates all scores. Histories are ordinary immutable Rizzo lists.
+fun dashboard_take xs n : List Int -> Int -> List Int =
+    if n <= 0 then []
+    else match xs with
+        | [] -> []
+        | x :: rest -> list_append [x] (dashboard_take rest (n - 1))
+
+fun dashboard_push previous x : List Int -> Int -> List Int = list_append [x] (dashboard_take previous 7)
+fun dashboard_score values global : List Int -> Int -> Int = list_fold (fun sum x -> sum + x) global values
+
+fun dashboard_panel a_channel b_channel select_channel global row =
+    let a = sheet_input_a a_channel row in
+    let b = sheet_input_b b_channel row in
+    let selected = sheet_selected select_channel a b 0 in
+    let history = scan dashboard_push [] selected in
+    let scaled = map (list_map (fun x -> x * 2)) history in
+    let score = map2 dashboard_score history global in
+    (a, b, selected, history, scaled, score)
