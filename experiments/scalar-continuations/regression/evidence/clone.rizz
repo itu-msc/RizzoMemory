@@ -1,0 +1,39 @@
+// Only the three wrapper bodies marked below vary between source versions.
+fun sc_add cap x : Int -> Int -> Int = cap + x
+fun sc_sub cap x : Int -> Int -> Int = x - cap
+fun sc_mul cap x : Int -> Int -> Int = cap * x
+
+fun sc_add_map cap s =
+    match s with
+    | x :: xs -> sc_add cap x :: (sc_add_map cap |> xs)
+fun sc_sub_map cap s =
+    match s with
+    | x :: xs -> sc_sub cap x :: (sc_sub_map cap |> xs)
+fun sc_mul_map cap s =
+    match s with
+    | x :: xs -> sc_mul cap x :: (sc_mul_map cap |> xs)
+
+// Unchanged generic paths. The callback has an independent owner and escapes.
+fun sc_apply f x = f x
+fun sc_label label x : String -> Int -> String =
+    if x == 0 then label + ":zero" else label + ":nonzero"
+fun sc_effect x : Int -> Int =
+    let _first = move_cursor 2 3 in
+    let _second = move_cursor 4 5 in
+    x
+
+fun sc_setup c initial add_cap sub_cap mul_cap label =
+    let source = initial :: mk_sig (wait c) in
+    let a = sc_add_map add_cap source in
+    let b = sc_sub_map sub_cap source in
+    let d = sc_mul_map mul_cap source in
+    let f = sc_add add_cap in
+    let generic = map f source in
+    let generic2 = map f source in
+    let managed = map (sc_label label) source in
+    let observed = map sc_effect source in
+    (source, (a, (b, (d, (generic, (generic2, (managed, (observed, f))))))))
+
+fun sc_equal a b : Int -> Int -> Bool = a == b
+@effectful fun sc_keep _ = 0
+fun entry _ = sc_keep (sc_setup, sc_apply, sc_equal)

@@ -1,0 +1,13 @@
+--- a/web/spreadsheet.rizz
++++ b/web/spreadsheet.rizz
+@@ -13,7 +13,9 @@
+ fun sheet_left a = map sheet_left_value a
+ fun sheet_right a = map sheet_right_value a
+ fun sheet_diamond left right = map2 sheet_diamond_value left right
+-fun sheet_dependent row global = map (sheet_dependent_value row) global
++fun sheet_dependent row global =
++    match global with
++    | x :: xs -> sheet_dependent_value row x :: (sheet_dependent row |> xs)
+ fun sheet_child selected = map sheet_child_value selected
+ 
+ // Retain both input roots. Only the active input's tail participates in sync.

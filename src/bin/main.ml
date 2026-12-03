@@ -1,6 +1,6 @@
 open! Rizzoc
 
-let usage_msg = "Usage: rizzoc [--version] [--reuse-mode eager|drop-guided|hybrid|disabled] [--perceus off|drop|immediate|both|drop-stores|both-stores] [--typed-backend off|int] [--list-performance off|transfer|callback|both] [--overwrite-stdpath <path>] [--print-ast[:parsed|typed|transformed|rc|all]] [-I <path>] [more-files.rizz ...] <entrypoint.rizz>"
+let usage_msg = "Usage: rizzoc [--version] [--reuse-mode eager|drop-guided|hybrid|disabled] [--perceus off|drop|immediate|both|drop-stores|both-stores] [--typed-backend off|int] [--scalar-continuations off|int] [--list-performance off|transfer|callback|both] [--overwrite-stdpath <path>] [--print-ast[:parsed|typed|transformed|rc|all]] [-I <path>] [more-files.rizz ...] <entrypoint.rizz>"
 
 let ansi_of_tag = function
 	| "red" -> "\027[31m"
@@ -54,10 +54,12 @@ let () =
 	let reuse_mode = ref None in
 	let perceus_mode = ref None in
 	let typed_backend_mode = ref None in
+	let scalar_continuations_mode = ref None in
 	let list_performance_mode = ref None in
 	let set_reuse_mode mode = reuse_mode := Some (Rizzoc.reuse_mode_of_string mode) in
 	let set_perceus_mode mode = perceus_mode := Some (Rizzoc.perceus_mode_of_string mode) in
 	let set_typed_backend_mode mode = typed_backend_mode := Some (Rizzoc.typed_backend_mode_of_string mode) in
+	let set_scalar_continuations_mode mode = scalar_continuations_mode := Some (Rizzoc.scalar_continuations_mode_of_string mode) in
 	let set_list_performance_mode mode = list_performance_mode := Some (Rizzoc.list_performance_mode_of_string mode) in
 	let set_stdlib_path path =
 		stdlib_path := Some path
@@ -81,6 +83,7 @@ let () =
 		; ("--reuse-mode", Arg.Symbol (Rizzoc.reuse_mode_options, set_reuse_mode), " Set compile-time constructor reuse mode (default: RIZZO_REUSE_MODE or eager)")
 		; ("--perceus", Arg.Symbol (Rizzoc.perceus_mode_options, set_perceus_mode), " Set compile-time Perceus mode (default: RIZZO_PERCEUS or off)")
 		; ("--typed-backend", Arg.Symbol (Rizzoc.typed_backend_mode_options, set_typed_backend_mode), " Set compile-time typed backend mode (default: RIZZO_TYPED_BACKEND or off)")
+		; ("--scalar-continuations", Arg.Symbol (Rizzoc.scalar_continuations_mode_options, set_scalar_continuations_mode), " Set compile-time scalar continuations mode (default: RIZZO_SCALAR_CONTINUATIONS or off)")
 		; ("--list-performance", Arg.Symbol (Rizzoc.list_performance_mode_options, set_list_performance_mode), " Set compile-time list performance mode (default: RIZZO_LIST_PERFORMANCE or off)")
 		; ("--overwrite-stdpath", Arg.String set_stdlib_path, "Override the implicit stdlib with a .rizz file or stdlib directory")
 		; ("--print-ast", Arg.Unit (set_ast_dump Dump_ref_counted), "Print the reference-counted AST during compilation")
@@ -116,7 +119,7 @@ let () =
 		if Filename.extension !out_name = "" && Sys.win32 then output_name ^ ".exe"
 		else !out_name
 	in
-	Rizzoc.compile_from_files ?reuse_mode:!reuse_mode ?perceus_mode:!perceus_mode ?typed_backend_mode:!typed_backend_mode ?list_performance_mode:!list_performance_mode ?stdlib_path:!stdlib_path ~include_paths:!include_paths input_files output_c;
+	Rizzoc.compile_from_files ?reuse_mode:!reuse_mode ?perceus_mode:!perceus_mode ?typed_backend_mode:!typed_backend_mode ?scalar_continuations_mode:!scalar_continuations_mode ?list_performance_mode:!list_performance_mode ?stdlib_path:!stdlib_path ~include_paths:!include_paths input_files output_c;
 	let runtime_include = "src/runtime" in
 	let shellCommand = Rizzoc.to_shell_command (
 			Rizzoc.generated_c_compiler_invocation
