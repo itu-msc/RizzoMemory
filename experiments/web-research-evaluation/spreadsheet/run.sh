@@ -22,6 +22,8 @@ case "$command" in
     # This command records timings. Run only in the coordinated quiet period.
     test -s "$scratch/node-verification.json"
     output=${5:-"$scratch/node-timings.json"}
+    test ! -e "$output" || { echo "Output already exists: $output" >&2; exit 2; }
+    set -o noclobber
     node "$scratch/lean-ready/web/bench/research-replay.mjs" time-node "${3:-21}" "${4:-7}" > "$output"
     ;;
   browser)
@@ -31,6 +33,9 @@ case "$command" in
     (( warm <= 101 && inputs <= 101 && profile <= 5000 ))
     suffix=${6:-first}
     if [[ $suffix == reverse ]]; then modes=(lean-ready published-ready published-scan); fi
+    for mode in "${modes[@]}"; do
+      test ! -e "$scratch/$mode.browser-$suffix.json" || { echo "Output already exists: $mode.browser-$suffix.json" >&2; exit 2; }
+    done
     for mode in "${modes[@]}"; do
       test -s "$scratch/$mode.browser-verification.json"
       node "$scratch/$mode/web/bench/spreadsheet-browser.mjs" --warm-samples "$warm" \

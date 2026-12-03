@@ -1,6 +1,6 @@
 # Spreadsheet web research
 
-Prepared the three actual production bundles and verified the production grid. No performance samples have been taken. The local archives remain at `/tmp/rizzo-sheet-web-research.h3f5rt`.
+Three actual production bundles passed the production grid checks. The completed measurements are summarized in [results.md](results.md). The local archives remain at `/tmp/rizzo-sheet-web-research.h3f5rt`.
 
 ## Build matrix
 
@@ -42,7 +42,7 @@ Do not run alongside other benchmarks, builds or browser jobs. Recommended minim
 # "$scripts/run.sh" "$scratch" browser 21 21 500 reverse
 ```
 
-Raw output resides in `$scratch/node-timings.json` and `$scratch/{published-scan,published-ready,lean-ready}.browser-first.json`. Copy only completed raw reports to this experiment directory after the quiet period. Browser user agent, clock resolution, OS, CPU and sample counts are recorded by the existing runner. Node records its version, V8, CPU, OS, artifact hashes, seed, modes and counts. The verification manifests pin the artifacts. The Node timing path uses the same adapter, store, trace, reset, warm iteration count and timing API as the existing Node runner, with a rotating four-engine comparison that avoids the existing runner's malformed-input and extended experimental workloads. This path has not yet been executed for timing.
+Raw output resides in `$scratch/node-timings.json` and `$scratch/{published-scan,published-ready,lean-ready}.browser-first.json`. Copy only completed raw reports to this experiment directory after the quiet period. Browser user agent, clock resolution, OS, CPU and sample counts are recorded by the existing runner. Node records its version, V8, CPU, OS, artifact hashes, seed, modes and counts. The verification manifests pin the artifacts. The Node timing path uses the same adapter, store, trace, reset, warm iteration count and timing API as the existing Node runner, with a rotating four-engine comparison that avoids the existing runner's malformed-input and extended experimental workloads. The measured results use this path. For a full replay with new outputs, prepare a fresh scratch directory as documented above.
 
 ## What the measurements mean
 

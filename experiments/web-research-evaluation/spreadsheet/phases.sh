@@ -5,6 +5,12 @@ scratch=$(realpath "${1:?Usage: phases.sh SCRATCH prepare-verify|time [warm-coun
 command=${2:?Missing command}
 source /tmp/rizzo-dense-ui-toolchain.wD5R3d/env.sh
 export PLAYWRIGHT_CHROMIUM_EXECUTABLE=/tmp/rizzo-web.hFZAnf/playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+if [[ $command == time ]]; then
+  for mode in published-scan published-ready lean-ready; do
+    test ! -e "$scratch/$mode.phase-timings.json" || { echo "Output already exists: $mode.phase-timings.json" >&2; exit 2; }
+  done
+  set -o noclobber
+fi
 for mode in published-scan published-ready lean-ready; do
   original="$scratch/$mode/web"
   variant="$scratch/phase-$mode/web"

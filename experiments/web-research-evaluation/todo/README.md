@@ -33,30 +33,33 @@ The existing `web/bench/todo.mjs` is preserved in both archives. The derivative 
 Run from the repository root. `prepare.sh` needs the recorded local compiler pins and toolchain files. To regenerate builds, use a new empty temporary directory:
 
 ```sh
-D=experiments/web-research-evaluation/todo
-"$D/prepare.sh"
+D="$PWD/experiments/web-research-evaluation/todo"
+export ARCHIVE_ROOT=$(mktemp -d /tmp/rizzo-todo-rebuild.XXXXXX)
+out=$(mktemp -d /tmp/rizzo-todo-verification.XXXXXX)
+"$D/prepare.sh" "$ARCHIVE_ROOT"
 "$D/run.sh" baseline oracle
 "$D/run.sh" candidate oracle
-"$D/run.sh" baseline verify --output "$PWD/$D/baseline-verification.json"
-"$D/run.sh" candidate verify --output "$PWD/$D/candidate-verification.json"
+"$D/run.sh" baseline verify --output "$out/baseline-verification.json"
+"$D/run.sh" candidate verify --output "$out/candidate-verification.json"
 ```
 
-The two production builds are already prepared. Use the archive in `archive-path.txt` rather than rebuilding for timing. Only start the following when the machine is available for serial measurements. Interleave revisions by alternating baseline/candidate order between independent blocks. Record every raw sample and avoid concurrent browser or build activity.
+The original two production builds are already prepared. Unset `ARCHIVE_ROOT` to use the retained archive in `archive-path.txt`. A fresh preparation stores its own build manifests in its scratch directory, not in this experiment. Only start the following when the machine is available for serial measurements. Interleave revisions by alternating baseline/candidate order between independent blocks. Record every raw sample and avoid concurrent browser or build activity.
 
 The reasonable minimum is both renderers at 500 and 5,000 rows (50 is a small-case control if time permits), natural pass, eight warmup cycles and 30/12 retained samples per action at 500/5,000 respectively. Include startup for the same cases using ten fresh contexts per size/renderer, and the separate memory diagnostic at the same sizes. For startup, run a second block in reverse order if the first block shows a meaningful difference. A reverse-order action block also guards against order effects. One geometry pass is optional and should be reported separately.
 
 ```sh
 D="$PWD/experiments/web-research-evaluation/todo"
+out=$(mktemp -d /tmp/rizzo-todo-results.XXXXXX)
 for label in baseline candidate; do
-  "$D/run.sh" "$label" timing --counts 500,5000 --passes natural --output "$D/$label-timing-block1.json"
+  "$D/run.sh" "$label" timing --counts 500,5000 --passes natural --output "$out/$label-timing-block1.json"
 done
 for label in candidate baseline; do
-  "$D/run.sh" "$label" timing --counts 500,5000 --passes natural --renderers react,dom --output "$D/$label-timing-block2.json"
+  "$D/run.sh" "$label" timing --counts 500,5000 --passes natural --renderers react,dom --output "$out/$label-timing-block2.json"
 done
 for label in baseline candidate; do
-  "$D/run.sh" "$label" startup --counts 500,5000 --warmup 0 --repetitions 10 --output "$D/$label-startup.json"
-  "$D/run.sh" "$label" memory --counts 500,5000 --output "$D/$label-memory.json"
+  "$D/run.sh" "$label" startup --counts 500,5000 --warmup 0 --repetitions 10 --output "$out/$label-startup.json"
+  "$D/run.sh" "$label" memory --counts 500,5000 --output "$out/$label-memory.json"
 done
 ```
 
-No timing, startup or memory sample has been taken in the preparation/verification phase. Those modes await the serial measurement window.
+Preparation and verification were untimed. The completed serial measurement reports are summarized in [results.md](results.md). New outputs must not exist; the runner never replaces retained results.

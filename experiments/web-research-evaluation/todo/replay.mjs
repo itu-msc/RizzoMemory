@@ -1,5 +1,6 @@
 // Focused derivative of web/bench/todo.mjs. Run from an isolated archive's web/bench.
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { cpus } from "node:os";
 import { resolve } from "node:path";
@@ -22,6 +23,7 @@ const { values } = parseArgs({ options: {
   output: { type: "string" },
 } });
 const { mode } = values;
+if (values.output && existsSync(values.output)) throw Error("Output already exists: " + values.output);
 if (!["verify", "timing", "startup", "memory"].includes(mode)) throw Error("Invalid mode");
 const counts = values.counts.split(",").map(Number);
 const renderers = values.renderers.split(",");
@@ -331,6 +333,6 @@ try {
         console.log(`PASS ${mode}: ${count} ${renderer}`);
       }
     }
-    if (values.output) await writeFile(values.output, JSON.stringify({ ...metadata, cases }, null, 2) + "\n");
+    if (values.output) await writeFile(values.output, JSON.stringify({ ...metadata, cases }, null, 2) + "\n", { flag: "wx" });
   } finally { await browser.close(); }
 } finally { await server.close(); }

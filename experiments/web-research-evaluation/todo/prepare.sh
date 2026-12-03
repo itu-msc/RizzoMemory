@@ -11,6 +11,9 @@ source "$emsdk"
 scratch=${1:-$(mktemp -d /tmp/rizzo-todo-evaluation.XXXXXX)}
 mkdir -p "$scratch"
 scratch=$(realpath "$scratch")
+if [[ -n $(find "$scratch" -mindepth 1 -maxdepth 1 -print -quit) ]]; then
+  echo "Prepare requires an empty scratch directory" >&2; exit 2
+fi
 echo "Archives: $scratch"
 export REAL_EMCC=$(command -v emcc)
 printf '%s  %s\n' \
@@ -48,7 +51,7 @@ export EMCC="$scratch/emcc" RIZZOC="$scratch/rizzoc"
   sha256sum "$HO_HEADER"
   git -C "$repo" rev-parse 7f8980f c299016 966f97f
   sha256sum "$pins"/{966f97f,c299016}/_build/default/src/bin/main.exe
-} > "$here/build-environment.txt"
+} > "$scratch/build-environment.txt"
 for label in baseline candidate; do
   if [[ $label == baseline ]]; then
     rev=c299016
@@ -61,7 +64,7 @@ for label in baseline candidate; do
   fi
   export ARCHIVE="$scratch/$label"
   export PIN="$pins/$pinrev/_build/default/src/bin/main.exe"
-  export ARGS="$here/$label-build.args"
+  export ARGS="$scratch/$label-build.args"
   mkdir "$ARCHIVE"
   git -C "$repo" archive "$rev" | tar -x -C "$ARCHIVE"
   # Use the common candidate frontend, host and Rizzo todo source in both builds.
@@ -116,9 +119,9 @@ VITE
     sha256sum todo.html todo.rizz todo-host.c src/todo*.js src/todo.css bench/todo.mjs tests/todo.spec.js package-lock.json vite.todo-evaluation.config.js
     sha256sum .build/todo.c src/generated/todo.{mjs,wasm}
     find dist -type f -print0 | sort -z | xargs -0 sha256sum
-  } > "$here/$label-build.sha256"
+  } > "$scratch/$label-build.sha256"
   # Keep the existing bench unchanged and copy the focused derivative for replay.
   cp "$here/replay.mjs" bench/evaluation-todo.mjs
   sed -i 's/url: baseURL,/url: baseURL + "\/todo.html",/' playwright.config.js
 done
-printf '%s\n' "$scratch" > "$here/archive-path.txt"
+printf '%s\n' "$scratch" > "$scratch/archive-path.txt"

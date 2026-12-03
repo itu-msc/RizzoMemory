@@ -15,4 +15,5 @@ cd "$archive/$label/web"
 if [[ $mode == oracle ]]; then
   exec ./node_modules/.bin/playwright test tests/todo.spec.js --workers=1 --grep-invert 'corrupt local storage' "$@"
 fi
+cp "$here/replay.mjs" bench/evaluation-todo.mjs
 exec node bench/evaluation-todo.mjs --mode "$mode" "$@"
