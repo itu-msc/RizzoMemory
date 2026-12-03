@@ -1,5 +1,7 @@
 # Signal scheduler experiments
 
+See the [experiment publication index](publication-index.md) for all isolated research branches, including negative results and model-only work.
+
 The [reviewed compiler and runtime profiles](reviewed-profiles.md) summarize the current experimental integration, its independent default-profile challenge, configuration choices, proof boundary and reproduction instructions. The scheduler measurements below are the earlier baseline.
 
 The C runtime normally visits every live signal for each input event. These experiments index immediate triggers to reduce that work when few signals tick. Ready blocks also remove the heap-wide order relabel that the earlier indexed modes can need when insertions repeatedly use the same gap.

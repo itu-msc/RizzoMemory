@@ -1,5 +1,7 @@
 # Reviewed compiler and runtime profiles
 
+The [experiment publication index](publication-index.md) maps the separate research histories and their reproduction instructions.
+
 This experimental branch integrates the reviewed Rizzo compiler and runtime source used by the local publication candidate. It remains an experimental branch. The raw compiler and runtime defaults do not change.
 
 ## Scope and provenance
@@ -69,7 +71,7 @@ The large dense workbook performs 13 effective global writes and 16,640 formula 
 | Scalar and fusion | 66,599 | 199,849 |
 | Scalar, fusion and unique retention | 39 | 169 |
 
-The fresh publication timing at the same size gives the following dense/lean-ready core median ratios in forward/reverse order:
+The fresh publication timing at the same size gives the following dense/integrated-ready core median ratios in forward/reverse order:
 
 | Runtime | Ratio |
 |---|---:|
