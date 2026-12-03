@@ -1,0 +1,36 @@
+{
+  "pinned_scratch_artifact_hashes_checked_at_archive": 290,
+  "fixtures": 15,
+  "independently_recomputed_oracle_values": 4983320,
+  "trace_batches": 1200,
+  "reset_batches": 30,
+  "count_cases": 15,
+  "profile_choices": {
+    "ready-f1-t0": 4,
+    "ready-f1-t1": 11
+  },
+  "verification_checks": {
+    "native": 240,
+    "node": 270,
+    "chromium-engine-store": 270
+  },
+  "timed_series": {
+    "native": 240,
+    "node": 270,
+    "chromium-engine-store": 270
+  },
+  "retained_samples": {
+    "native": 5040,
+    "node": 5670,
+    "chromium-engine-store": 5670
+  },
+  "batch_records": {
+    "native": 403200,
+    "node": 453600,
+    "chromium-engine-store": 453600
+  },
+  "statistics_pairs": 2400,
+  "mode_ratio_pairs": 7590,
+  "policy_rows": 540,
+  "order_difference_pairs": 1200
+}

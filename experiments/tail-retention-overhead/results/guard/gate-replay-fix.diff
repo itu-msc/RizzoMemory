@@ -1,0 +1,12 @@
+--- experiments/tail-retention-overhead/locality/gate-replay-original.mjs	2026-12-03 05:58:06.458610545 +0100
++++ experiments/tail-retention-overhead/locality/gate-replay.mjs	2026-12-03 05:58:06.470610640 +0100
+@@ -156,7 +156,8 @@
+  const verificationPath=join(scratch,'node-verification.json');
+  const verificationBytes=await readFile(verificationPath);
+  const verification=JSON.parse(verificationBytes);
+- for(const key of ['manifestSHA','artifacts','traceSHA','frontendHashes','seed','plans'])assert.deepEqual(verification[key],base[key]);
++ // JSON serializes the valid integer -0 as 0. Compare the same serialized trace domain.
++ for(const key of ['manifestSHA','artifacts','traceSHA','frontendHashes','seed','plans'])assert.deepEqual(verification[key],JSON.parse(JSON.stringify(base[key])));
+  const proof=verification.reports[lifecycle+'/false'];
+  assert.equal(proof.length,plans.length);
+  for(const [i,plan] of plans.entries()){

@@ -1,0 +1,13 @@
+e8167bfd9a99fd5d234a6dc80e6ed30653ee91b6265e07fa492fbd073299fcfd  ../../tail-replacement/regression/driver.c
+cb69b89758dd6cfd9546879884063bcf13151ea9e71d3e7a0ae8bd74dfb035ae  ../../tail-replacement/regression/model.rizz
+428d5979728c7be7a14fcab67251dfa90c978a6bdcab941e399ff048d421991b  ../../tail-replacement/regression/run.py
+20d40c8296230f846f4ed364b9e90b2687e5696d46d5d3783aa290f595ebb5bb  ../../tail-replacement/regression/evidence/oracle.txt
+6429b1da2752d8285ff3db70bdf82fbc55b24c4eda84135a46dc436b06f9d534  ../../tail-replacement/regression/evidence/report.json.gz
+df4d2992888f795d549e44c2437ba8ce0422af10e5c5a060f1f6430ac26c50c8  ../feasibility/patch.py
+219b944d7e2e27f4928b59e58e355c604aab0b2ca9474526d2355cb33573bcf1  ../feasibility/b-runtime.patch
+287b458c9a4d4f4cb8e3e9f7b68bf31459bd89e838db956dccc77784f669bb71  ../feasibility/b-generated.patch
+de6dabdb942eae7bfd5e2c21b450afad6d0ecca329a7770c9cdec7e1f1a4b644  ../../spreadsheet-dense-followup/baseline/register.sh
+5a1ed4acaff627dd233da3e6e8ddde302f1658dff49fc3ed83544b8b222edad8  ../../spreadsheet-dense-followup/baseline/replay.mjs
+7808e3af84cb1bb88e00833d589151a1ab307a31a7723904cb06fce239c19d86  ../../spreadsheet-dense-followup/baseline/browser.mjs
+f7214167e4cd05c3710eaa1af54d135695ee5cd6eefd2bb3761cc3860b493bc4  ../../spreadsheet-dense-followup/baseline/run.sh
+cf1abcb1ac2bebde65e9d6d3211588f368b7976c3ff5aeaab0a63118d2c4b6fc  ../../continuation-allocation/measurement/check-verification.py

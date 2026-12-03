@@ -1,0 +1,32 @@
+--- original/heap.h
++++ a/heap.h
+@@ -473,6 +473,14 @@
+         rz_object_tag(app) != RZ_TAG_LATER_APP ||
+         app->header.num_fields != 2 || app->header.refcount != 1)
+         return NULL;
++    rz_box_t tail_box = rz_object_get_field(app, 1);
++    if (tail_box.kind != RZ_BOX_PTR || tail_box.as.obj == NULL)
++        return NULL;
++    rz_object_t *source_tail = tail_box.as.obj;
++    if (rz_object_get_type(source_tail) != RZ_OBJECT ||
++        rz_object_tag(source_tail) != RZ_TAG_LATER_TAIL ||
++        source_tail->header.num_fields != 1 || source_tail->header.refcount != 1)
++        return NULL;
+     rz_box_t delay_box = rz_object_get_field(app, 0);
+     if (delay_box.kind != RZ_BOX_PTR || delay_box.as.obj == NULL)
+         return NULL;
+@@ -497,14 +505,6 @@
+     rz_box_t capture = ARGS_OF(thunk)->args[0];
+     if (capture.kind != RZ_BOX_INT)
+         return NULL;
+-    rz_box_t tail_box = rz_object_get_field(app, 1);
+-    if (tail_box.kind != RZ_BOX_PTR || tail_box.as.obj == NULL)
+-        return NULL;
+-    rz_object_t *source_tail = tail_box.as.obj;
+-    if (rz_object_get_type(source_tail) != RZ_OBJECT ||
+-        rz_object_tag(source_tail) != RZ_TAG_LATER_TAIL ||
+-        source_tail->header.num_fields != 1 || source_tail->header.refcount != 1)
+-        return NULL;
+     rz_box_t source_box = rz_object_get_field(source_tail, 0);
+     if (source_box.kind != RZ_BOX_PTR || source_box.as.obj == NULL ||
+         rz_object_get_type(source_box.as.obj) != RZ_SIGNAL ||

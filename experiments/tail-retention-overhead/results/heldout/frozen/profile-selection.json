@@ -1,0 +1,114 @@
+{
+  "rule": "Enable retention only for a certified stable scalar recurrence accounting for at least half of successful root advances. For the mixed workbook choose ready4 with fusion and scalar enabled. Count sample is separate from timing.",
+  "countReport": "/tmp/rizzo-tail-heldout-07cd286-count.json",
+  "countReportSha256": "f9a654cfb833ac272afb84fd075f7e9d918142cea92290e778cd075363569761",
+  "fixtureManifestSha256": "4db6ad41c0509d07b08296c6f77ff3867521bd18818478f0be1e9b942d0c03c7",
+  "countedProfilerSha256": "e4be9a033c97303d8c123ab4b86fe64c171458a168f3e468ef5f70c826d02b8d",
+  "cases": [
+    {
+      "id": "73-local-only",
+      "advances": 483,
+      "replacements": 0,
+      "fraction": 0,
+      "profile": "ready-f1-t0"
+    },
+    {
+      "id": "73-local-striped",
+      "advances": 779,
+      "replacements": 292,
+      "fraction": 0.3748395378690629,
+      "profile": "ready-f1-t0"
+    },
+    {
+      "id": "73-broadcast-striped",
+      "advances": 2851,
+      "replacements": 2336,
+      "fraction": 0.8193616274991231,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "73-broadcast-burst",
+      "advances": 2851,
+      "replacements": 2336,
+      "fraction": 0.8193616274991231,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "73-broadcast-heavy",
+      "advances": 4627,
+      "replacements": 4088,
+      "fraction": 0.8835098335854765,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "431-local-only",
+      "advances": 480,
+      "replacements": 0,
+      "fraction": 0,
+      "profile": "ready-f1-t0"
+    },
+    {
+      "id": "431-local-striped",
+      "advances": 2208,
+      "replacements": 1724,
+      "fraction": 0.7807971014492754,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "431-broadcast-striped",
+      "advances": 14304,
+      "replacements": 13792,
+      "fraction": 0.9642058165548099,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "431-broadcast-burst",
+      "advances": 14304,
+      "replacements": 13792,
+      "fraction": 0.9642058165548099,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "431-broadcast-heavy",
+      "advances": 24672,
+      "replacements": 24136,
+      "fraction": 0.9782749675745784,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "997-local-only",
+      "advances": 480,
+      "replacements": 0,
+      "fraction": 0,
+      "profile": "ready-f1-t0"
+    },
+    {
+      "id": "997-local-striped",
+      "advances": 4472,
+      "replacements": 3988,
+      "fraction": 0.8917710196779964,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "997-broadcast-striped",
+      "advances": 32416,
+      "replacements": 31904,
+      "fraction": 0.9842053307008884,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "997-broadcast-burst",
+      "advances": 32416,
+      "replacements": 31904,
+      "fraction": 0.9842053307008884,
+      "profile": "ready-f1-t1"
+    },
+    {
+      "id": "997-broadcast-heavy",
+      "advances": 56368,
+      "replacements": 55832,
+      "fraction": 0.9904910587567414,
+      "profile": "ready-f1-t1"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+--- original/heap.h
++++ b/heap.h
+@@ -390,8 +390,56 @@
+ }
+ #endif
+ 
++#if RZ_HEAP_DESTINATION && RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA) && RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
++#define RZ_SHARED_ROOT_INSPECTION 1
++#endif
++
+ #if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
+ static rz_fun *rz_delay_fusion_target(rz_fun *fn);
++#if RZ_SHARED_ROOT_INSPECTION
++static rz_fun *rz_shared_root_target(rz_fun *fn, rz_fun **formula);
++
++/* Common App/Delay/PAP shape and live checks have already passed. An
++   immediate old head makes its earlier ordinary release a no-op. */
++static bool rz_try_retain_inspected_root(rz_signal_t *sig, bool old_head_is_int,
++                                        rz_object_t *app, rz_object_t *delay,
++                                        rz_object_t *thunk_obj, rz_function_t *thunk,
++                                        rz_fun *formula, rz_destination_t *dest,
++                                        rz_box_t *result)
++{
++    if (!old_head_is_int || sig->tail.kind != RZ_BOX_PTR || sig->tail.as.obj == NULL ||
++        app->header.refcount != 1 || delay->header.refcount != 1 ||
++        thunk_obj->header.refcount != 1)
++        return false;
++    rz_box_t capture = ARGS_OF(thunk)->args[0];
++    if (capture.kind != RZ_BOX_INT)
++        return false;
++    rz_box_t tail_box = rz_object_get_field(app, 1);
++    if (tail_box.kind != RZ_BOX_PTR || tail_box.as.obj == NULL)
++        return false;
++    rz_object_t *source_tail = tail_box.as.obj;
++    if (rz_object_get_type(source_tail) != RZ_OBJECT ||
++        rz_object_tag(source_tail) != RZ_TAG_LATER_TAIL ||
++        source_tail->header.num_fields != 1 || source_tail->header.refcount != 1)
++        return false;
++    rz_box_t source_box = rz_object_get_field(source_tail, 0);
++    if (source_box.kind != RZ_BOX_PTR || source_box.as.obj == NULL ||
++        rz_object_get_type(source_box.as.obj) != RZ_SIGNAL ||
++        rz_object_tag(source_box.as.obj) != 0 || source_box.as.obj->header.refcount <= 0)
++        return false;
++    rz_signal_t *source = (rz_signal_t *)source_box.as.obj;
++    if (source == sig || source->prev == NULL || source->next == NULL ||
++        !rz_signal_updated(source) || source->head.kind != RZ_BOX_INT)
++        return false;
++
++#ifdef RZ_HEAP_TAIL_REPLACEMENT_HIT
++    RZ_HEAP_TAIL_REPLACEMENT_HIT();
++#endif
++    rz_box_t head = formula(2, (rz_box_t[]){capture, source->head});
++    *result = rz_destination_signal(dest, head, sig->tail);
++    return true;
++}
++#endif
+ 
+ /* Only certified thunks that return an exact one-capture PAP may skip forcing
+    the thunk and allocating that PAP. A failed check leaves the root untouched. */
+@@ -399,12 +447,19 @@
+ #if RZ_HEAP_DESTINATION
+                                             rz_destination_t *dest,
+ #endif
++#if RZ_SHARED_ROOT_INSPECTION
++                                            rz_signal_t *sig, bool old_head_is_int,
++#endif
+                                             rz_box_t *result)
+ {
+     if (rz_object_get_type(later) != RZ_OBJECT ||
+         rz_object_tag(later) != RZ_TAG_LATER_APP || later->header.num_fields != 2)
+         return false;
+ 
++#if RZ_SHARED_ROOT_INSPECTION
++    if (later->header.refcount <= 0)
++        return false;
++#endif
+     rz_box_t delayed = rz_object_get_field(later, 0);
+     if (delayed.kind != RZ_BOX_PTR || delayed.as.obj == NULL)
+         return false;
+@@ -413,6 +468,10 @@
+         rz_object_tag(delay) != RZ_TAG_DELAY || delay->header.num_fields != 1)
+         return false;
+ 
++#if RZ_SHARED_ROOT_INSPECTION
++    if (delay->header.refcount <= 0)
++        return false;
++#endif
+     rz_box_t thunk_box = rz_object_get_field(delay, 0);
+     if (thunk_box.kind != RZ_BOX_PTR || thunk_box.as.obj == NULL)
+         return false;
+@@ -423,7 +482,16 @@
+     rz_function_t *thunk = rz_unbox_fun(thunk_box);
+     if (rz_function_get_arity(thunk) != 2)
+         return false;
++#if RZ_SHARED_ROOT_INSPECTION
++    rz_fun *formula = NULL;
++    rz_fun *target = rz_shared_root_target(thunk->fun, &formula);
++    if (formula != NULL &&
++        rz_try_retain_inspected_root(sig, old_head_is_int, later, delay,
++                                     thunk_obj, thunk, formula, dest, result))
++        return true;
++#else
+     rz_fun *target = rz_delay_fusion_target(thunk->fun);
++#endif
+     if (target == NULL)
+         return false;
+ #if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+@@ -473,6 +541,14 @@
+         rz_object_tag(app) != RZ_TAG_LATER_APP ||
+         app->header.num_fields != 2 || app->header.refcount != 1)
+         return NULL;
++    rz_box_t tail_box = rz_object_get_field(app, 1);
++    if (tail_box.kind != RZ_BOX_PTR || tail_box.as.obj == NULL)
++        return NULL;
++    rz_object_t *source_tail = tail_box.as.obj;
++    if (rz_object_get_type(source_tail) != RZ_OBJECT ||
++        rz_object_tag(source_tail) != RZ_TAG_LATER_TAIL ||
++        source_tail->header.num_fields != 1 || source_tail->header.refcount != 1)
++        return NULL;
+     rz_box_t delay_box = rz_object_get_field(app, 0);
+     if (delay_box.kind != RZ_BOX_PTR || delay_box.as.obj == NULL)
+         return NULL;
+@@ -497,14 +573,6 @@
+     rz_box_t capture = ARGS_OF(thunk)->args[0];
+     if (capture.kind != RZ_BOX_INT)
+         return NULL;
+-    rz_box_t tail_box = rz_object_get_field(app, 1);
+-    if (tail_box.kind != RZ_BOX_PTR || tail_box.as.obj == NULL)
+-        return NULL;
+-    rz_object_t *source_tail = tail_box.as.obj;
+-    if (rz_object_get_type(source_tail) != RZ_OBJECT ||
+-        rz_object_tag(source_tail) != RZ_TAG_LATER_TAIL ||
+-        source_tail->header.num_fields != 1 || source_tail->header.refcount != 1)
+-        return NULL;
+     rz_box_t source_box = rz_object_get_field(source_tail, 0);
+     if (source_box.kind != RZ_BOX_PTR || source_box.as.obj == NULL ||
+         rz_object_get_type(source_box.as.obj) != RZ_SIGNAL ||
+@@ -532,9 +600,13 @@
+         return;
+ 
+ #if RZ_HEAP_DESTINATION && RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
++#if RZ_SHARED_ROOT_INSPECTION
++    bool old_head_is_int = sig->head.kind == RZ_BOX_INT;
++#else
+     rz_box_t replacement_args[2];
+     rz_fun *replacement_formula = rz_check_root_tail_replacement(sig, replacement_args);
+ #endif
++#endif
+ 
+ #if RZ_HEAP_SCHEDULER >= 3
+     rz_heap_transitioning = sig;
+@@ -552,6 +624,7 @@
+     (RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA))
+     rz_box_t result;
+ #if RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
++#if !RZ_SHARED_ROOT_INSPECTION
+     if (replacement_formula != NULL)
+     {
+ #ifdef RZ_HEAP_TAIL_REPLACEMENT_HIT
+@@ -564,8 +637,13 @@
+     }
+     else
+ #endif
++#endif
+ #if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
+-    if (!rz_try_advance_root_delay_fusion(tail, chan, v, &dest, &result))
++    if (!rz_try_advance_root_delay_fusion(tail, chan, v, &dest,
++#if RZ_SHARED_ROOT_INSPECTION
++                                          sig, old_head_is_int,
++#endif
++                                          &result))
+ #endif
+ #if RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+         result = rz_advance_root_destination(tail, chan, v, &dest);

@@ -1,0 +1,16 @@
+case,rows,batches,resets,oracle_cell_values,actions,effective,globals
+73-local-only,73,80,2,48472,184,164,0
+73-local-striped,73,80,2,48472,188,168,4
+73-broadcast-striped,73,80,2,48472,216,196,32
+73-broadcast-burst,73,80,2,48472,216,196,32
+73-broadcast-heavy,73,80,2,48472,240,220,56
+431-local-only,431,80,2,286184,184,164,0
+431-local-striped,431,80,2,286184,188,168,4
+431-broadcast-striped,431,80,2,286184,216,196,32
+431-broadcast-burst,431,80,2,286184,216,196,32
+431-broadcast-heavy,431,80,2,286184,240,220,56
+997-local-only,997,80,2,662008,184,164,0
+997-local-striped,997,80,2,662008,188,168,4
+997-broadcast-striped,997,80,2,662008,216,196,32
+997-broadcast-burst,997,80,2,662008,216,196,32
+997-broadcast-heavy,997,80,2,662008,240,220,56

@@ -1,0 +1,30 @@
+--- prior/src/runtime/heap.h
++++ gate/src/runtime/heap.h
+@@ -458,6 +458,7 @@
+ 
+ #if RZ_HEAP_DESTINATION && RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
+ static rz_fun *rz_tail_replacement_formula(rz_fun *fn);
++static volatile int rz_research_tail_gate = 1;
+ 
+ /* The compiler certifies the exact borrowed Int formula and the unchanged
+    tail. Check the live graph before detaching the owner or releasing its head. */
+@@ -533,7 +534,9 @@
+ 
+ #if RZ_HEAP_DESTINATION && RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
+     rz_box_t replacement_args[2];
+-    rz_fun *replacement_formula = rz_check_root_tail_replacement(sig, replacement_args);
++    int gate = rz_research_tail_gate;
++    rz_fun *replacement_formula = gate == 0 ? NULL : rz_check_root_tail_replacement(sig, replacement_args);
++
+ #endif
+ 
+ #if RZ_HEAP_SCHEDULER >= 3
+--- prior/web/spreadsheet-host.c
++++ gate/web/spreadsheet-host.c
+@@ -543,3 +543,6 @@
+ #endif
+     return stats;
+ }
++
++#include <assert.h>
++void sheet_research_tail_gate(int gate) { assert(gate >= 0 && gate <= 1); rz_research_tail_gate = gate; }

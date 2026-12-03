@@ -1,0 +1,29 @@
+{
+  "scratchArtifactRoot": "/tmp/rizzo-tail-automatic.MVgMNq",
+  "scratchArtifactsChecked": 290,
+  "originalFiles": {
+    "/tmp/rizzo-tail-overhead-timing.yf7Hfq/heldout/chromium-core-forward.json": "3a6fe4ac4db85b80ae7b4851e66dd9172b2a4fb1a67fdb7eac9b2c6a84b6620a",
+    "/tmp/rizzo-tail-overhead-timing.yf7Hfq/heldout/chromium-core-reverse.json": "06f25a26890d78f0f191d0b66c2bc045ced9a150ce15e89d7db329682a9f8e92",
+    "/tmp/rizzo-tail-overhead-timing.yf7Hfq/heldout/native-node-forward.json": "e8f10b0267c7730ee190477a8d04f268ab77a9b1b4126a4b4f178e30250aa8c4",
+    "/tmp/rizzo-tail-overhead-timing.yf7Hfq/heldout/native-node-reverse.json": "9b83022fc37dcc13589fffe35fea98a1494e10ef7b9fa72a696f7d264459cf82",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/431-broadcast-burst.bin": "437bee58f975303abd7a1dba599171a1790994d68bca382d38390d20437691bf",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/431-broadcast-heavy.bin": "f02b4497ee2324daca6bb467d4785151cc69979de9912cb544ea10067f14602d",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/431-broadcast-striped.bin": "13887f2b97f974d52c4b92ed1dd57a5cd468e69750f60215eaceb520537b9cde",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/431-local-only.bin": "a8adce6e527f3c89cfdd514fb48c593915f288e0a170c8b7797100166d27933e",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/431-local-striped.bin": "81480efa56910caed2c089f3d5c6232d8c1ec75580aeac26b2d579ced8b234bc",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/73-broadcast-burst.bin": "3a9b9a6e2b4156b47e2a865007a3e1d6be1db46be60275670ba9bfad9542e16f",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/73-broadcast-heavy.bin": "ea59698f925384117a16bff309f49a32d52ab980743edb253783e1348a1008d1",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/73-broadcast-striped.bin": "22a2cd16fe485b00b7bb2cb9a8cd91a14a0f3b4cfc0431c0d8d93f3c24f8efc0",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/73-local-only.bin": "e15dc4c61b8381bd4e6dc3322576f6ab5237d5ad210eaf65a2acf1d553b5ec47",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/73-local-striped.bin": "e2ee974fb697dd754edd1ca54beb098ef54d217e5c502790d57633968a6dc6f7",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/997-broadcast-burst.bin": "6cd70aaa1bddd5e6d031ece71e015aecbb48b5fff0259844d7a4ad89c04a07cf",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/997-broadcast-heavy.bin": "a713676e971ac71473c5a11474259598ac7e0c101ba30e82d8323a5a7fce7680",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/997-broadcast-striped.bin": "4e666e2f189cabe71e01365a4d9110c9dc5c77db54851ec1e6f7063f7ff4bc4d",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/997-local-only.bin": "a65294fdde62683f42893e72c36a50e626630bae2dfeddb4808f8e032b969b12",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/997-local-striped.bin": "145c645bb55cd5520b86d4fe4b479b802167583b636f6cddfed1a54c76f8fe9d",
+    "/tmp/rizzo-tail-heldout-07cd286-v3-fixtures/manifest.json": "4db6ad41c0509d07b08296c6f77ff3867521bd18818478f0be1e9b942d0c03c7",
+    "/tmp/rizzo-tail-heldout-07cd286-count.json": "f9a654cfb833ac272afb84fd075f7e9d918142cea92290e778cd075363569761",
+    "/tmp/rizzo-tail-heldout-07cd286-verify.json": "2203f40bcc458fa2211037c87d513813f92941df6ba597849f7018dfab8a30a4",
+    "/tmp/rizzo-tail-heldout-07cd286-browser-verify.json": "fb30ae734a58f6087c4c69c025c30155256bde423c36c4f0b3a3d30383f8efa7"
+  }
+}

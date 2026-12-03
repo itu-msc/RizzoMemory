@@ -1,0 +1,22 @@
+--- original/spreadsheet.c
++++ b/spreadsheet.c
+@@ -67,6 +67,19 @@
+     return NULL;
+ }
+ #endif
++#if RZ_SHARED_ROOT_INSPECTION
++static rz_fun *rz_shared_root_target(rz_fun *fn, rz_fun **formula) {
++    if (fn == rizz_map_SCALAR_CONTINUATION_THUNK0) {
++        *formula = rizz_sheet_dependent_value;
++        return rizz_map_SCALAR_CONTINUATION0;
++    }
++    if (fn == rizz_thunk_69) return rizz_map;
++    if (fn == rizz_thunk_69_ALL_OWNED206) return rizz_map;
++    if (fn == rizz_thunk_71) return rizz_lifted_fun73_ALL_OWNED202;
++    if (fn == rizz_thunk_71_ALL_OWNED204) return rizz_lifted_fun73_ALL_OWNED202;
++    return NULL;
++}
++#endif
+ #if defined(RZ_HEAP_DESTINATION) && RZ_HEAP_DESTINATION && defined(RZ_HEAP_TAIL_REPLACEMENT) && RZ_HEAP_TAIL_REPLACEMENT
+ static rz_fun *rz_tail_replacement_formula(rz_fun *fn) {
+     if (fn == rizz_map_SCALAR_CONTINUATION_THUNK0) return rizz_sheet_dependent_value;

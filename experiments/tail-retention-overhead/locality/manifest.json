@@ -1,0 +1,30 @@
+{
+  "sourceArchive": "/tmp/rizzo-tail-automatic.MVgMNq",
+  "sourceInputs": {
+    "src/runtime/heap.h": "8a92ef92cf2bd27ca87ebdc7b06f62c3d68d3497c3acd7a503de0bd51c554158",
+    "web/spreadsheet-host.c": "6ffd0e70ea063086eb9db0ebe9f8e00f82e86c75f237070f1cdb3894e79f503f",
+    "web/.build/spreadsheet.c": "e88375ef6a23735cdf1703a46001046a3808c13697094be5fa2d767a9b39f039",
+    "web/.build/spreadsheet-counted.c": "b6154a8a06b890a3ce1396b90bca94c97168839ae786c442ec00754a7f2469d8",
+    "native-gate.c": "ce6201468108dea78433f7618d9eacdfd688994f23f3129e8557257aa5f727cd",
+    "commands.json": "7c4fea27b168ce66f304b5b3b03695f3522cf2be08405acee7779029befe454d",
+    "native-verification.json": "1f7650f809eaa1ecb4f749dd036f8af94c7d90cdb8274cabba184b1dcbf4c26b"
+  },
+  "native": {
+    "production": "3a094377a52cb20fc6f4cc08407bcc2e84d5de5b081cd2f59aa7632f0958c0e4",
+    "counted": "dc7e4563fc28f59ded41844346676f0f7b2e66568bb2ff954cb9b35d4c787910"
+  },
+  "artifacts": {
+    "gate": {
+      "spreadsheet-counted.mjs": "716696ced93a8f7bff1da310f82100464203f95f11799095ddfbc72a5b9f1a26",
+      "spreadsheet.mjs": "e95ae893d16f9d5132bc76930edfdd210a69b4329042bddd3575abb4a28d775f",
+      "spreadsheet-counted.wasm": "aab5f785d3fa4bee70b531ca96ff758cab78fa41e7f01091f761362454747910",
+      "spreadsheet.wasm": "896212ed94932cd8734c03c09fb3022f0128402557d9fc9c20d2a44dde8c5a08"
+    },
+    "tail-off": {
+      "spreadsheet-counted.mjs": "78ccb8737b4898687039fa25a78fc6a585fad819f6557e95d784a5990c95f4b9",
+      "spreadsheet.mjs": "762327ef24f997d79d6c736ecfd71d4fc13d2bdb9497cf30aa1dc2d625fa5979",
+      "spreadsheet-counted.wasm": "558c26f210401434281c89c0453684c78d191483cb0ca37ec6667526afafe3de",
+      "spreadsheet.wasm": "147d2655e49e1f6f424badc5343023c4f8de28c63eab403f160bbf8541319c4b"
+    }
+  }
+}
