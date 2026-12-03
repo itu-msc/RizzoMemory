@@ -1,0 +1,457 @@
+{
+  "compiler_sha256": "b7afc092dead0b885daba85f00d8b89ba4a4e10b0b41897ab03d64cacd7b1798",
+  "macros": [
+    {
+      "profile": "ready",
+      "cc": "gcc",
+      "overrides": {},
+      "flags": [],
+      "expected": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        1
+      ],
+      "actual": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "emcc",
+      "overrides": {},
+      "flags": [],
+      "expected": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        1
+      ],
+      "actual": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "delta",
+      "cc": "gcc",
+      "overrides": {},
+      "flags": [],
+      "expected": [
+        3,
+        1,
+        0,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        3,
+        1,
+        0,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "delta",
+      "cc": "emcc",
+      "overrides": {},
+      "flags": [],
+      "expected": [
+        3,
+        1,
+        0,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        3,
+        1,
+        0,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "scan",
+      "cc": "gcc",
+      "overrides": {},
+      "flags": [],
+      "expected": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "scan",
+      "cc": "emcc",
+      "overrides": {},
+      "flags": [],
+      "expected": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "gcc",
+      "overrides": {
+        "RZ_HEAP_DESTINATION_HO": "0"
+      },
+      "flags": [],
+      "expected": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "emcc",
+      "overrides": {
+        "RZ_HEAP_DESTINATION_HO": "0"
+      },
+      "flags": [],
+      "expected": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "gcc",
+      "overrides": {
+        "RZ_HEAP_DESTINATION": "0"
+      },
+      "flags": [],
+      "expected": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "emcc",
+      "overrides": {
+        "RZ_HEAP_DESTINATION": "0"
+      },
+      "flags": [],
+      "expected": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "gcc",
+      "overrides": {
+        "RZ_HEAP_DEFER_BLOCKS": "0",
+        "RZ_HEAP_STABLE_TAIL": "0",
+        "RZ_HEAP_CHANNEL_HEADS": "1"
+      },
+      "flags": [],
+      "expected": [
+        4,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "actual": [
+        4,
+        1,
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "emcc",
+      "overrides": {
+        "RZ_HEAP_DEFER_BLOCKS": "0",
+        "RZ_HEAP_STABLE_TAIL": "0",
+        "RZ_HEAP_CHANNEL_HEADS": "1"
+      },
+      "flags": [],
+      "expected": [
+        4,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "actual": [
+        4,
+        1,
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "gcc",
+      "overrides": {},
+      "flags": [
+        "-DRZ_HEAP_DESTINATION_HO=0"
+      ],
+      "expected": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "emcc",
+      "overrides": {},
+      "flags": [
+        "-DRZ_HEAP_DESTINATION_HO=0"
+      ],
+      "expected": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        4,
+        1,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "gcc",
+      "overrides": {},
+      "flags": [
+        "-D",
+        "RZ_HEAP_DESTINATION=0"
+      ],
+      "expected": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "ready",
+      "cc": "emcc",
+      "overrides": {},
+      "flags": [
+        "-D",
+        "RZ_HEAP_DESTINATION=0"
+      ],
+      "expected": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      "actual": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "scan",
+      "cc": "gcc",
+      "overrides": {
+        "RZ_HEAP_DESTINATION_HO": "1"
+      },
+      "flags": [],
+      "expected": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "scan",
+      "cc": "emcc",
+      "overrides": {
+        "RZ_HEAP_DESTINATION_HO": "1"
+      },
+      "flags": [],
+      "expected": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "actual": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "lean": {
+    "c_sha256": "5c719acf1aeb814e84aeb271b0c93114abe687a1f573491403fce7f0efd18b9e",
+    "matches": true
+  },
+  "all": {
+    "c_sha256": "c3e22ac08a0a757a207bc5bb7266762b998b33849d8a7359388f90556272ecdd",
+    "matches": true
+  },
+  "off": {
+    "c_sha256": "86e57e1f0f5d0c15236993090b172bdf01539e09c0349d90060dececcce458b6",
+    "matches": true
+  },
+  "cli_overrides_profile": {
+    "flags": [
+      "--reuse-mode",
+      "eager",
+      "--perceus",
+      "both-stores",
+      "--list-performance",
+      "off",
+      "--typed-backend",
+      "int"
+    ],
+    "c_sha256": "7e4b28f3cf39b2e48f97eb809277ebe7bb6c29e0458e93992c63642dc0cef07e",
+    "matches": true
+  }
+}

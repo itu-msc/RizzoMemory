@@ -35,8 +35,13 @@ The consolidated application source has no marked HO adapter, so auto and 0 do n
 Reference builds are supplied by the build worker at `/tmp/rizzo-research-candidate-build.RfXRJI` with manifest [`build-reference.json`](build-reference.json). The runner hashes the matching archives' compiler executable, stdlib and runtime files. The build manifest records compiler source hashes and the archive build commands. The runner records actual C/Node/OCaml/Dune versions, flags, commands, disposable host and instrumented runtime hashes, generated C hashes, and all binary hashes. It verifies binary hashes before each replay. The reference compilers are rebuilt pinned controls, not historical compiler binary archives. No shared Dune build is needed.
 
 ```sh
+# Activate the pinned OCaml/Dune, GCC and Emscripten toolchains first.
+# These are the paths on the measurement machine; use the corresponding
+# local environment files on another machine.
 source /tmp/rizzo-dense-ui-toolchain.wD5R3d/env.sh
 source /tmp/rizzo-web.hFZAnf/emsdk-4.0.10/emsdk_env.sh
+# If the original archives still exist, use them. Otherwise use the
+# rebuild procedure below and set pins to that new archive root.
 pins=/tmp/rizzo-research-candidate-build.RfXRJI
 work=$(mktemp -d /tmp/rizzo-candidate-app.XXXXXX)
 r=experiments/research-candidate/runner.py
@@ -51,11 +56,58 @@ python3 "$r" count --wasm --work "$work/wasm" --output "$work/wasm-counts.json.g
 The prepared binaries for this run are in `/tmp/rizzo-candidate-app.QFofTK`. Timing execution is separate from preparation and count verification. The parent coordinates the quiet window. Each timing comparison uses six serial adjacent pairs, AB then BA, with fresh processes. The runner uses plain O3 binaries and verifies their hashes, configuration and oracle against the count reference. Native and Node timing both cover the same seven main representative cases and four managed HO/adverse cases where both paired variants exist. Pure list uses the original short call boundaries; Node starts fresh each trial and does not represent browser latency. The consolidated hosts time `rz_step`, `sheet_apply(1)` or the pure-list transform and retain per-event samples. The managed HO host retains the total step interval; the runner does not invent missing per-event samples. Count-only plain oracle runs also emit incidental timing values; these are not quiet-window timing evidence.
 
 ```sh
-work=/tmp/rizzo-candidate-app.QFofTK
+# Use the work directory from preparation above. For historical artifacts
+# on the measurement machine, work=/tmp/rizzo-candidate-app.QFofTK.
 r=experiments/research-candidate/runner.py
 # Run only after the build and count lanes have stopped.
 python3 "$r" timing --work "$work/native" --counts "$work/native-counts.json.gz" --cpu 4 --pairs 6 --output "$work/native-timing.json.gz"
 python3 "$r" timing --wasm --work "$work/wasm" --counts "$work/wasm-counts.json.gz" --cpu 4 --pairs 6 --output "$work/wasm-timing.json.gz"
 ```
 
-The native and Wasm count controls precede the timing window. Timing results are separate from this count report.
+The native and Wasm count controls precede the timing window. Timing results
+are archived in [timing-results.tar.gz](results/timing-results.tar.gz).
+To repeat the longer controls after preparation and count verification,
+in the same quiet-window discipline:
+
+```sh
+python3 experiments/research-candidate/repeat.py --work "$work/native" --cpu 4 --pairs 12 --output "$work/native-repeat.json.gz"
+python3 experiments/research-candidate/repeat.py --wasm --work "$work/wasm" --cpu 4 --pairs 12 --output "$work/wasm-repeat.json.gz"
+```
+
+### Rebuild archived references after temporary files are deleted
+
+From this branch, with OCaml 5.3.0, Dune 3.20.2, GCC 14.2.0 and
+Emscripten 4.0.10 (Node 24.21.0 for Wasm), create fresh disposable
+archives using the exact local Git objects. This does not switch any branch
+or alter another working tree. The new manifest captures rebuilt
+binary and source hashes; the existing historical manifest is not
+overwritten.
+
+```sh
+pins=$(mktemp -d /tmp/rizzo-candidate-pins.XXXXXX)
+for ref in 966f97f c299016 9faacb6 5f34c8e; do
+    mkdir "$pins/$ref"
+    git archive "$ref" | tar -xf - -C "$pins/$ref"
+    (cd "$pins/$ref" && opam exec -- dune build -j 2 src/bin/main.exe)
+done
+python3 - "$pins" <<'PYTHON'
+import hashlib, json, pathlib, subprocess, sys
+root=pathlib.Path(sys.argv[1])
+sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+report={"archive_root":str(root),"references":{}}
+for rev in ("966f97f","c299016","9faacb6","5f34c8e"):
+    d=root/rev
+    report["references"][rev]={
+        "commit":subprocess.check_output(["git","rev-parse",rev],text=True).strip(),
+        "compiler_sha256":sha(d/"_build/default/src/bin/main.exe"),
+        "sources":{str(p.relative_to(d)):sha(p) for p in sorted((d/"src").rglob("*")) if p.is_file()}
+    }
+(root/"build-reference.json").write_text(json.dumps(report,indent=2)+"\n")
+PYTHON
+```
+
+Then repeat the preparation/count commands above using the new
+`pins` and fresh `work`. Historical compiler binaries need not be
+byte-identical after a rebuild; the generated C and oracle/count
+comparisons are the relevant cross-build controls. Do not use the old
+timing manifest with rebuilt binaries.

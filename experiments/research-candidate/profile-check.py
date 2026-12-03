@@ -50,4 +50,12 @@ with tempfile.TemporaryDirectory(prefix="rizzo-candidate-profile-") as tmp:
         a=(d/(mode+"-profile.c")).read_bytes()
         assert a==(d/(mode+"-explicit.c")).read_bytes()
         results[mode]={"c_sha256":hashlib.sha256(a).hexdigest(),"matches":True}
+    # The ready profile supplies hybrid/off/both/off in the environment.
+    # Give conflicting explicit CLI values, and compare to a clean invocation.
+    flags=["--reuse-mode","eager","--perceus","both-stores","--list-performance","off","--typed-backend","int"]
+    run([WRAPPER,"ready",COMPILER,*flags,"--overwrite-stdpath",ROOT/"src/stdlib",src,"-o",d/"override"])
+    run([COMPILER,*flags,"--overwrite-stdpath",ROOT/"src/stdlib",src,"-o",d/"explicit"])
+    a=(d/"override.c").read_bytes()
+    assert a==(d/"explicit.c").read_bytes()
+    results["cli_overrides_profile"]={"flags":flags,"c_sha256":hashlib.sha256(a).hexdigest(),"matches":True}
 print(json.dumps(results,indent=2))

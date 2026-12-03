@@ -178,8 +178,12 @@ binary hash. The independent follow-up uses 12 pairs for direct lean
 candidate vs published references, and repeats the problematic pure
 list comparisons with 4,096 reversals rather than 256. It validates
 fresh counted/plain profiles before timing the longer input. All
-raw samples, event samples where available, pair orders and commands
-are preserved in [timing archive](results/timing-results.tar.gz).
+raw samples, event samples where available and pair orders are preserved
+in [timing archive](results/timing-results.tar.gz). The first runner
+records complete commands. The follow-up retains workload arguments
+and references the prepared binary manifest, so its commands are
+reconstructible; it does not retain complete commands or plain oracle
+outputs for each sample.
 The [runner](runner.py) and [repeat](repeat.py) use the existing
 prepared verified executables, not timing instrumented counts.
 
@@ -286,3 +290,26 @@ those scheduler settings. No universal default change follows.
 The combined candidate is empirically compatible for the tested
 programs. This is a local research branch, not a proof or a general
 release configuration.
+
+## Independent Council sign-off
+
+Astra and Sol independently scored the exact consolidated evidence
+revision `b5238d7` 9.7/10 each. Both approved local research use
+with no material blockers. They independently recomputed all 205
+paired timing medians, confirmed the original ancestry, checked the
+pinned compiler and prepared binary hashes, and confirmed the lean
+profile recommendation.
+
+Minor follow-up: the report now distinguishes the first runner's
+archived commands from reconstructible follow-up commands. The
+application reproduction instructions include rebuilding all four
+pinned references after temporary directories are removed. A
+[profile follow-up](profile-followup.json) adds an actual conflicting
+CLI/environment selection check, with identical generated C to the
+explicit clean invocation. All 18 macro selections still pass.
+No product source, measured binaries or historical timing evidence
+changed for these refinements. The 9.0 acceptance target was met
+by both reviewers.
+
+The scope remains local. No change to the published experimental or
+main refs, no push, PR or deployment.
