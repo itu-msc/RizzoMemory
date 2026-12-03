@@ -1,0 +1,5 @@
+fun direct_leaf x = x :: never
+fun direct_root c = 0 :: (direct_leaf |> wait c)
+
+@effectful fun retain_direct _ = 0
+fun entry _ = retain_direct direct_root
