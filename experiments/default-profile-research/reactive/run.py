@@ -268,6 +268,8 @@ def oracle(row):
 
 def verify(work,evidence):
     assert not (evidence/"verification.json").exists()
+    if (evidence/"raw").exists():
+        raise FileExistsError("Partial verification evidence exists; use a fresh evidence directory")
     m=json.loads((evidence/"manifest.json").read_text())
     rows={}
     for c in CASES:
@@ -283,7 +285,8 @@ def verify(work,evidence):
                     rows[label]=row
                     path=evidence/"raw"/(label.replace("/","--")+".gz")
                     path.parent.mkdir(exist_ok=True)
-                    path.write_bytes(gzip.compress(raw.encode(),mtime=0))
+                    with path.open("xb") as f:
+                        f.write(gzip.compress(raw.encode(),mtime=0))
             print("verified",c,v,flush=True)
     save(evidence/"verification.json",dict(rows=rows,commands=COMMANDS))
 
@@ -318,7 +321,7 @@ def main():
     p.add_argument("--work",required=True,type=Path)
     p.add_argument("--evidence",type=Path)
     p.add_argument("--cpu",type=int,default=4)
-    p.add_argument("--pairs",type=int,default=6)
+    p.add_argument("--pairs",type=int,default=12)
     p.add_argument("--platform",action="append",choices=("native","wasm"))
     p.add_argument("--output",type=Path)
     a=p.parse_args()

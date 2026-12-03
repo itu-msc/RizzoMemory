@@ -114,3 +114,22 @@ The new topology matrix verifies 60 counted or native sanitized cases plus two 4
 The archived analyzers verify the raw reports, source and artifact hashes and recompute the reported summaries. The three suites collectively discriminate pure code, small graphs, sparse graphs, allocation-heavy callbacks and dynamic rewiring beyond spreadsheet/dashboard. They establish conditional profile choices rather than a universal default.
 
 For future applications, use the lean compiler settings independently of scheduler selection. Consider scan for small or continuously active graphs and as the memory/size control. Consider ready for long-lived workloads with many dormant signals or proven native churn benefits. Retain dense as an independent explicit opt-in for workloads with certified continuations and measured savings. No change to product defaults or the approved publication branch follows from this research.
+
+## Final Council
+
+Astra and Sol independently reviewed `05963afeaab9653c559d3c1efa636962d0ee2108` against the approved publication and scored 8.8 and 9.5. Astra found replay blockers and two reporting errors. Commit `ac584c860c34cbc17732815e9bdde2735d8e0e7f` fixed the topology preflight for the research descendant, preserved the original runner pin, required fresh reactive evidence destinations, corrected the replay pair count and historical medians, and distinguished production/count memory from sanitizer capacity. Positive and negative preflights passed without builds or timing. The original timing data and derived tables remained unchanged.
+
+Both independent re-reviews of ac584c8 approve the conditional scheduler recommendation without material blockers.
+
+| Criterion | Astra | Sol |
+|---|---:|---:|
+| Fair workloads, flags and historical comparisons | 2.0 | 2.0 |
+| Source, artifacts, semantics and sanitizers | 2.0 | 1.9 |
+| Serial timing and statistics | 2.0 | 1.9 |
+| Crossover, allocation, memory, size and conclusion | 2.0 | 2.0 |
+| Evidence preservation, replay and scope | 1.5 | 1.8 |
+| Total | 9.5 | 9.6 |
+
+Both verified the retained analyses and original evidence. The remaining minor replay finding was the potential overwrite of an incomplete reactive raw verification directory. The final guard refuses a partial directory, uses exclusive raw output creation and defaults to the measured twelve pairs. A negative guard test preserves the original sentinel file. No new builds or timing followed the review.
+
+The working tree contains research evidence only. The publication ref remains at 8919591, without remote activity or profile/default changes.
