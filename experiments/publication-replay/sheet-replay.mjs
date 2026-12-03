@@ -349,7 +349,7 @@ async function timeNode(warmSamples, coldSamples) {
     console.error(`Measured ${rows}/${scenario}`);
   }
   console.log(JSON.stringify({ metadata: { startedAt, node: process.version, v8: process.versions.v8,
-    
+
     platform: process.platform, release: release(), arch: process.arch, cpu: cpus()[0]?.model,
     logicalCpus: cpus().length, availableParallelism: availableParallelism(), physicalMemoryBytes: totalmem(),
     artifacts, seed: REPLAY_SEED, visibleRows, warmSamples, coldSamples, preconditionReplays: 3, units: "ms",
