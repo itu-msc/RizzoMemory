@@ -88,8 +88,8 @@ is made that the two selected alternatives close the JS gap.
 Both isolated runtime alternatives use identical generated C
 and the original model/host/rendering path. The
 [first-node report](front-order/README.md) records native and
-Wasm counts, all eight ordinary workbook oracles and 18
-sanitizer scheduler configurations with deterministic and
+Wasm counts, 40 native scenario/build and 10 extra-export Wasm
+comparisons, plus 18 sanitizer scheduler configurations with deterministic and
 three 20,000-event churn traces, effect order and retirement.
 The [retained-capture report](retained-capture/README.md)
 records the exact RC reduction to 283,088, unchanged requests
