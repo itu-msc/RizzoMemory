@@ -365,3 +365,22 @@ and the occupied-output rejection passed. The real profile
 replay matches the earlier generated code, and a negative
 metadata mock is rejected. The original raw timing and
 prepared artifacts remain unchanged. No new timing ran.
+
+## Independent Council approval
+
+Astra and Sol reviewed `154b149046ba02449b83a82c8bb513b3b6225380`
+and returned 9.1/10 and 9.6/10 respectively. Astra found the
+three replay defects described above, with no compiler/runtime
+blocker. The corrected revision
+`4f16eaac222882c18b21d7dc907fd455f4096cb4` received 9.8/10 from
+each reviewer, with no material blockers. Both independently
+verified the 698-member fresh archive, compiler pins, unchanged
+original evidence, replay preflights and negative assertion.
+Both support the general ready profile and explicit dense opt-in.
+
+Remaining limits are the Windows-only Linux no-op, finite valid
+program coverage, missing Todo fetched-response Wasm hash,
+machine-specific toolchain paths and the lack of an independent
+process-overlap trace or statistical equivalence study. No
+new measurements or compiler/runtime changes accompany this
+approval record.
