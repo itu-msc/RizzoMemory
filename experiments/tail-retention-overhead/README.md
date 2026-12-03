@@ -151,7 +151,7 @@ For the eight zero-hit cases, gate-on is slower than gate-off
 in 6/8, 8/8, 7/8 and 8/8 comparisons across the forward-fresh,
 forward-reused, reverse-fresh and reverse-reused blocks.
 The corresponding equal-case geometric mean ratios are 1.016,
-1.040, 1.049 and 1.049. Gate-off versus the separate compiled
+1.039, 1.049 and 1.049. Gate-off versus the separate compiled
 tail-off control is 0.983, 0.976, 0.962 and 0.956.
 Thus code layout and the extra gate itself affect the comparison.
 The failed guard has a measurable cost even on fresh modules.
@@ -287,3 +287,20 @@ The B implementation is an isolated generated-C/runtime
 patch with narrow semantic coverage, not a general compiler
 refinement proof. Fresh replay uses the pinned local archived
 artifacts and toolchain paths.
+
+## Independent Council
+
+Astra scored 9.6/10 and Sol scored 9.4/10 for
+`59ade0588f49832127275c7c246a1420d890f97f` against `07cd286`.
+Both approved local retention with no material blockers.
+Each verified 1,603 archive members and 290 held-out artifact
+hashes and independently recomputed representative timings.
+Astra identified the three-decimal rounding correction to
+the forward reused-gate ratio (1.039455 rounds to 1.039).
+
+The reviews retain the stated limits on cache and JIT attribution,
+count-derived profiles of the same action patterns, B-active
+regression coverage and CPU exclusivity. They support keeping B
+experimental and avoiding a universal retention threshold.
+The rounding correction and this review record change only this
+document. All raw and derived measurement files are unchanged.
