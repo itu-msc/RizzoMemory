@@ -18,6 +18,8 @@ let () =
     "DEAD LET TESTS", Test_dead_let.tests_dead_let;
     "SIMPLE PATTERN TESTS", Test_patterns.pattern_matching_tests;
     "RESET REUSE TESTS", Test_reset_reuse.reset_reuse_tests;
+    "DESTINATION BACKEND TESTS", Test_destination_backend.tests;
+    "SCALAR CONTINUATIONS TESTS", Test_scalar_continuations.tests;
     "WINDOWS RUNTIME TESTS", Test_runtime_windows.windows_runtime_tests;
     "END TO END TESTS", Test_end_to_end.end_to_end_tests;
     "CALLABLE REGRESSION TESTS", Test_callable_regressions.tests;

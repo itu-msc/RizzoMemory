@@ -5,6 +5,7 @@
 #define main scheduler_generated_main
 #include "scheduler_model.c"
 #undef main
+#include "scheduler-config.h"
 
 enum input { X, Y, OLD, NEW, SWITCH, INPUT_COUNT };
 enum output { SAMPLED, DIAMOND, SELECTED, WATCHED, SWITCHED, SWITCHED_BOTH, STATE, OUTPUT_COUNT };
@@ -417,11 +418,11 @@ static void test_constructor_reuse(void)
     scenario = "constructor-reuse";
     rz_channel_t channel = rz_channel_alloc();
     rz_box_t fields = rz_call(rizz_scheduler_fields, 1, (rz_box_t[]){RZ_UNIT});
-#ifndef __RZ_DEBUG_INFO
+#if !defined(__RZ_DEBUG_INFO) && !defined(TEST_REUSE_DISABLED)
     uintptr_t original = (uintptr_t)rz_unbox_ptr(fields);
 #endif
     rz_box_t reused = rz_call(rizz_scheduler_reuse, 2, (rz_box_t[]){fields, rz_make_channel(channel)});
-#ifndef __RZ_DEBUG_INFO
+#if !defined(__RZ_DEBUG_INFO) && !defined(TEST_REUSE_DISABLED)
     check("constructor reused as a signal", (uintptr_t)rz_unbox_ptr(reused) == original, true);
 #endif
     check_signal("reused constructor", as_signal(reused), 15, false, false);
@@ -430,6 +431,42 @@ static void test_constructor_reuse(void)
     putchar('\n');
     rz_refcount_dec_box(reused);
     check_empty_heap();
+}
+
+static void test_effectful_shared_later(void)
+{
+    scenario = "shared effectful Later";
+    step_number = 0;
+    rz_channel_t channel = rz_channel_alloc();
+    rz_box_t arg = rz_make_channel(channel);
+    rz_object_t *pair = rz_unbox_ptr(rz_call(rizz_scheduler_memo_model, 1, &arg));
+    rz_signal_t *left = as_signal(rz_object_get_field(pair, 0));
+    rz_signal_t *right = as_signal(rz_object_get_field(pair, 1));
+    check("distinct owners", left != right, true);
+    check("shared Later", rz_unbox_ptr(left->tail) == rz_unbox_ptr(right->tail), true);
+    rz_random_state = 1;
+    step(channel, 0);
+    int64_t a = rz_unbox_int(left->head), b = rz_unbox_int(right->head);
+    check("first random draw", a == 269761 || b == 269761, true);
+    check("second random draw", a == 853505 || b == 853505, true);
+    check("left updated", rz_signal_updated(left), true);
+    check("right updated", rz_signal_updated(right), true);
+    printf(" left=%" PRId64 " right=%" PRId64 "\n", a, b);
+    rz_refcount_dec(pair);
+    check_empty_heap();
+}
+
+static void test_later_equality(void)
+{
+    scenario = "Later equality";
+    step_number = 0;
+    rz_box_t arg = rz_make_channel(rz_channel_alloc());
+    rz_object_t *pair = rz_unbox_ptr(rz_call(rizz_scheduler_later_equality, 1, &arg));
+    check("Later equality", rz_object_tag(rz_unbox_ptr(rz_object_get_field(pair, 0))), RZ_TAG_BOOL_FALSE);
+    check("signal equality", rz_object_tag(rz_unbox_ptr(rz_object_get_field(pair, 1))), RZ_TAG_BOOL_FALSE);
+    rz_refcount_dec(pair);
+    check_empty_heap();
+    puts("Later and signal closure equality preserved");
 }
 
 static uint32_t next_random(uint32_t *state)
@@ -495,6 +532,7 @@ static rz_box_t call_nested_step(size_t argc, rz_box_t *args)
 
 int main(int argc, char **argv)
 {
+    if (print_scheduler_configuration(argc, argv)) return EXIT_SUCCESS;
     bool nested = argc == 2 && strcmp(argv[1], "--nested") == 0;
     if (!nested && argc != 1 && argc != 3) {
         fprintf(stderr, "Usage: %s [seed steps | --nested]\n", argv[0]);
@@ -520,6 +558,8 @@ int main(int argc, char **argv)
     if (steps != 0)
         test_churn(seed, steps);
     test_constructor_reuse();
+    test_effectful_shared_later();
+    test_later_equality();
     rz_heap_init();
     free(rz_global_output_signals);
     rz_global_output_signals = NULL;

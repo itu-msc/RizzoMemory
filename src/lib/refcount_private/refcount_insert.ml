@@ -186,11 +186,13 @@ and insert_reuse w num_fields fn_body : fn_body =
   | FnInc _ | FnDec _ ->
       failwith "no inc/dec should exist before reset/reuse transformation - this transformation should be called before 'insert_rc'"
 
-let reference_count_program ownerships projection_map (RefProg { globals; _ } as p : program) =
-  Analysis.set_global_names ownerships p;
-  let reset_reuse_program = insert_reset_and_reuse_pairs_program p in
-  let func_ownerships = Analysis.infer_all ~builtins:ownerships reset_reuse_program in
-  let RefProg { globals = g; functions = f }, func_ownerships = insert_owned_partial_app_wrapper func_ownerships projection_map reset_reuse_program in
+(* The existing RC insertion is the dup/drop phase of the frame-limited
+   reuse pipeline (Tobias's experiment at 4ae9a206; Lorenzen and Leijen,
+   "Reference Counting with Frame Limited Reuse", ICFP 2022). *)
+let insert_dup_drop ownerships projection_map globals func_ownerships program =
+  let RefProg { globals = g; functions = f }, func_ownerships =
+    insert_owned_partial_app_wrapper func_ownerships projection_map program
+  in
   Analysis.set_global_names ownerships (RefProg { globals = g; functions = f });
   let globals_env = List.fold_left (fun env (name, _) -> StringMap.add name Borrowed env) StringMap.empty globals in
   let functions' =
@@ -203,3 +205,20 @@ let reference_count_program ownerships projection_map (RefProg { globals; _ } as
   in
   let globals' = List.map (fun (name, body) -> name, insert_rc body globals_env func_ownerships) g in
   (func_ownerships, RefProg { functions = functions'; globals = globals' })
+
+let reference_count_program ?(reuse_mode = Eager) ownerships projection_map (RefProg { globals; _ } as p : program) =
+  Analysis.set_global_names ownerships p;
+  let reset_reuse_program = insert_reset_and_reuse_pairs_program p in
+  (* Retain the eager ownership convention (including wrappers and callers)
+     even when reset/reuse is postponed or disabled. *)
+  let func_ownerships = Analysis.infer_all ~builtins:ownerships reset_reuse_program in
+  let program = match reuse_mode with Eager | Hybrid -> reset_reuse_program | Drop_guided | Disabled -> p in
+  let func_ownerships, counted = insert_dup_drop ownerships projection_map globals func_ownerships program in
+  let counted = match reuse_mode with
+    | Drop_guided -> Drop_guided_reuse.run_drop_guided_reuse counted
+    | Hybrid ->
+        Hybrid_reuse.run_hybrid_reuse counted
+        |> Drop_guided_reuse.run_drop_guided_reuse
+    | Eager | Disabled -> counted
+  in
+  (func_ownerships, counted)

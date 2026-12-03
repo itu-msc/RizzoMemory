@@ -1,0 +1,13 @@
+#ifndef RZ_EXPERIMENT_HO_AUTO_H
+#define RZ_EXPERIMENT_HO_AUTO_H
+
+#ifndef RZ_HEAP_DESTINATION_HO
+#if defined(RZ_HEAP_DESTINATION) && RZ_HEAP_DESTINATION && \
+    defined(RZ_HEAP_SCHEDULER) && RZ_HEAP_SCHEDULER == 4
+#define RZ_HEAP_DESTINATION_HO 1
+#else
+#define RZ_HEAP_DESTINATION_HO 0
+#endif
+#endif
+
+#endif

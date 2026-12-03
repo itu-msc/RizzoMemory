@@ -6,11 +6,39 @@
 #include "channel.h"
 #include "os.h"
 
+#ifndef RZ_HEAP_DESTINATION_HO
+#define RZ_HEAP_DESTINATION_HO 0
+#endif
+
+#ifndef RZ_HEAP_DELAY_FUSION
+#define RZ_HEAP_DELAY_FUSION 0
+#endif
+
+#ifndef RZ_HEAP_TAIL_REPLACEMENT
+#define RZ_HEAP_TAIL_REPLACEMENT 0
+#endif
+
+#if RZ_HEAP_DESTINATION && (defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO))
+#include <assert.h>
+#endif
+
 /* TODO: assume some has tag 1 */
 #define RZ_TAG_SOME 1
 
 #ifndef RZ_HEAP_SCHEDULER
 #define RZ_HEAP_SCHEDULER 0
+#endif
+
+#ifndef RZ_HEAP_CHANNEL_HEADS
+#define RZ_HEAP_CHANNEL_HEADS 0
+#endif
+
+#ifndef RZ_HEAP_DEFER_BLOCKS
+#define RZ_HEAP_DEFER_BLOCKS 0
+#endif
+
+#ifndef RZ_HEAP_STABLE_TAIL
+#define RZ_HEAP_STABLE_TAIL 0
 #endif
 
 #if RZ_HEAP_SCHEDULER < 0 || RZ_HEAP_SCHEDULER > 4
@@ -98,6 +126,8 @@ static struct
     uint64_t edge_links, edge_unlinks, enqueues, fallbacks, relabels;
     uint64_t relabel_visits, epoch_reset_visits, index_clear_visits, queue_moves;
     uint64_t wait_rehashes, wait_rehash_slots, wait_rehash_edges;
+    uint64_t wait_head_visits, wait_head_links, wait_head_unlinks, live_wait_heads;
+    uint64_t wait_rehash_heads, wait_bucket_bytes, wait_head_bytes;
     uint64_t block_visits, order_steps, tree_steps, block_splits, block_merges;
     uint64_t block_redistributions, block_moves, block_activations;
     uint64_t block_count, block_bytes, block_peak_bytes;
@@ -110,6 +140,8 @@ static struct
     uint64_t delta_refresh_edge_links, delta_refresh_edge_unlinks;
     uint64_t delta_refresh_trigger_adds, delta_refresh_trigger_removes;
     uint64_t delta_scratch_bytes, delta_scratch_peak_bytes;
+    uint64_t stable_tail_checks, stable_tail_skips, stable_tail_nodes;
+    uint64_t destination_attempts, destination_hits;
 } rz_heap_stats;
 #define RZ_HEAP_STAT(field, op, value) (rz_heap_stats.field op (value))
 #else
@@ -184,7 +216,11 @@ static inline void rz_insert_signal_node(rz_signal_t *sig)
     rz_signal_t *prev = rz_heap_cursor->prev;
     rz_signal_t *next = rz_heap_cursor;
 #if RZ_HEAP_SCHEDULER == 4
-    if (rz_heap_index_available && !rz_heap_block_insert(sig, prev, next))
+    if (rz_heap_index_available
+#if RZ_HEAP_DEFER_BLOCKS
+        && rz_heap_transitioning == NULL
+#endif
+        && !rz_heap_block_insert(sig, prev, next))
         rz_heap_index_disable();
 #elif RZ_HEAP_SCHEDULER != 0
     sig->order = rz_heap_insert_order(prev, next);
@@ -241,6 +277,30 @@ static inline rz_box_t rz_make_ptr_sig(rz_object_t *sig)
     return (rz_box_t){.kind = RZ_BOX_PTR, .as.obj = sig};
 }
 
+#if RZ_HEAP_DESTINATION
+/* Only terminal result expressions of a claimed callee may return this marker.
+   The root heap advance consumes the slot after the call and its cleanup finish. */
+static inline rz_box_t rz_destination_signal(rz_destination_t *dest, rz_box_t head, rz_box_t tail)
+{
+    if (dest == NULL)
+        return rz_make_ptr_sig(rz_signal_ctor(head, tail));
+#if defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO)
+    assert(!dest->filled);
+#endif
+    dest->head = head;
+    dest->tail = tail;
+    dest->filled = true;
+    return rz_make_ptr(NULL);
+}
+
+static inline rz_box_t rz_destination_reuse_signal(rz_destination_t *dest, rz_object_t *reset, rz_box_t head, rz_box_t tail)
+{
+    if (reset != NULL)
+        return rz_make_ptr_sig(rz_reuse_signal(reset, head, tail));
+    return rz_destination_signal(dest, head, tail);
+}
+#endif
+
 static inline void rz_signal_free(rz_object_t *obj)
 {
     rz_signal_t *sig = (rz_signal_t *)obj;
@@ -292,7 +352,174 @@ static inline rz_box_t rz_signal_eq(rz_object_t *a, rz_object_t *b)
 static bool rz_ticked(rz_object_t *later, rz_channel_t chan, rz_box_t v);
 static void rz_heap_update(rz_channel_t chan, rz_box_t v);
 static rz_box_t rz_advance(rz_object_t *later, rz_channel_t chan, rz_box_t v);
+#if RZ_HEAP_DESTINATION
+static rz_box_t rz_advance_destination(rz_object_t *later, rz_channel_t chan, rz_box_t v, rz_destination_t *dest);
+#endif
 static inline rz_box_t rz_advance_delayed(rz_box_t delayed);
+
+#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+static bool rz_destination_is_adapter(rz_fun *fn);
+
+/* Forward the root destination through at most one compiler-marked adapter. */
+static rz_box_t rz_advance_root_destination(rz_object_t *later, rz_channel_t chan, rz_box_t v, rz_destination_t *dest)
+{
+    if (rz_object_tag(later) != RZ_TAG_LATER_APP)
+        return rz_advance_destination(later, chan, v, dest);
+
+    rz_box_t delayed_fun = rz_object_get_field(later, 0);
+    rz_refcount_inc_box(delayed_fun);
+    rz_box_t fun = rz_advance_delayed(delayed_fun);
+    rz_box_t arg_later = rz_object_get_field(later, 1);
+    rz_refcount_inc_box(arg_later);
+    rz_refcount_dec(later);
+    rz_box_t arg = rz_advance(rz_unbox_ptr(arg_later), chan, v);
+
+    rz_object_t *fun_obj = rz_unbox_ptr(fun);
+    rz_function_t *outer = rz_unbox_fun(fun);
+    if (rz_object_get_type(fun_obj) == RZ_PARTIAL_APP &&
+        rz_function_get_arity(outer) == 2 &&
+        outer->_base.header.num_fields == 1 &&
+        rz_destination_is_adapter(outer->fun))
+    {
+        rz_box_t captured = ARGS_OF(outer)->args[0];
+        rz_refcount_inc_box(captured);
+        rz_refcount_dec(fun_obj);
+        return rz_apply1_destination(rz_unbox_ptr(captured), arg, dest);
+    }
+    return rz_apply1_destination(fun_obj, arg, dest);
+}
+#endif
+
+#if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
+static rz_fun *rz_delay_fusion_target(rz_fun *fn);
+
+/* Only certified thunks that return an exact one-capture PAP may skip forcing
+   the thunk and allocating that PAP. A failed check leaves the root untouched. */
+static bool rz_try_advance_root_delay_fusion(rz_object_t *later, rz_channel_t chan, rz_box_t v,
+#if RZ_HEAP_DESTINATION
+                                            rz_destination_t *dest,
+#endif
+                                            rz_box_t *result)
+{
+    if (rz_object_get_type(later) != RZ_OBJECT ||
+        rz_object_tag(later) != RZ_TAG_LATER_APP || later->header.num_fields != 2)
+        return false;
+
+    rz_box_t delayed = rz_object_get_field(later, 0);
+    if (delayed.kind != RZ_BOX_PTR || delayed.as.obj == NULL)
+        return false;
+    rz_object_t *delay = rz_unbox_ptr(delayed);
+    if (rz_object_get_type(delay) != RZ_OBJECT ||
+        rz_object_tag(delay) != RZ_TAG_DELAY || delay->header.num_fields != 1)
+        return false;
+
+    rz_box_t thunk_box = rz_object_get_field(delay, 0);
+    if (thunk_box.kind != RZ_BOX_PTR || thunk_box.as.obj == NULL)
+        return false;
+    rz_object_t *thunk_obj = rz_unbox_ptr(thunk_box);
+    if (rz_object_get_type(thunk_obj) != RZ_PARTIAL_APP ||
+        thunk_obj->header.refcount <= 0 || thunk_obj->header.num_fields != 1)
+        return false;
+    rz_function_t *thunk = rz_unbox_fun(thunk_box);
+    if (rz_function_get_arity(thunk) != 2)
+        return false;
+    rz_fun *target = rz_delay_fusion_target(thunk->fun);
+    if (target == NULL)
+        return false;
+#if RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+    if (rz_destination_is_adapter(target))
+        return false;
+#endif
+
+#ifdef RZ_HEAP_DELAY_FUSION_HIT
+    RZ_HEAP_DELAY_FUSION_HIT();
+#endif
+    /* Match the ownership order of forcing Delay, then advancing the argument.
+       The capture replaces the owned capture of the eliminated result PAP. */
+    rz_refcount_inc(delay);
+    rz_refcount_inc(thunk_obj);
+    rz_refcount_dec(delay);
+    rz_box_t capture = ARGS_OF(thunk)->args[0];
+    rz_refcount_inc_box(capture);
+    rz_refcount_dec(thunk_obj);
+
+    rz_box_t arg_later = rz_object_get_field(later, 1);
+    rz_refcount_inc_box(arg_later);
+    rz_refcount_dec(later);
+    rz_box_t arg = rz_advance(rz_unbox_ptr(arg_later), chan, v);
+#if RZ_HEAP_DESTINATION
+    *result = rz_call_destination(target, 2, (rz_box_t[]){capture, arg}, dest);
+#else
+    *result = target(2, (rz_box_t[]){capture, arg});
+#endif
+    return true;
+}
+#endif
+
+#if RZ_HEAP_DESTINATION && RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
+static rz_fun *rz_tail_replacement_formula(rz_fun *fn);
+
+/* The compiler certifies the exact borrowed Int formula and the unchanged
+   tail. Check the live graph before detaching the owner or releasing its head. */
+static rz_fun *rz_check_root_tail_replacement(rz_signal_t *sig, rz_box_t args[2])
+{
+    if (sig->head.kind != RZ_BOX_INT)
+        return NULL;
+    rz_box_t root = sig->tail;
+    if (root.kind != RZ_BOX_PTR || root.as.obj == NULL)
+        return NULL;
+    rz_object_t *app = root.as.obj;
+    if (rz_object_get_type(app) != RZ_OBJECT ||
+        rz_object_tag(app) != RZ_TAG_LATER_APP ||
+        app->header.num_fields != 2 || app->header.refcount != 1)
+        return NULL;
+    rz_box_t delay_box = rz_object_get_field(app, 0);
+    if (delay_box.kind != RZ_BOX_PTR || delay_box.as.obj == NULL)
+        return NULL;
+    rz_object_t *delay = delay_box.as.obj;
+    if (rz_object_get_type(delay) != RZ_OBJECT ||
+        rz_object_tag(delay) != RZ_TAG_DELAY ||
+        delay->header.num_fields != 1 || delay->header.refcount != 1)
+        return NULL;
+    rz_box_t thunk_box = rz_object_get_field(delay, 0);
+    if (thunk_box.kind != RZ_BOX_PTR || thunk_box.as.obj == NULL)
+        return NULL;
+    rz_object_t *thunk_obj = thunk_box.as.obj;
+    if (rz_object_get_type(thunk_obj) != RZ_PARTIAL_APP ||
+        thunk_obj->header.num_fields != 1 || thunk_obj->header.refcount != 1)
+        return NULL;
+    rz_function_t *thunk = rz_unbox_fun(thunk_box);
+    if (rz_function_get_arity(thunk) != 2)
+        return NULL;
+    rz_fun *formula = rz_tail_replacement_formula(thunk->fun);
+    if (formula == NULL)
+        return NULL;
+    rz_box_t capture = ARGS_OF(thunk)->args[0];
+    if (capture.kind != RZ_BOX_INT)
+        return NULL;
+    rz_box_t tail_box = rz_object_get_field(app, 1);
+    if (tail_box.kind != RZ_BOX_PTR || tail_box.as.obj == NULL)
+        return NULL;
+    rz_object_t *source_tail = tail_box.as.obj;
+    if (rz_object_get_type(source_tail) != RZ_OBJECT ||
+        rz_object_tag(source_tail) != RZ_TAG_LATER_TAIL ||
+        source_tail->header.num_fields != 1 || source_tail->header.refcount != 1)
+        return NULL;
+    rz_box_t source_box = rz_object_get_field(source_tail, 0);
+    if (source_box.kind != RZ_BOX_PTR || source_box.as.obj == NULL ||
+        rz_object_get_type(source_box.as.obj) != RZ_SIGNAL ||
+        rz_object_tag(source_box.as.obj) != 0 || source_box.as.obj->header.refcount <= 0)
+        return NULL;
+    rz_signal_t *source = (rz_signal_t *)source_box.as.obj;
+    if (source == sig || source->prev == NULL || source->next == NULL ||
+        !rz_signal_updated(source) || source->head.kind != RZ_BOX_INT)
+        return NULL;
+
+    args[0] = capture;
+    args[1] = source->head;
+    return formula;
+}
+#endif
 
 static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
 {
@@ -304,6 +531,11 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
     if (!rz_ticked(tail, chan, v))
         return;
 
+#if RZ_HEAP_DESTINATION && RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
+    rz_box_t replacement_args[2];
+    rz_fun *replacement_formula = rz_check_root_tail_replacement(sig, replacement_args);
+#endif
+
 #if RZ_HEAP_SCHEDULER >= 3
     rz_heap_transitioning = sig;
 #ifdef RZ_HEAP_STATS
@@ -313,7 +545,62 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
     rz_heap_detach(sig);
 #endif
     rz_refcount_dec_box(sig->head);
+#if RZ_HEAP_DESTINATION
+    rz_destination_t dest = {0};
+    RZ_HEAP_STAT(destination_attempts, +=, 1);
+#if (RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)) || \
+    (RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA))
+    rz_box_t result;
+#if RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
+    if (replacement_formula != NULL)
+    {
+#ifdef RZ_HEAP_TAIL_REPLACEMENT_HIT
+        RZ_HEAP_TAIL_REPLACEMENT_HIT();
+#endif
+        /* Both arguments are immediate. Transfer the existing tail ownership
+           to the destination without decrementing or rebuilding the graph. */
+        rz_box_t head = replacement_formula(2, replacement_args);
+        result = rz_destination_signal(&dest, head, sig->tail);
+    }
+    else
+#endif
+#if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
+    if (!rz_try_advance_root_delay_fusion(tail, chan, v, &dest, &result))
+#endif
+#if RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+        result = rz_advance_root_destination(tail, chan, v, &dest);
+#else
+        result = rz_advance_destination(tail, chan, v, &dest);
+#endif
+#else
+#if RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
+    rz_box_t result = rz_advance_root_destination(tail, chan, v, &dest);
+#else
+    rz_box_t result = rz_advance_destination(tail, chan, v, &dest);
+#endif
+#endif
+#if defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO)
+    assert(dest.filled == (result.kind == RZ_BOX_PTR && rz_unbox_ptr(result) == NULL));
+    assert(rz_pending_destination == NULL && rz_pending_destination_fn == NULL);
+#endif
+    if (dest.filled)
+    {
+        RZ_HEAP_STAT(destination_hits, +=, 1);
+        sig->head = dest.head;
+        sig->tail = dest.tail;
+        sig->updated_epoch = rz_heap_epoch;
+    }
+    else
+    {
+#else
+#if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
+    rz_box_t result;
+    if (!rz_try_advance_root_delay_fusion(tail, chan, v, &result))
+        result = rz_advance(tail, chan, v);
+#else
     rz_box_t result = rz_advance(tail, chan, v);
+#endif
+#endif
     rz_signal_t *advanced = (rz_signal_t *)rz_unbox_ptr(result);
     sig->updated_epoch = rz_heap_epoch;
     rz_refcount_inc_box(advanced->head);
@@ -321,6 +608,9 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
     sig->head = advanced->head;
     sig->tail = advanced->tail;
     rz_refcount_dec_box(result);
+#if RZ_HEAP_DESTINATION
+    }
+#endif
 
 #if RZ_HEAP_SCHEDULER >= 3
     rz_heap_transitioning = NULL;
@@ -434,7 +724,11 @@ static bool rz_ticked(rz_object_t *later, rz_channel_t chan, rz_box_t v)
  *  Returns: owned reference to resulting value 
  *  Note: There is no caching of the resulting value. This is a limitation
  */
+#if RZ_HEAP_DESTINATION
+static rz_box_t rz_advance_destination(rz_object_t *later, rz_channel_t chan, rz_box_t v, rz_destination_t *dest)
+#else
 static rz_box_t rz_advance(rz_object_t *later, rz_channel_t chan, rz_box_t v)
+#endif
 {
     switch (rz_object_tag(later))
     {
@@ -454,7 +748,11 @@ static rz_box_t rz_advance(rz_object_t *later, rz_channel_t chan, rz_box_t v)
         rz_refcount_inc_box(arg_later);
         rz_refcount_dec(later);
         rz_box_t arg = rz_advance(rz_unbox_ptr(arg_later), chan, v);
+#if RZ_HEAP_DESTINATION
+        return rz_apply1_destination(rz_unbox_ptr(fun), arg, dest);
+#else
         return rz_apply1(rz_unbox_ptr(fun), arg);
+#endif
     }
     case RZ_TAG_LATER_TAIL:
     {
@@ -515,6 +813,13 @@ static rz_box_t rz_advance(rz_object_t *later, rz_channel_t chan, rz_box_t v)
         exit(1);
     }
 }
+
+#if RZ_HEAP_DESTINATION
+static rz_box_t rz_advance(rz_object_t *later, rz_channel_t chan, rz_box_t v)
+{
+    return rz_advance_destination(later, chan, v, NULL);
+}
+#endif
 
 /** Forces a Delayed value (either 'delay' or 'ostar') - NO caching of the resulting values.
  * Takes an owned reference to [delayed]

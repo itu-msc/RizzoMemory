@@ -44,6 +44,17 @@ fun scheduler_model x_channel y_channel old_channel new_channel switch_channel =
     let state = scan (fun total x -> total + x) 0 xs in
     (sampled, diamond, selected, watched, switched, switched_both, state)
 
+// The same Later must execute separately for both owners.
+fun scheduler_memo_model c =
+    let shared = (fun _ -> random_int 1000000 :: never) |> wait c in
+    (0 :: shared, 0 :: shared)
+
+// A representation which removes the closure must preserve this equality.
+fun scheduler_later_equality c =
+    let shared = mk_sig (wait c) in
+    let s = 0 :: shared in
+    (shared == shared, s == s)
+
 @effectful fun retain_scheduler_model _ = 0
 
-fun entry _ = retain_scheduler_model (scheduler_model, scheduler_fields, scheduler_reuse)
+fun entry _ = retain_scheduler_model (scheduler_model, scheduler_fields, scheduler_reuse, scheduler_memo_model, scheduler_later_equality)

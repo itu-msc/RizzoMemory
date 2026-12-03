@@ -173,7 +173,10 @@ let test_projection_partial_app_survives_refcount () =
   let { typed_program; type_errors = errors; type_definitions } : TypeCheck.typing_result = TypeCheck.typecheck program in
   Alcotest.(check int) "no type errors" 0 (List.length errors);
   let lowered_program = Rizzoc.apply_typed_transforms typed_program in
-  let _ = Rizzoc.ref_count (TypeCheck.type_definitions_to_ctor_mappings type_definitions) lowered_program in
+  List.iter (fun reuse_mode ->
+    ignore (Rizzoc.ref_count ~reuse_mode
+      (TypeCheck.type_definitions_to_ctor_mappings type_definitions) lowered_program))
+    [RefCount.Eager; RefCount.Drop_guided; RefCount.Hybrid; RefCount.Disabled];
   Alcotest.(check pass) "projection partial application reaches RC" () ()
 
 let test_annotated_list_map_typechecks () =
