@@ -1,0 +1,19 @@
+272 rows match independent output and resource balance; 120 native/Wasm logical counter pairs match at every checkpoint.
+Published-scan and candidate-default complete native count records agree for every fixture.
+Full-run native totals (8 independent fixtures; no timing):
+variant,malloc_calls,rc_mutations,pap_alloc,ho_forward,callback1_hits,callback2_hits
+published-scan,5375,17042,1517,0,0,0
+published-ready,5551,17042,1517,0,0,0
+candidate-default,5375,17042,1517,0,0,0
+lean-ready,4860,12963,1088,2,139,429
+ho0,4861,12964,1088,0,139,429
+destination0,5115,13836,1088,0,139,429
+list-off,5289,15812,1517,2,0,0
+transfer-only,5289,14910,1517,2,0,0
+callback-only,4860,13865,1088,2,139,429
+eager,4867,13320,1088,2,139,429
+deferral-off,4860,12963,1088,2,139,429
+singleton-off,4860,12963,1088,2,139,429
+scan,4685,12964,1088,0,139,429
+delta,4860,12964,1088,0,139,429
+all-on,4860,12829,1088,2,139,429

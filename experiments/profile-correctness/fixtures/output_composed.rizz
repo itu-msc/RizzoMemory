@@ -1,0 +1,31 @@
+fun output_poly f x = f x
+fun output_mono f x : (Int -> Int) -> Int -> Int = f x
+
+// Both branches of the first merge update on x, and its callback selects
+// the left value. The second merge observes independent x and y events.
+fun output_composed x y trigger =
+    let xs = init_signal x 1 in
+    let ys = init_signal y 2 in
+    let offset = head ys in
+    let captured = fun n -> output_mono (fun v -> v + offset) n in
+    let left = map (output_poly captured) xs in
+    let right = map (fun n -> 10 * n) xs in
+    let selected = merge_events (fun event -> match event with
+        | Left (a) -> a
+        | Right (b) -> b
+        | Both (a, _) -> a) 100 left right in
+    let merged = merge_events (fun event -> match event with
+        | Left (a) -> 1000 + a
+        | Right (b) -> 2000 + b
+        | Both (a,b) -> 3000 + a + b) 200 selected ys in
+    let switched = switch merged ((fun n ->
+        map (fun v -> 900 + v) (init_signal y n)) |> wait trigger) in
+    let history = scan (fun total n -> total + n) 0 switched in
+    let _selected = console_out_signal selected in
+    let _merged = console_out_signal merged in
+    let _switched = console_out_signal switched in
+    let _history = console_out_signal (map (output_poly string_of_int) history) in
+    ()
+
+@effectful fun output_retain _ = 0
+fun entry _ = output_retain output_composed

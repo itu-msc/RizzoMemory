@@ -1,0 +1,11 @@
+// Register two channel-backed signals in a known order.
+fun output_basic c =
+    let source = init_signal c 2 in
+    let first = map (fun x -> 10 + x) source in
+    let second = map (fun x -> 20 + 2 * x) source in
+    let _first = console_out_signal first in
+    let _second = console_out_signal second in
+    ()
+
+@effectful fun output_retain _ = 0
+fun entry _ = output_retain output_basic

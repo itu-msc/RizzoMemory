@@ -1,0 +1,8 @@
+[]|[]|[]|[]|[]|p0:end:1!|
+[;]|[p1::2!;]|[p1::2!;]|[p1::2!;]|[]|p1:end:2!|p1::2!,
+[]|[]|[b;]|[b;]|[p2:b:3!;]|p2:end:3!|b,
+[a;]|[p3:a:4!;]|[p3:a:4!;a;]|[a;p3:a:4!;]|[p3:a:4!;]|p3:end:4!|p3:a:4!,a,
+[red;;blue;]|[p4:red:5!;p4::5!;p4:blue:5!;]|[p4:red:5!;p4::5!;p4:blue:5!;x;red;]|[red;x;p4:blue:5!;p4::5!;p4:red:5!;]|[p4:x:5!;p4:red:5!;]|p4:end:5!|p4:red:5!,p4::5!,p4:blue:5!,x,red,
+[north;south;]|[p5:north:6!;p5:south:6!;]|[p5:north:6!;p5:south:6!;;east;west;south;]|[south;west;east;;p5:south:6!;p5:north:6!;]|[p5::6!;p5:east:6!;p5:west:6!;p5:south:6!;]|p5:end:6!|p5:north:6!,p5:south:6!,,east,west,south,
+[a;ab;a;;]|[p6:a:7!;p6:ab:7!;p6:a:7!;p6::7!;]|[p6:a:7!;p6:ab:7!;p6:a:7!;p6::7!;z;]|[z;p6::7!;p6:a:7!;p6:ab:7!;p6:a:7!;]|[p6:z:7!;]|p6:end:7!|p6:a:7!,p6:ab:7!,p6:a:7!,p6::7!,z,
+[;one;two;three;one;]|[p7::8!;p7:one:8!;p7:two:8!;p7:three:8!;p7:one:8!;]|[p7::8!;p7:one:8!;p7:two:8!;p7:three:8!;p7:one:8!;last;;]|[;last;p7:one:8!;p7:three:8!;p7:two:8!;p7:one:8!;p7::8!;]|[p7:last:8!;p7::8!;]|p7:end:8!|p7::8!,p7:one:8!,p7:two:8!,p7:three:8!,p7:one:8!,last,,

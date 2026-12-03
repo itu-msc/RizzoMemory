@@ -1,0 +1,26 @@
+fun reactive_previous previous n : Int -> Int -> Int = previous + n
+
+fun reactive_switch x_channel y_channel old_channel fresh_channel change_channel =
+    let x = init_signal x_channel 1 in
+    let y = init_signal y_channel 5 in
+    let x_second = map (fun n -> 2 * n) (init_signal x_channel 1) in
+    let same = map2 (fun a b -> a + b) x x_second in
+    let merged = merge_events (fun event -> match event with
+        | Left (a) -> 100 + a
+        | Right (b) -> 200 + b
+        | Both (a,b) -> 300 + 10 * a + b) 0 x y in
+    let sampled = map (fun (a,b) -> 100 * a + b) (sample x y) in
+    let watched = 0 :: mk_sig (watch (map (fun n -> if n == 0 then None else Some (n * 3)) x)) in
+    let old = init_signal old_channel 3 in
+    let switched = switch old ((fun n -> init_signal fresh_channel (100 + n)) |> wait change_channel) in
+    let stateful = switch_s old ((fun n -> fun previous ->
+        init_signal fresh_channel (reactive_previous previous n)) |> wait change_channel) in
+    let total = scan (fun sum n -> sum + n) 0 switched in
+    let same_merge = merge_events (fun event -> match event with
+        | Left (a) -> 100 + a
+        | Right (b) -> 200 + b
+        | Both (a,b) -> 300 + 10 * a + b) 0 x x_second in
+    (same, merged, sampled, watched, switched, stateful, total, same_merge)
+
+@effectful fun reactive_switch_retain _ = 0
+fun entry _ = reactive_switch_retain reactive_switch

@@ -1,0 +1,34 @@
+attach 0 group=0 | m0 active=2 history=[2] scaled=[4] score=2 latest=6
+attach 1 group=0 | m0 active=2 history=[2] scaled=[4] score=2 latest=6 | m1 active=2 history=[2] scaled=[4] score=2 latest=6
+tick 0 b=8 | m0 active=2/0 history=[2]/0 scaled=[4]/0 score=2/0 latest=6/0 | m1 active=2/0 history=[2]/0 scaled=[4]/0 score=2/0 latest=6/0
+tick 0 a=4 | m0 active=4/1 history=[4,2]/1 scaled=[8,4]/1 score=6/1 latest=10/1 | m1 active=4/1 history=[4,2]/1 scaled=[8,4]/1 score=6/1 latest=10/1
+hold 0 | m0 active=4 history=[4,2] scaled=[8,4] score=6 latest=10 | held0=[4,2] | m1 active=4 history=[4,2] scaled=[8,4] score=6 latest=10
+tick 0 a=4 | m0 active=4/1 history=[4,4,2]/1 scaled=[8,8,4]/1 score=10/1 latest=10/1 | held0=[4,2] | m1 active=4/1 history=[4,4,2]/1 scaled=[8,8,4]/1 score=10/1 latest=10/1
+tick 0 adjustment=-3 | m0 active=4/0 history=[4,4,2]/0 scaled=[8,8,4]/0 score=7/1 latest=10/0 | held0=[4,2] | m1 active=4/0 history=[4,4,2]/0 scaled=[8,8,4]/0 score=7/1 latest=10/0
+tick 0 choice=1 | m0 active=8/1 history=[8,4,4,2]/1 scaled=[16,8,8,4]/1 score=15/1 latest=18/1 | held0=[4,2] | m1 active=8/1 history=[8,4,4,2]/1 scaled=[16,8,8,4]/1 score=15/1 latest=18/1
+tick 0 a=-6 | m0 active=8/0 history=[8,4,4,2]/0 scaled=[16,8,8,4]/0 score=15/0 latest=18/0 | held0=[4,2] | m1 active=8/0 history=[8,4,4,2]/0 scaled=[16,8,8,4]/0 score=15/0 latest=18/0
+tick 0 b=0 | m0 active=0/1 history=[0,8,4,4,2]/1 scaled=[0,16,8,8,4]/1 score=15/1 latest=2/1 | held0=[4,2] | m1 active=0/1 history=[0,8,4,4,2]/1 scaled=[0,16,8,8,4]/1 score=15/1 latest=2/1
+tick 0 idle=99 | m0 active=0/0 history=[0,8,4,4,2]/0 scaled=[0,16,8,8,4]/0 score=15/0 latest=2/0 | held0=[4,2] | m1 active=0/0 history=[0,8,4,4,2]/0 scaled=[0,16,8,8,4]/0 score=15/0 latest=2/0
+tick 0 choice=0 | m0 active=-6/1 history=[-6,0,8,4,4,2]/1 scaled=[-12,0,16,8,8,4]/1 score=9/1 latest=-10/1 | held0=[4,2] | m1 active=-6/1 history=[-6,0,8,4,4,2]/1 scaled=[-12,0,16,8,8,4]/1 score=9/1 latest=-10/1
+tick 1 a=11 | m0 active=-6/0 history=[-6,0,8,4,4,2]/0 scaled=[-12,0,16,8,8,4]/0 score=9/0 latest=-10/0 | held0=[4,2] | m1 active=-6/0 history=[-6,0,8,4,4,2]/0 scaled=[-12,0,16,8,8,4]/0 score=9/0 latest=-10/0
+hold 1 | m0 active=-6 history=[-6,0,8,4,4,2] scaled=[-12,0,16,8,8,4] score=9 latest=-10 | held0=[4,2] | m1 active=-6 history=[-6,0,8,4,4,2] scaled=[-12,0,16,8,8,4] score=9 latest=-10 | held1=[-6,0,8,4,4,2]
+detach 0 | held0=[4,2] | m1 active=-6 history=[-6,0,8,4,4,2] scaled=[-12,0,16,8,8,4] score=9 latest=-10 | held1=[-6,0,8,4,4,2]
+detach 1 | held0=[4,2] | held1=[-6,0,8,4,4,2]
+tick 0 b=21 | held0=[4,2] | held1=[-6,0,8,4,4,2]
+attach 0 group=1 | m0 active=2 history=[2] scaled=[4] score=2 latest=6 | held0=[4,2] | held1=[-6,0,8,4,4,2]
+attach 1 group=0 | m0 active=2 history=[2] scaled=[4] score=2 latest=6 | held0=[4,2] | m1 active=2 history=[2] scaled=[4] score=2 latest=6 | held1=[-6,0,8,4,4,2]
+tick 1 choice=1 | m0 active=10/1 history=[10,2]/1 scaled=[20,4]/1 score=12/1 latest=22/1 | held0=[4,2] | m1 active=2/0 history=[2]/0 scaled=[4]/0 score=2/0 latest=6/0 | held1=[-6,0,8,4,4,2]
+tick 0 a=2 | m0 active=10/0 history=[10,2]/0 scaled=[20,4]/0 score=12/0 latest=22/0 | held0=[4,2] | m1 active=2/1 history=[2,2]/1 scaled=[4,4]/1 score=4/1 latest=6/1 | held1=[-6,0,8,4,4,2]
+tick 1 b=-7 | m0 active=-7/1 history=[-7,10,2]/1 scaled=[-14,20,4]/1 score=5/1 latest=-12/1 | held0=[4,2] | m1 active=2/0 history=[2,2]/0 scaled=[4,4]/0 score=4/0 latest=6/0 | held1=[-6,0,8,4,4,2]
+tick 0 adjustment=12 | m0 active=-7/0 history=[-7,10,2]/0 scaled=[-14,20,4]/0 score=5/0 latest=-12/0 | held0=[4,2] | m1 active=2/0 history=[2,2]/0 scaled=[4,4]/0 score=16/1 latest=6/0 | held1=[-6,0,8,4,4,2]
+release 0 | m0 active=-7 history=[-7,10,2] scaled=[-14,20,4] score=5 latest=-12 | m1 active=2 history=[2,2] scaled=[4,4] score=16 latest=6 | held1=[-6,0,8,4,4,2]
+tick 1 a=18 | m0 active=-7/0 history=[-7,10,2]/0 scaled=[-14,20,4]/0 score=5/0 latest=-12/0 | m1 active=2/0 history=[2,2]/0 scaled=[4,4]/0 score=16/0 latest=6/0 | held1=[-6,0,8,4,4,2]
+tick 0 choice=1 | m0 active=-7/0 history=[-7,10,2]/0 scaled=[-14,20,4]/0 score=5/0 latest=-12/0 | m1 active=10/1 history=[10,2,2]/1 scaled=[20,4,4]/1 score=26/1 latest=22/1 | held1=[-6,0,8,4,4,2]
+release 1 | m0 active=-7 history=[-7,10,2] scaled=[-14,20,4] score=5 latest=-12 | m1 active=10 history=[10,2,2] scaled=[20,4,4] score=26 latest=22
+hold 0 | m0 active=-7 history=[-7,10,2] scaled=[-14,20,4] score=5 latest=-12 | held0=[-7,10,2] | m1 active=10 history=[10,2,2] scaled=[20,4,4] score=26 latest=22
+detach 0 | held0=[-7,10,2] | m1 active=10 history=[10,2,2] scaled=[20,4,4] score=26 latest=22
+attach 0 group=0 | m0 active=2 history=[2] scaled=[4] score=2 latest=6 | held0=[-7,10,2] | m1 active=10 history=[10,2,2] scaled=[20,4,4] score=26 latest=22
+tick 0 b=9 | m0 active=2/0 history=[2]/0 scaled=[4]/0 score=2/0 latest=6/0 | held0=[-7,10,2] | m1 active=9/1 history=[9,10,2,2]/1 scaled=[18,20,4,4]/1 score=35/1 latest=20/1
+tick 0 choice=1 | m0 active=9/1 history=[9,2]/1 scaled=[18,4]/1 score=11/1 latest=20/1 | held0=[-7,10,2] | m1 active=9/1 history=[9,9,10,2,2]/1 scaled=[18,18,20,4,4]/1 score=44/1 latest=20/1
+tick 0 b=9 | m0 active=9/1 history=[9,9,2]/1 scaled=[18,18,4]/1 score=20/1 latest=20/1 | held0=[-7,10,2] | m1 active=9/1 history=[9,9,9,10,2,2]/1 scaled=[18,18,18,20,4,4]/1 score=53/1 latest=20/1
+tick 1 idle=0 | m0 active=9/0 history=[9,9,2]/0 scaled=[18,18,4]/0 score=20/0 latest=20/0 | held0=[-7,10,2] | m1 active=9/0 history=[9,9,9,10,2,2]/0 scaled=[18,18,18,20,4,4]/0 score=53/0 latest=20/0

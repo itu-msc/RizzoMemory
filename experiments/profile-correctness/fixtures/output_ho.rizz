@@ -1,0 +1,21 @@
+// A terminal application yields a fresh signal, or returns a shared signal.
+// The same adapter is used in an ordinary partial application.
+fun output_apply f x = f x
+fun output_fresh x = (100 + x) :: never
+fun output_shared s _ = s
+fun output_partial a b = (add a b) :: never
+
+fun output_ho c =
+    let shared = 700 :: never in
+    let fresh = 0 :: (output_apply output_fresh |> wait c) in
+    let alias = 10 :: (output_apply (output_shared shared) |> wait c) in
+    let partial = output_apply output_partial 20 in
+    let ordinary = partial 30 in
+    let _fresh = console_out_signal fresh in
+    let _alias = console_out_signal alias in
+    let _shared = console_out_signal shared in
+    let _ordinary = console_out_signal ordinary in
+    ()
+
+@effectful fun output_retain _ = 0
+fun entry _ = output_retain output_ho

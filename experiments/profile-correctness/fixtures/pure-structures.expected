@@ -1,0 +1,8 @@
+missing|missing|[]|yes|yes
+case1:1:[case1:;]|case1:2:[case1:;]|[case1:;]|yes|no
+case2:2:[]|case2:3:[]|[]|yes|no
+case3:3:[case3:a;]|case3:4:[case3:a;]|[case3:a;]|yes|no
+case4:4:[case4:red;case4:;case4:blue;]|case4:5:[case4:blue;case4:;case4:red;]|[case4:red;case4:;case4:blue;]|yes|no
+case5:5:[case5:north;case5:south;]|case5:6:[case5:south;case5:north;]|[case5:north;case5:south;]|yes|no
+case6:6:[case6:a;case6:ab;case6:a;case6:;]|case6:7:[case6:;case6:a;case6:ab;case6:a;]|[case6:a;case6:ab;case6:a;case6:;]|yes|no
+case7:7:[case7:;case7:one;case7:two;case7:three;case7:one;]|case7:8:[case7:one;case7:three;case7:two;case7:one;case7:;]|[case7:;case7:one;case7:two;case7:three;case7:one;]|yes|no

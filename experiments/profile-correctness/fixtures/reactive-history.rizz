@@ -1,0 +1,29 @@
+// Both branches remain live, but only the selected branch drives history.
+fun reactive_select choice a b selected =
+    let active = if selected == 0 then a else b in
+    let continue = fun change -> match change with
+        | Left (_) -> reactive_select choice a b selected
+        | Right (next) -> reactive_select choice a b next
+        | Both (_, next) -> reactive_select choice a b next
+    in
+    head active :: (continue |> sync (tail active) (wait choice))
+
+fun reactive_apply f x = f x
+fun reactive_compose f g x = f (g x)
+fun reactive_push xs x : List Int -> Int -> List Int = x :: xs
+fun reactive_double x : Int -> Int = x * 2
+fun reactive_add x y : Int -> Int -> Int = x + y
+
+fun reactive_history a_channel b_channel choice_channel adjustment_channel =
+    let a = init_signal a_channel 2 in
+    let b = init_signal b_channel 10 in
+    let adjustment = init_signal adjustment_channel 0 in
+    let active = reactive_select choice_channel a b 0 in
+    let history = scan (reactive_apply reactive_push) [] active in
+    let scaled = map (reactive_compose (list_map reactive_double) (fun xs -> xs)) history in
+    let score = map2 (fun xs n -> list_fold reactive_add n xs) history adjustment in
+    let latest = map (reactive_compose reactive_double (fun x -> x + 1)) active in
+    (active, history, scaled, score, latest)
+
+@effectful fun reactive_history_retain _ = 0
+fun entry _ = reactive_history_retain reactive_history

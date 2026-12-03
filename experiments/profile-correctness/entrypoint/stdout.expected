@@ -1,0 +1,5 @@
+initial|north.south|[north.south;east.west;]|7:initial:9:initial|north.south:init![north.south;east.west;]|north.south:initial![north.south;east.west;]|[north.south:initial?[north.south;east.west;];north.south:fixed?[north.south;east.west;];]
+alpha|north.south|[north.south;east.west;]|7:alpha:9:alpha|north.south:init![north.south;east.west;]|north.south:alpha![north.south;east.west;]|[north.south:alpha?[north.south;east.west;];north.south:fixed?[north.south;east.west;];]
+beta|north.south|[north.south;east.west;]|7:beta:9:beta|north.south:init![north.south;east.west;]|north.south:beta![north.south;east.west;]|[north.south:beta?[north.south;east.west;];north.south:fixed?[north.south;east.west;];]
+alpha|north.south|[north.south;east.west;]|7:alpha:9:alpha|north.south:init![north.south;east.west;]|north.south:alpha![north.south;east.west;]|[north.south:alpha?[north.south;east.west;];north.south:fixed?[north.south;east.west;];]
+gamma|north.south|[north.south;east.west;]|7:gamma:9:gamma|north.south:init![north.south;east.west;]|north.south:gamma![north.south;east.west;]|[north.south:gamma?[north.south;east.west;];north.south:fixed?[north.south;east.west;];]

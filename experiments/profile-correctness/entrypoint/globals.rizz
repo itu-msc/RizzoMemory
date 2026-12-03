@@ -1,0 +1,41 @@
+// Extends the callable and ownership regression patterns with initialized globals.
+fun render_list xs : List String -> String =
+    "[" + list_fold (fun acc x -> acc + x + ";") "" xs + "]"
+
+let shared_text = "north" + ".south"
+let shared_list = [shared_text, "east" + ".west"]
+
+fun make_poly saved = fun x -> fun y -> (saved, (x, y))
+let poly_capture = make_poly shared_text
+let poly_alias = poly_capture
+let poly_partial = poly_alias shared_list
+let poly_partial_alias = poly_partial
+
+fun make_mono prefix xs = fun suffix -> fun label ->
+    prefix + ":" + label + suffix + render_list xs
+let mono_capture = make_mono shared_text shared_list
+let mono_alias = mono_capture
+let mono_partial = mono_alias "!"
+let mono_partial_alias = mono_partial
+let initialized = mono_partial_alias "init"
+
+fun render_tick label =
+    let first = poly_partial_alias 7 in
+    let saved = fst first in
+    let items = fst (snd first) in
+    let n = snd (snd first) in
+    let text = snd (snd (poly_partial_alias label)) in
+    let direct = poly_alias 9 label in
+    let number = fst (snd direct) in
+    let other = snd (snd direct) in
+    let decorate = mono_alias "?" in
+    let local_alias = decorate in
+    let mapped = list_map local_alias [label, "fixed"] in
+    label + "|" + saved + "|" + render_list items + "|" +
+    string_of_int n + ":" + text + ":" + string_of_int number + ":" + other + "|" +
+    initialized + "|" + mono_partial_alias label + "|" + render_list mapped
+
+fun entry _ =
+    let input = "initial" :: mk_sig_of_channel console in
+    let _output = console_out_signal (map render_tick input) in
+    start_event_loop ()
