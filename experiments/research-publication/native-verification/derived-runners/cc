@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "$PROFILE" == dense ]]; then
+  exec /usr/bin/gcc -DRZ_HEAP_DELAY_FUSION=1 -DRZ_HEAP_TAIL_REPLACEMENT=1 -include "$HO_HEADER" "$@"
+else
+  exec /usr/bin/gcc "$@"
+fi

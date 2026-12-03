@@ -1,0 +1,163 @@
+{
+  "archiveSha256": "b9afb113e7920906ed305a6b223c2f90f230b1342e5ab4a4d5821ec539e9cd22",
+  "artifacts": {
+    "lean-ready": {
+      "revision": "7f8980f9f6bacd38d9bd1356e018d1415f64deb8",
+      "buildConfiguration": "source=7f8980f; compiler reuse=hybrid perceus=off list=both typed=off scalar=not available; fusion=0 retention=0",
+      "sourceFilesVerified": 169,
+      "replaySha256": "e1a002a583d7be5c847c995c3cbb959aa86a54ee461362376b5e4c605cb81cdf",
+      "htmlSha256": "13196dc200c223a29a1bf3c42080adcefac51fd34f6d2db174dfc9361b091b30",
+      "loader": "/assets/todo-E7DC03jX.js",
+      "loaderSha256": "90f0a7d16e2f116aafda9d31da8bc2442a35da8fee3578bbdc6cd50d43abd99e",
+      "wasmAsset": "/assets/todo-C75FNTuj.wasm",
+      "generatedAndBundledWasmSha256": "43b3322147381bdb995f8602399a2432608a928779b1c7936da1140ee41f2014",
+      "fetchedWasmSha256": null,
+      "verification": {
+        "mode": "verify",
+        "chromium": "159.0.8154.6",
+        "node": "v24.21.0",
+        "vite": "8.4.0",
+        "cpu": "AMD Ryzen 5 8600G w/ Radeon 760M Graphics",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "distTodoHtmlSha256": "13196dc200c223a29a1bf3c42080adcefac51fd34f6d2db174dfc9361b091b30",
+        "cases": [
+          {
+            "count": 500,
+            "renderer": "dom",
+            "pass": "verify",
+            "targetId": 250,
+            "liveSignals": 2,
+            "actions": 12,
+            "finalStateSha256": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58"
+          },
+          {
+            "count": 500,
+            "renderer": "react",
+            "pass": "verify",
+            "targetId": 250,
+            "liveSignals": 2,
+            "actions": 12,
+            "finalStateSha256": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58"
+          }
+        ]
+      }
+    },
+    "integrated-ready": {
+      "revision": "07cd28629c216d8244e5d52abdb98ba15a521766",
+      "buildConfiguration": "source=07cd286; compiler reuse=hybrid perceus=off list=both typed=off scalar=off; fusion=0 retention=0",
+      "sourceFilesVerified": 171,
+      "replaySha256": "e1a002a583d7be5c847c995c3cbb959aa86a54ee461362376b5e4c605cb81cdf",
+      "htmlSha256": "28550ae920cf8ee16b5ca2598afb12a90d2f777675907e009e322191fc916844",
+      "loader": "/assets/todo-DaVNerxO.js",
+      "loaderSha256": "49868452205ab0b9aff083e4694872b6dca4df2f730de7eb693b2bdb3d5573a1",
+      "wasmAsset": "/assets/todo-BpR0eLyz.wasm",
+      "generatedAndBundledWasmSha256": "0ce8585fbae0104d1cf531c701a5168ffc7d697aa9b27a9096c7647d952f49a6",
+      "fetchedWasmSha256": null,
+      "verification": {
+        "mode": "verify",
+        "chromium": "159.0.8154.6",
+        "node": "v24.21.0",
+        "vite": "8.4.0",
+        "cpu": "AMD Ryzen 5 8600G w/ Radeon 760M Graphics",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "distTodoHtmlSha256": "28550ae920cf8ee16b5ca2598afb12a90d2f777675907e009e322191fc916844",
+        "cases": [
+          {
+            "count": 500,
+            "renderer": "dom",
+            "pass": "verify",
+            "targetId": 250,
+            "liveSignals": 2,
+            "actions": 12,
+            "finalStateSha256": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58"
+          },
+          {
+            "count": 500,
+            "renderer": "react",
+            "pass": "verify",
+            "targetId": 250,
+            "liveSignals": 2,
+            "actions": 12,
+            "finalStateSha256": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58"
+          }
+        ]
+      }
+    },
+    "integrated-dense": {
+      "revision": "07cd28629c216d8244e5d52abdb98ba15a521766",
+      "buildConfiguration": "source=07cd286; compiler reuse=hybrid perceus=off list=both typed=off scalar=int; fusion=1 retention=1",
+      "sourceFilesVerified": 171,
+      "replaySha256": "e1a002a583d7be5c847c995c3cbb959aa86a54ee461362376b5e4c605cb81cdf",
+      "htmlSha256": "aab78b4c2361fc8d64f9a68dbbe44a7685227a205a32671bf826c50b26d12ce8",
+      "loader": "/assets/todo-C7KgUI4u.js",
+      "loaderSha256": "e3853b0156328d52c8c6928566aa3355cbe25e6b6c43c4c98783ee1c7998f3d6",
+      "wasmAsset": "/assets/todo-Dbwrlm4H.wasm",
+      "generatedAndBundledWasmSha256": "b8fc8cb80eea92691b1f41fa2c926941ec3dd112c669c8e93f1c83e37db7ad0d",
+      "fetchedWasmSha256": null,
+      "verification": {
+        "mode": "verify",
+        "chromium": "159.0.8154.6",
+        "node": "v24.21.0",
+        "vite": "8.4.0",
+        "cpu": "AMD Ryzen 5 8600G w/ Radeon 760M Graphics",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "distTodoHtmlSha256": "aab78b4c2361fc8d64f9a68dbbe44a7685227a205a32671bf826c50b26d12ce8",
+        "cases": [
+          {
+            "count": 500,
+            "renderer": "dom",
+            "pass": "verify",
+            "targetId": 250,
+            "liveSignals": 2,
+            "actions": 12,
+            "finalStateSha256": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58"
+          },
+          {
+            "count": 500,
+            "renderer": "react",
+            "pass": "verify",
+            "targetId": 250,
+            "liveSignals": 2,
+            "actions": 12,
+            "finalStateSha256": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58"
+          }
+        ]
+      }
+    }
+  },
+  "windowTimestamps": [
+    "2026-12-03T07:00:36+01:00",
+    "2026-12-03T07:01:11+01:00",
+    "2026-12-03T07:01:45+01:00"
+  ],
+  "modeOrder": {
+    "forward": [
+      "lean-ready",
+      "integrated-ready",
+      "integrated-dense"
+    ],
+    "reverse": [
+      "integrated-dense",
+      "integrated-ready",
+      "lean-ready"
+    ]
+  },
+  "verificationDigest": "6ad1f765135882272696153885ba7b0bcb55113720046a62f4ddb37dd0f22b58",
+  "timingDigest": "179f9cd7c5b1b0b04241eac87ba140c9aadc16eab1f0c07b2a3cae379cb21ee0",
+  "cases": 12,
+  "samplesPerAction": 12,
+  "retainedActionSamples": 864,
+  "retainedNoopSamples": 144,
+  "summaryRows": 540,
+  "ratioRows": 1080,
+  "fetchedWasmLimitation": "Todo replay did not record response-byte hashes. Verified archived generated/bundled Wasm and HTML-to-loader-to-Wasm URL; cannot independently attest bytes fetched during either timing window."
+}

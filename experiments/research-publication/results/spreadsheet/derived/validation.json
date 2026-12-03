@@ -1,0 +1,58 @@
+{
+  "prepared_members": 699,
+  "prepared_sha256": "b9afb113e7920906ed305a6b223c2f90f230b1342e5ab4a4d5821ec539e9cd22",
+  "raw_files": 13,
+  "raw_sha256": {
+    "forward/integrated-dense.browser.json": "1ad4c5e1274fd8407ff2336285819fd58f461f0ef055d5fcaf8d1b468a9f0c8b",
+    "forward/integrated-ready.browser.json": "f7cac761b1e29aa29e5284cdfe74e022f1aad65e40f35e8ba1556b1d54549b8b",
+    "forward/lean-ready.browser.json": "14113d402aea30660f944182eb4e810bbf926b7c406de253edc7f1bca4b522c2",
+    "forward/modes.txt": "5b3661e2104650ca3c8fae4bcd22fca208977db8a4005c79cf1de00e83d0b81a",
+    "forward/native.json": "d7b451c38254e2f6e11c427c30fde3b5eb1960852cb4893a9ec8cb5ed607d9a8",
+    "forward/node.json": "efbadc6f9e15838939814d7008db21e72cf3c1c759b090be26e5b2da5e83379b",
+    "reverse/integrated-dense.browser.json": "43509c250ac81c938a8d780cf45e4244e600a3d8fe8d6806bedad6708c4e3c38",
+    "reverse/integrated-ready.browser.json": "40fe2a9016409787de5b29a45038fcc517ca691b9a134da043860fd2ce99f831",
+    "reverse/lean-ready.browser.json": "dc963f41852fda2c05c80b376a7ea75a85153aa8b992634f16e98260a5c882ca",
+    "reverse/modes.txt": "45bcf80dd3fd1acfd9cac4c023d5ae608ed8ebf93b60b3bc1ddf043b4a28beb9",
+    "reverse/native.json": "b648594395e2e418f53fa2f0356770c413a7ee72fe9b3cd224e21885baea1a27",
+    "reverse/node.json": "2069084e03d008376bdcaf90f42386f4ec19266f8925330582da7afc7d032390",
+    "timing-window.log": "0f048d7ba58b551e040e4e86dbf70c20a67bbf119a8148b2cbdd0f3572a22ce8"
+  },
+  "fixtures": {
+    "128-dense.bin": "821b3f02e72da805575fda6dcf007f5992be0e7ecd64a540196016d387991f88",
+    "128-sparse.bin": "e530642d88a94deda8c41e2aca18c3b5fc26b36e030120c0981260f82695c384",
+    "128-switch.bin": "1130c8210d8b6532e6ffed47098ce500e0d0e20e91bd5a8927ebfc49b6146cac",
+    "128-churn.bin": "c13938f1f33cee0d5c0f95e9703cc01a56d999cabc05e8a9fae72b814129101c",
+    "128-diamond.bin": "5b215f3fe822af18cfb67a16e66353f83ecffba3975adfb7d305896bf86cc400",
+    "1280-dense.bin": "63b5fcdb0f3573bc24d5a7d12c26afc54a85405ad161642aab82598d50fdc85e",
+    "1280-sparse.bin": "8074dddad3617ba9fc5b982ccb85fa7b64944e05532f127b5b6e5585875af591",
+    "1280-switch.bin": "7dfb65f3ed4ec8907d4f0dbd7af9085db5e137fd76e3764f984cbc1a95323d51",
+    "1280-churn.bin": "23a46ce6850c633b9a713f245d2e4d2e25a6d97905355c024ecf881ced29b2bb",
+    "1280-diamond.bin": "d5423658c139d38d3c18eaf585a6758e1c866b977e8d5aa17463045546ce3852"
+  },
+  "native_verified_cases": 60,
+  "node_oracle": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+  "browser_oracle": "3baa0569db7e1339595e6a41deb8d3f9bf65d74a101d5d77c76e27a6acc6ce31",
+  "node_events_per_engine_and_phase": 970,
+  "node_lifetimes_per_engine_and_phase": 20,
+  "browser_batches_per_engine_and_bundle": 344,
+  "warm_samples_per_distribution": 21,
+  "distributions": 860,
+  "ratios": 2040,
+  "order_effects": 860,
+  "serial_start_times": {
+    "forward": [
+      "2026-12-03T06:00:36.249186+00:00",
+      "2026-12-03T06:00:36.658000+00:00",
+      "2026-12-03T06:00:37.433000+00:00",
+      "2026-12-03T06:00:40.203000+00:00",
+      "2026-12-03T06:00:42.763000+00:00"
+    ],
+    "reverse": [
+      "2026-12-03T06:01:11.165404+00:00",
+      "2026-12-03T06:01:11.496000+00:00",
+      "2026-12-03T06:01:12.223000+00:00",
+      "2026-12-03T06:01:14.773000+00:00",
+      "2026-12-03T06:01:17.401000+00:00"
+    ]
+  }
+}

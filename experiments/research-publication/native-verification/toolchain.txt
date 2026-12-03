@@ -1,0 +1,73 @@
+2.5.2
+5.3.0
+3.20.2
+gcc (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Linux dev 6.12.117+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.117-1 (2026-11-12) x86_64 GNU/Linux
+alcotest
+astring
+base-bigarray
+base-domains
+base-effects
+base-nnp
+base-threads
+base-unix
+cmdliner
+dune
+fmt
+menhir
+menhirCST
+menhirLib
+menhirSdk
+ocaml
+ocaml-base-compiler
+ocaml-compiler
+ocaml-config
+ocaml-options-vanilla
+ocaml-syntax-shims
+ocamlbuild
+ocamlfind
+re
+stdlib-shims
+topkg
+uutf
+yojson
+# Packages matching: installed
+# Name                # Version
+alcotest              1.9.1
+astring               0.8.5
+base-bigarray         base
+base-domains          base
+base-effects          base
+base-nnp              base
+base-threads          base
+base-unix             base
+cmdliner              2.1.2
+dune                  3.20.2
+fmt                   0.11.0
+menhir                20250912
+menhirCST             20250912
+menhirLib             20250912
+menhirSdk             20250912
+ocaml                 5.3.0
+ocaml-base-compiler   5.3.0
+ocaml-compiler        5.3.0
+ocaml-config          3
+ocaml-options-vanilla 1
+ocaml-syntax-shims    1.0.0
+ocamlbuild            0.16.1
+ocamlfind             1.9.8
+re                    1.14.0
+stdlib-shims          0.3.0
+topkg                 1.1.1
+uutf                  1.0.4
+yojson                3.0.0
+v24.21.0
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)
+Copyright (C) 2025 the Emscripten authors (see AUTHORS.txt)
+This is free and open source software under the MIT license.
+There is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+

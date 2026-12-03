@@ -1,5 +1,9 @@
 # Local consolidated research candidate
 
+The later [local research publication candidate](../research-publication/README.md)
+keeps this general profile and adds a separate explicit dense profile.
+The measurements below remain historical evidence for this original candidate.
+
 This branch is a local consolidation, not a published default or a
 release recommendation. It retains both previously reviewed histories.
 

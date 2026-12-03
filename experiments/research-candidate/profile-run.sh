@@ -2,13 +2,17 @@
 # Local-only profile. No compiler or runtime defaults are changed.
 set -euo pipefail
 if (( $# < 2 )); then
-    echo "Usage: $0 ready|delta|scan COMMAND [ARGS...]" >&2
+    echo "Usage: $0 ready|delta|scan|dense COMMAND [ARGS...]" >&2
     exit 2
 fi
+scalar=off
+fusion=0
+tail=0
 case "$1" in
     ready) scheduler=4 ;;
     delta) scheduler=3 ;;
     scan) scheduler=0 ;;
+    dense) scheduler=4; scalar=int; fusion=1; tail=1 ;;
     *) echo "Unknown local profile: $1" >&2; exit 2 ;;
 esac
 shift
@@ -29,6 +33,9 @@ export RIZZO_REUSE_MODE="${RIZZO_REUSE_MODE-hybrid}"
 export RIZZO_PERCEUS="${RIZZO_PERCEUS-off}"
 export RIZZO_LIST_PERFORMANCE="${RIZZO_LIST_PERFORMANCE-both}"
 export RIZZO_TYPED_BACKEND="${RIZZO_TYPED_BACKEND-off}"
+export RIZZO_SCALAR_CONTINUATIONS="${RIZZO_SCALAR_CONTINUATIONS-$scalar}"
+export RZ_HEAP_DELAY_FUSION="${RZ_HEAP_DELAY_FUSION-$fusion}"
+export RZ_HEAP_TAIL_REPLACEMENT="${RZ_HEAP_TAIL_REPLACEMENT-$tail}"
 # HO is deliberately not given a value here. The force-included policy
 # decides after the C command-line flags have been resolved.
 export RZ_CANDIDATE_REAL_GCC=$(command -v gcc)

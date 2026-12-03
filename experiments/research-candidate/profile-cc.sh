@@ -8,7 +8,7 @@ esac
 flags=(-include "$RZ_CANDIDATE_HO_HEADER")
 # Avoid duplicate definitions from generated build commands. An explicit
 # C argument wins; environment values remain selectable per switch.
-for name in RZ_HEAP_SCHEDULER RZ_HEAP_DESTINATION RZ_HEAP_DEFER_BLOCKS RZ_HEAP_STABLE_TAIL RZ_HEAP_CHANNEL_HEADS RZ_HEAP_DESTINATION_HO; do
+for name in RZ_HEAP_SCHEDULER RZ_HEAP_DESTINATION RZ_HEAP_DEFER_BLOCKS RZ_HEAP_STABLE_TAIL RZ_HEAP_CHANNEL_HEADS RZ_HEAP_DESTINATION_HO RZ_HEAP_DELAY_FUSION RZ_HEAP_TAIL_REPLACEMENT; do
     [[ -v $name ]] || continue
     explicit=0
     previous=
