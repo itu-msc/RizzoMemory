@@ -62,9 +62,10 @@ def prepare(a):
     assert not d.exists() and not a.output.exists()
     ref = m.read_json(REF)
     meta = metadata()
-    assert all(meta[k]==ref[k] for k in meta), "Count reference provenance mismatch"
+    assert all(meta[k]==ref[k] for k in meta if k != "revision"), "Count reference provenance mismatch"
     d.mkdir(parents=True)
-    result = {**meta, "phase":"prepared", "count_reference_sha256":m.sha(REF),
+    result = {**meta, "phase":"prepared", "count_reference_revision":ref["revision"],
+              "count_reference_sha256":m.sha(REF),
               "commands":[], "fixtures":{}}
     tracked = [REF,Path(__file__),HERE/"non-perceus-probe.py",
                m.HERE/"compiler-matrix.py",probe.COMPILER,
@@ -152,13 +153,19 @@ def prepare(a):
     save(d/"manifest.json",result)
     save(a.output,result)
 
+def verified_manifest(d):
+    manifest=json.loads((d/"manifest.json").read_text())
+    assert manifest["phase"]=="prepared"
+    meta=metadata()
+    assert all(meta[k]==manifest[k] for k in meta if k != "revision"), "Prepared provenance mismatch"
+    assert m.sha(REF)==manifest["count_reference_sha256"], "Count reference changed"
+    assert all(m.sha(Path(p))==h for p,h in manifest["file_hashes"].items()), "Prepared files changed"
+    return manifest
+
 def measure(a):
     d=a.directory.resolve()
     assert not a.output.exists()
-    manifest=json.loads((d/"manifest.json").read_text())
-    assert manifest["phase"]=="prepared"
-    assert all(metadata()[k]==manifest[k] for k in metadata())
-    assert all(m.sha(Path(p))==h for p,h in manifest["file_hashes"].items()), "Prepared files changed"
+    manifest=verified_manifest(d)
     assert a.cpu in os.sched_getaffinity(0)
     assert a.pairs>=2 and a.pairs%2==0 and a.iterations>0 and a.batch>0
     ref=m.read_json(REF)
@@ -172,6 +179,7 @@ def measure(a):
     if a.case: assert set(a.case)=={case for _,_,case,_ in cases}, "Unknown case"
     result={"phase":"timing","prepared_manifest_sha256":m.sha(d/"manifest.json"),
             "count_reference_sha256":m.sha(REF),"metadata":metadata(),
+            "prepared_revision":manifest["revision"],
             "options":{"cpu":a.cpu,"pairs":a.pairs,"fixtures":a.fixture,
                        "cases":a.case,"variants":a.variant,
                        "iterations":a.iterations,"batch":a.batch},
@@ -214,6 +222,8 @@ def main():
     sub=p.add_subparsers(dest="action",required=True)
     prep=sub.add_parser("prepare",help="Compile and verify only; do not read clocks")
     timed=sub.add_parser("run",help="Explicit timed phase, in a coordinated quiet window")
+    verify=sub.add_parser("verify",help="Verify prepared file hashes without timing")
+    verify.add_argument("--directory",required=True,type=Path)
     for q in (prep,timed):
         q.add_argument("--directory",required=True,type=Path)
         q.add_argument("--output",required=True,type=Path)
@@ -227,6 +237,9 @@ def main():
     a=p.parse_args()
     if a.action=="prepare":
         prepare(a)
+    elif a.action=="verify":
+        manifest=verified_manifest(a.directory.resolve())
+        print(f"Verified {len(manifest['file_hashes'])} files from {manifest['revision']}")
     else:
         a.fixture=a.fixture or ["perceus","dashboard"]
         a.variant=a.variant or list(MODES[1:])

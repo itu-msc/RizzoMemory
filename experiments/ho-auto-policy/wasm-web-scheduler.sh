@@ -13,16 +13,36 @@ export RZ_HEAP_SCHEDULER=4
 unset RIZZO_SCHEDULER RIZZO_REUSE_MODE RIZZO_PERCEUS RIZZO_TYPED_BACKEND RIZZO_LIST_PERFORMANCE EMCC_CFLAGS
 # Preserve the original directories. Use the same relative paths as npm
 # because Wasm assertions and generated C can include build paths.
-d=$(mktemp -d)
-mv web/.build "$d/build"
-mv web/src/generated "$d/generated"
+d=$(mktemp -d "$root/web/.ho-backup.XXXXXX")
+dirs=(web/.build web/src/generated)
 restore() {
-    rm -rf web/.build web/src/generated
-    mv "$d/build" web/.build
-    mv "$d/generated" web/src/generated
-    rm -rf "$d"
+    status=$?
+    trap - EXIT
+    set +e
+    failed=0
+    for path in "${dirs[@]}"; do
+        if [[ -e "$d/$path" || -L "$d/$path" ]]; then
+            rm -rf -- "$path" && mv -- "$d/$path" "$path" || failed=1
+        elif [[ -f "$d/$path.absent" ]]; then
+            rm -rf -- "$path" || failed=1
+        fi
+    done
+    if (( failed )); then
+        printf 'Restore incomplete; originals retained at %s\n' "$d" >&2
+        exit 1
+    fi
+    rm -rf -- "$d"
+    exit "$status"
 }
 trap restore EXIT
+for path in "${dirs[@]}"; do
+    mkdir -p "$d/$(dirname "$path")"
+    if [[ -e "$path" || -L "$path" ]]; then
+        mv -- "$path" "$d/$path"
+    else
+        touch "$d/$path.absent"
+    fi
+done
 unset SHEET_BUILD_DIR SHEET_GENERATED_DIR
 for cfg in default combined; do
     if [[ $cfg == combined ]]; then

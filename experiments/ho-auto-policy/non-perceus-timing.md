@@ -1,7 +1,10 @@
 # Baseline micro-optimization timing preparation
 
-The native timing binaries are prepared at
-`/tmp/rizzo-non-perceus-timing-5bb255b`. No timing has been collected.
+The original native timing binaries were prepared at
+`/tmp/rizzo-non-perceus-timing-5bb255b`. The original manifest and
+recorded timing results are historical evidence. The runner has since
+changed to permit replay across evidence-only commits, so prepare a fresh
+directory before timing. The fresh preparation phase takes no samples.
 
 All nine O3 binaries passed their original native semantic oracles
 on all 57 fixture/variant combinations. Preparation also ran 57 O3
@@ -40,11 +43,17 @@ sample, and retains all raw samples, per-event samples, pair orders
 and paired ratios. It verifies the prepared file hashes before and
 after the timed run.
 
-Only after agreement on a quiet window:
+First prepare and verify in a fresh directory, then run only after
+agreement on a quiet window:
 
 ```sh
+python3 experiments/ho-auto-policy/non-perceus-timing.py prepare \
+  --directory /tmp/rizzo-non-perceus-timing-rebuilt \
+  --output /tmp/rizzo-non-perceus-timing-rebuilt.json
+python3 experiments/ho-auto-policy/non-perceus-timing.py verify \
+  --directory /tmp/rizzo-non-perceus-timing-rebuilt
 python3 experiments/ho-auto-policy/non-perceus-timing.py run \
-  --directory /tmp/rizzo-non-perceus-timing-5bb255b \
+  --directory /tmp/rizzo-non-perceus-timing-rebuilt \
   --output experiments/ho-auto-policy/non-perceus-timing-results.json \
   --cpu 4 --pairs 12
 ```
@@ -58,14 +67,10 @@ strongest for integer map and the recurrent dashboard fold. Append and
 reverse are controls with zero saturated application hits. Do not
 compare ratios across runs to infer a paired comparison.
 
-If the temporary prepared directory is gone, reproduce with a new
-directory and manifest path:
-
-```sh
-python3 experiments/ho-auto-policy/non-perceus-timing.py prepare \
-  --directory /tmp/rizzo-non-perceus-timing-rebuilt \
-  --output /tmp/rizzo-non-perceus-timing-rebuilt.json
-```
+The runner checks the compiler, runtime and fixture hashes rather than
+requiring the working checkout to have the archived count revision. It
+records the count reference, preparation and timing revisions separately.
+The recorded hashes of the prepared runner and inputs must still match.
 
 ## Cost tradeoffs
 
