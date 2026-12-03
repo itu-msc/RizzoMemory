@@ -1,0 +1,794 @@
+{
+  "scratch": "/tmp/rizzo-stable-dispatch.9KD73z",
+  "cumulative_B": "/tmp/rizzo-tail-overhead.agnsXw",
+  "oracle": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+  "native_cases_per_artifact": 10,
+  "node_events_per_artifact": 970,
+  "node_lifetimes_per_artifact": 20,
+  "builds": {
+    "ready-f1-b": {
+      "generated_c": "a9ac4bafa9e92e05b34345ca3e9ad2863a385207123f3b0c613863e8cba57af9",
+      "heap_h": "88ccbd5e4e21d3e953c031d48508cd57f4a22ad2eeee087ca7fd31641f56b91c",
+      "native": {
+        "counted": {
+          "sha256": "08811d365a90c7c38972cd8170678d79897459a68df66ef2a0de7222331e75dc",
+          "bytes": 65528
+        },
+        "production": {
+          "sha256": "631169bb9c06f0d3b62963b8af990be8e1f978c5214abadad066c9f04ef8900e",
+          "bytes": 64264
+        }
+      },
+      "wasm": {
+        "spreadsheet-counted.mjs": {
+          "sha256": "78ccb8737b4898687039fa25a78fc6a585fad819f6557e95d784a5990c95f4b9",
+          "bytes": 68836
+        },
+        "spreadsheet-counted.wasm": {
+          "sha256": "311cea9ce97641217a652bcaab604fb4981560da4f34193793c44fb67c827e78",
+          "bytes": 60782
+        },
+        "spreadsheet.mjs": {
+          "sha256": "762327ef24f997d79d6c736ecfd71d4fc13d2bdb9497cf30aa1dc2d625fa5979",
+          "bytes": 68027
+        },
+        "spreadsheet.wasm": {
+          "sha256": "110d37494a65a3983563ed6053e1632892c167deb9e67c700fb1a529626ac513",
+          "bytes": 56601
+        }
+      }
+    },
+    "ready-f1-direct": {
+      "generated_c": "a9ac4bafa9e92e05b34345ca3e9ad2863a385207123f3b0c613863e8cba57af9",
+      "heap_h": "4e0de1ffb2301f599488893f49de9f9aedb43fded5c9aa7141faffec0ccaf23e",
+      "native": {
+        "counted": {
+          "sha256": "1e51bc1de3063bd19536e2dc3929bbe3121d4a71e9c767798d271742df09b803",
+          "bytes": 69664
+        },
+        "production": {
+          "sha256": "f201159d9aa3c7de310c27c5e9df97f643133b2f6dbd1f0bd66cfae286ab3568",
+          "bytes": 64296
+        }
+      },
+      "wasm": {
+        "spreadsheet-counted.mjs": {
+          "sha256": "78ccb8737b4898687039fa25a78fc6a585fad819f6557e95d784a5990c95f4b9",
+          "bytes": 68836
+        },
+        "spreadsheet-counted.wasm": {
+          "sha256": "689d2aac24dcec42bf49d472c06ae16d3bab09f6a40e53a1b76667e1353d17c2",
+          "bytes": 61086
+        },
+        "spreadsheet.mjs": {
+          "sha256": "762327ef24f997d79d6c736ecfd71d4fc13d2bdb9497cf30aa1dc2d625fa5979",
+          "bytes": 68027
+        },
+        "spreadsheet.wasm": {
+          "sha256": "7fc9f0e6a0bad151b2f950ea285f97fdaef540513dbff72449f399ce7658cd28",
+          "bytes": 56848
+        }
+      }
+    },
+    "scan-f1-b": {
+      "generated_c": "a9ac4bafa9e92e05b34345ca3e9ad2863a385207123f3b0c613863e8cba57af9",
+      "heap_h": "88ccbd5e4e21d3e953c031d48508cd57f4a22ad2eeee087ca7fd31641f56b91c",
+      "native": {
+        "counted": {
+          "sha256": "9a9869e8570f1b6711fda59f1467971c90ae5dafd413742640aa9fca0cb0d366",
+          "bytes": 84528
+        },
+        "production": {
+          "sha256": "3ae30c8a22401f639d820d52085a7b99052f4eae579f9ac221904679967deeb2",
+          "bytes": 79472
+        }
+      },
+      "wasm": {
+        "spreadsheet-counted.mjs": {
+          "sha256": "78ccb8737b4898687039fa25a78fc6a585fad819f6557e95d784a5990c95f4b9",
+          "bytes": 68836
+        },
+        "spreadsheet-counted.wasm": {
+          "sha256": "9919a0ff601179d3cd8c2865d14824f81279bf72b36f3bf83488d96290f9e201",
+          "bytes": 45408
+        },
+        "spreadsheet.mjs": {
+          "sha256": "762327ef24f997d79d6c736ecfd71d4fc13d2bdb9497cf30aa1dc2d625fa5979",
+          "bytes": 68027
+        },
+        "spreadsheet.wasm": {
+          "sha256": "5d90dc160e266f39e0a0abafe65675e38629184ed33fd1691e16f13b4fd498e6",
+          "bytes": 43387
+        }
+      }
+    },
+    "scan-f1-direct": {
+      "generated_c": "a9ac4bafa9e92e05b34345ca3e9ad2863a385207123f3b0c613863e8cba57af9",
+      "heap_h": "4e0de1ffb2301f599488893f49de9f9aedb43fded5c9aa7141faffec0ccaf23e",
+      "native": {
+        "counted": {
+          "sha256": "e83157618af7dce1db9cad3abd9dbfb9086b3df122cf291fc1ba3516d4128aaa",
+          "bytes": 84528
+        },
+        "production": {
+          "sha256": "74a700cce4f08716542168597cfac73daf88bd7eb4fd386d82bee0892d7aed8e",
+          "bytes": 79472
+        }
+      },
+      "wasm": {
+        "spreadsheet-counted.mjs": {
+          "sha256": "78ccb8737b4898687039fa25a78fc6a585fad819f6557e95d784a5990c95f4b9",
+          "bytes": 68836
+        },
+        "spreadsheet-counted.wasm": {
+          "sha256": "d48b3dc296a48fcb8fe19e91244faad6cc9bc4eed1ac1e5ed1e67221453ca100",
+          "bytes": 45420
+        },
+        "spreadsheet.mjs": {
+          "sha256": "762327ef24f997d79d6c736ecfd71d4fc13d2bdb9497cf30aa1dc2d625fa5979",
+          "bytes": 68027
+        },
+        "spreadsheet.wasm": {
+          "sha256": "5237831986138670fde6af84897b224faddac11ceb2252213b14cc2de9171d9d",
+          "bytes": 43372
+        }
+      }
+    },
+    "delta-f1-b": {
+      "generated_c": "a9ac4bafa9e92e05b34345ca3e9ad2863a385207123f3b0c613863e8cba57af9",
+      "heap_h": "88ccbd5e4e21d3e953c031d48508cd57f4a22ad2eeee087ca7fd31641f56b91c",
+      "native": {
+        "counted": {
+          "sha256": "99c3a3e1b32d99710b09ea5ba8f9d217bd4fcc661d984c981016e1ca8d00707c",
+          "bytes": 60752
+        },
+        "production": {
+          "sha256": "929649cedcdf010b1c9e7de623437ef1e1da24d09625241d18763dae5363edc8",
+          "bytes": 59864
+        }
+      },
+      "wasm": {
+        "spreadsheet-counted.mjs": {
+          "sha256": "78ccb8737b4898687039fa25a78fc6a585fad819f6557e95d784a5990c95f4b9",
+          "bytes": 68836
+        },
+        "spreadsheet-counted.wasm": {
+          "sha256": "e44a1b6d31d9b2f92e06cc03f4a16cd0d11011bc494d6409bfb3c0b55193a9bd",
+          "bytes": 53686
+        },
+        "spreadsheet.mjs": {
+          "sha256": "762327ef24f997d79d6c736ecfd71d4fc13d2bdb9497cf30aa1dc2d625fa5979",
+          "bytes": 68027
+        },
+        "spreadsheet.wasm": {
+          "sha256": "bf1eb5bccf3e8d56f7cf4b2f438384a26f71598aa227d3f93be5393922a00a1f",
+          "bytes": 53065
+        }
+      }
+    },
+    "delta-f1-direct": {
+      "generated_c": "a9ac4bafa9e92e05b34345ca3e9ad2863a385207123f3b0c613863e8cba57af9",
+      "heap_h": "4e0de1ffb2301f599488893f49de9f9aedb43fded5c9aa7141faffec0ccaf23e",
+      "native": {
+        "counted": {
+          "sha256": "9fb478d420382b1d51bd2d40d7192a6d67ea9e25f05c6b3c094b3c61135f9871",
+          "bytes": 60792
+        },
+        "production": {
+          "sha256": "fe752ad81f505e172918156483c434428689e37c7ec1c48856caa9b89cc31e9d",
+          "bytes": 59896
+        }
+      },
+      "wasm": {
+        "spreadsheet-counted.mjs": {
+          "sha256": "78ccb8737b4898687039fa25a78fc6a585fad819f6557e95d784a5990c95f4b9",
+          "bytes": 68836
+        },
+        "spreadsheet-counted.wasm": {
+          "sha256": "1e2962750821a75955b2085a816aeedef4d5734b074a81dca32765651ccf4b15",
+          "bytes": 54192
+        },
+        "spreadsheet.mjs": {
+          "sha256": "762327ef24f997d79d6c736ecfd71d4fc13d2bdb9497cf30aa1dc2d625fa5979",
+          "bytes": 68027
+        },
+        "spreadsheet.wasm": {
+          "sha256": "9ad60138357b7f280daf9a75eecfdb55a0870bc75d9903614e6eb874b8a1391e",
+          "bytes": 53485
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "128/dense",
+      "retention_hits": 1664,
+      "allocations": 39,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "128/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "128/switch",
+      "retention_hits": 0,
+      "allocations": 1184,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "128/churn",
+      "retention_hits": 0,
+      "allocations": 1065,
+      "rc_mutations": 3914,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "128/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "1280/dense",
+      "retention_hits": 16640,
+      "allocations": 39,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "1280/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "1280/switch",
+      "retention_hits": 0,
+      "allocations": 1184,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "1280/churn",
+      "retention_hits": 0,
+      "allocations": 1080,
+      "rc_mutations": 3936,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "case": "1280/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "128/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "128/dense",
+      "retention_hits": 1664,
+      "allocations": 39,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "128/switch",
+      "retention_hits": 0,
+      "allocations": 1184,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "128/churn",
+      "retention_hits": 0,
+      "allocations": 1065,
+      "rc_mutations": 3914,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "128/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "1280/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "1280/dense",
+      "retention_hits": 16640,
+      "allocations": 39,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "1280/switch",
+      "retention_hits": 0,
+      "allocations": 1184,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "1280/churn",
+      "retention_hits": 0,
+      "allocations": 1080,
+      "rc_mutations": 3936,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "case": "1280/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "128/dense",
+      "retention_hits": 1664,
+      "allocations": 39,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "128/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "128/switch",
+      "retention_hits": 0,
+      "allocations": 1152,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "128/churn",
+      "retention_hits": 0,
+      "allocations": 1042,
+      "rc_mutations": 3914,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "128/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "1280/dense",
+      "retention_hits": 16640,
+      "allocations": 39,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "1280/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "1280/switch",
+      "retention_hits": 0,
+      "allocations": 1152,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "1280/churn",
+      "retention_hits": 0,
+      "allocations": 1056,
+      "rc_mutations": 3936,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "case": "1280/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "128/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "128/dense",
+      "retention_hits": 1664,
+      "allocations": 39,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "128/switch",
+      "retention_hits": 0,
+      "allocations": 1152,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "128/churn",
+      "retention_hits": 0,
+      "allocations": 1042,
+      "rc_mutations": 3914,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "128/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "1280/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "1280/dense",
+      "retention_hits": 16640,
+      "allocations": 39,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "1280/switch",
+      "retention_hits": 0,
+      "allocations": 1152,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "1280/churn",
+      "retention_hits": 0,
+      "allocations": 1056,
+      "rc_mutations": 3936,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "case": "1280/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "128/dense",
+      "retention_hits": 1664,
+      "allocations": 43,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "128/sparse",
+      "retention_hits": 0,
+      "allocations": 1457,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "128/switch",
+      "retention_hits": 0,
+      "allocations": 1185,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "128/churn",
+      "retention_hits": 0,
+      "allocations": 1066,
+      "rc_mutations": 3914,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "128/diamond",
+      "retention_hits": 0,
+      "allocations": 1665,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "1280/dense",
+      "retention_hits": 16640,
+      "allocations": 47,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "1280/sparse",
+      "retention_hits": 0,
+      "allocations": 1457,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "1280/switch",
+      "retention_hits": 0,
+      "allocations": 1185,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "1280/churn",
+      "retention_hits": 0,
+      "allocations": 1081,
+      "rc_mutations": 3936,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "case": "1280/diamond",
+      "retention_hits": 0,
+      "allocations": 1665,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "128/sparse",
+      "retention_hits": 0,
+      "allocations": 1457,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "128/dense",
+      "retention_hits": 1664,
+      "allocations": 42,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "128/switch",
+      "retention_hits": 0,
+      "allocations": 1184,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "128/churn",
+      "retention_hits": 0,
+      "allocations": 1065,
+      "rc_mutations": 3914,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "128/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "1280/sparse",
+      "retention_hits": 0,
+      "allocations": 1456,
+      "rc_mutations": 6160,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "1280/dense",
+      "retention_hits": 16640,
+      "allocations": 43,
+      "rc_mutations": 169,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "1280/switch",
+      "retention_hits": 0,
+      "allocations": 1184,
+      "rc_mutations": 4864,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "1280/churn",
+      "retention_hits": 0,
+      "allocations": 1080,
+      "rc_mutations": 3936,
+      "all_count_records_equal_except_actual_destination_operations": true
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "case": "1280/diamond",
+      "retention_hits": 0,
+      "allocations": 1664,
+      "rc_mutations": 7040,
+      "all_count_records_equal_except_actual_destination_operations": true
+    }
+  ],
+  "graph": [
+    {
+      "scheduler": "ready",
+      "target": "native",
+      "events": 48,
+      "direct_publications": 21120,
+      "descriptor_refresh_skips": 21120,
+      "survivor_attach_skips": 21120
+    },
+    {
+      "scheduler": "ready",
+      "target": "wasm",
+      "events": 48,
+      "direct_publications": 21120,
+      "descriptor_refresh_skips": 21120,
+      "survivor_attach_skips": 21120
+    },
+    {
+      "scheduler": "scan",
+      "target": "native",
+      "events": 48,
+      "direct_publications": 21120,
+      "descriptor_refresh_skips": 0,
+      "survivor_attach_skips": 0
+    },
+    {
+      "scheduler": "scan",
+      "target": "wasm",
+      "events": 48,
+      "direct_publications": 21120,
+      "descriptor_refresh_skips": 0,
+      "survivor_attach_skips": 0
+    },
+    {
+      "scheduler": "delta",
+      "target": "native",
+      "events": 48,
+      "direct_publications": 21120,
+      "descriptor_refresh_skips": 21120,
+      "survivor_attach_skips": 21120
+    },
+    {
+      "scheduler": "delta",
+      "target": "wasm",
+      "events": 48,
+      "direct_publications": 21120,
+      "descriptor_refresh_skips": 21120,
+      "survivor_attach_skips": 21120
+    }
+  ]
+}

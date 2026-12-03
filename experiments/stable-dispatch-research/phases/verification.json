@@ -1,0 +1,846 @@
+{
+  "manifest": "d3c12b5988a1b1191b9ca822fe4415cd46c89ac30c34f2f40f072ab053feeeef",
+  "mode": "verify",
+  "cases": {
+    "128-churn.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          848,
+          178,
+          218,
+          169,
+          201
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "counts": {
+          "formulaValue": 169,
+          "enqueueDependents": 178,
+          "recompute": 169,
+          "storeValue": 186,
+          "propagate": 32,
+          "applyAction": 72,
+          "addEdge": 23,
+          "removeEdge": 17,
+          "edgeVisits": 178,
+          "enqueues": 146
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      }
+    },
+    "128-dense.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          6721,
+          1677,
+          1677,
+          1664,
+          1677
+        ],
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "counts": {
+          "formulaValue": 1664,
+          "enqueueDependents": 1677,
+          "recompute": 1664,
+          "storeValue": 1664,
+          "propagate": 13,
+          "applyAction": 13,
+          "addEdge": 0,
+          "removeEdge": 0,
+          "edgeVisits": 1664,
+          "enqueues": 1664
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      }
+    },
+    "128-diamond.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          1472,
+          320,
+          320,
+          256,
+          320
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "counts": {
+          "formulaValue": 256,
+          "enqueueDependents": 320,
+          "recompute": 256,
+          "storeValue": 256,
+          "propagate": 64,
+          "applyAction": 64,
+          "addEdge": 0,
+          "removeEdge": 0,
+          "edgeVisits": 320,
+          "enqueues": 256
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      }
+    },
+    "128-sparse.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          1296,
+          280,
+          280,
+          224,
+          280
+        ],
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "counts": {
+          "formulaValue": 224,
+          "enqueueDependents": 280,
+          "recompute": 224,
+          "storeValue": 224,
+          "propagate": 60,
+          "applyAction": 68,
+          "addEdge": 0,
+          "removeEdge": 0,
+          "edgeVisits": 280,
+          "enqueues": 224
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      }
+    },
+    "128-switch.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          1056,
+          224,
+          224,
+          160,
+          224
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "counts": {
+          "formulaValue": 160,
+          "enqueueDependents": 187,
+          "recompute": 160,
+          "storeValue": 160,
+          "propagate": 96,
+          "applyAction": 96,
+          "addEdge": 32,
+          "removeEdge": 32,
+          "edgeVisits": 160,
+          "enqueues": 128
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      }
+    },
+    "1280-churn.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          856,
+          180,
+          220,
+          172,
+          204
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "counts": {
+          "formulaValue": 172,
+          "enqueueDependents": 180,
+          "recompute": 172,
+          "storeValue": 188,
+          "propagate": 32,
+          "applyAction": 72,
+          "addEdge": 24,
+          "removeEdge": 16,
+          "edgeVisits": 180,
+          "enqueues": 148
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      }
+    },
+    "1280-dense.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          66625,
+          16653,
+          16653,
+          16640,
+          16653
+        ],
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "counts": {
+          "formulaValue": 16640,
+          "enqueueDependents": 16653,
+          "recompute": 16640,
+          "storeValue": 16640,
+          "propagate": 13,
+          "applyAction": 13,
+          "addEdge": 0,
+          "removeEdge": 0,
+          "edgeVisits": 16640,
+          "enqueues": 16640
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 12,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      }
+    },
+    "1280-diamond.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          1472,
+          320,
+          320,
+          256,
+          320
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "counts": {
+          "formulaValue": 256,
+          "enqueueDependents": 320,
+          "recompute": 256,
+          "storeValue": 256,
+          "propagate": 64,
+          "applyAction": 64,
+          "addEdge": 0,
+          "removeEdge": 0,
+          "edgeVisits": 320,
+          "enqueues": 256
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      }
+    },
+    "1280-sparse.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          1296,
+          280,
+          280,
+          224,
+          280
+        ],
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "counts": {
+          "formulaValue": 224,
+          "enqueueDependents": 280,
+          "recompute": 224,
+          "storeValue": 224,
+          "propagate": 60,
+          "applyAction": 68,
+          "addEdge": 0,
+          "removeEdge": 0,
+          "edgeVisits": 280,
+          "enqueues": 224
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 64,
+        "verifiedResetBatches": 1,
+        "disposed": true
+      }
+    },
+    "1280-switch.bin": {
+      "baseline": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "markers": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "counts": {
+        "scheduler": 4,
+        "flags": 11,
+        "counts": [
+          0,
+          1056,
+          224,
+          224,
+          160,
+          224
+        ],
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "js": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "js-counted": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "counts": {
+          "formulaValue": 160,
+          "enqueueDependents": 192,
+          "recompute": 160,
+          "storeValue": 160,
+          "propagate": 96,
+          "applyAction": 96,
+          "addEdge": 32,
+          "removeEdge": 32,
+          "edgeVisits": 160,
+          "enqueues": 128
+        },
+        "disposed": true
+      },
+      "wasm": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "wasm-named": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      },
+      "wasm-optimized": {
+        "verifiedBatches": 32,
+        "verifiedResetBatches": 2,
+        "disposed": true
+      }
+    }
+  }
+}
