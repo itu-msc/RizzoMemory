@@ -85,3 +85,18 @@ The interval fails the adoption criterion. Its isolated large dense gain is smal
 Keep this as a local research result. The contiguous activation phase has an O(k + H) repair bound and preserves immediate causal order, but the count reduction does not justify the added C logic. The drain model remains a separate unimplemented alternative, not an elapsed-performance result. Historical scan and delta measurements are from earlier windows. The approved publication branch remains at 8919591.
 
 The pre-timing Councils identified missing tracked logs and a scratch-manifest pin. Commit 5950b15 tracks the original logs, checks the scratch manifest against the repository copy and passes both preflights without taking new samples. Original timing reports and artifact hashes are unchanged.
+
+## Final independent review
+
+Both Councils reviewed the same commit `5311e611f3b0844ccd3cc28dadba515ea940bb91` against `8919591`.
+
+| Criterion | Astra | Sol |
+|---|---:|---:|
+| Workload, model and complexity | 2.0 | 2.0 |
+| C correctness and compatibility | 2.0 | 2.0 |
+| Regression coverage | 2.0 | 2.0 |
+| Evidence, counts and timing | 1.9 | 1.8 |
+| Decision and scope | 2.0 | 2.0 |
+| Total | 9.9 | 9.8 |
+
+Both approve the completed research and reject interval adoption. Neither found a material blocker. Both independently recomputed representative raw timing ratios and verified the prepared archive, timing reports and regression trace hashes. Astra found a rounding error in one forward native absolute median. The report now gives 0.677 ms instead of 0.678 ms. Its original raw measurement is 0.677495 ms; the ratio and derived results were already correct. The quiet-window log does not prove CPU exclusivity, and the archive is not a self-contained build environment. No new timing or product changes followed the review.
