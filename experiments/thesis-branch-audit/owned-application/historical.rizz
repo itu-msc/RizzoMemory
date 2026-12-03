@@ -1,0 +1,10 @@
+fun sum_items items : List Int -> Int =
+    match items with
+    | [] -> 0
+    | x :: xs -> x + sum_items xs
+
+fun recur c label items n =
+    (label + string_of_int (sum_items items + n)) :: (recur c label items |> wait c)
+fun start c n = recur c ("p" + string_of_int n + ":") [n,n+1] 0
+@effectful fun retain _ = 0
+fun entry _ = retain start

@@ -1,0 +1,17 @@
+fun invoke f x = f x
+fun finish label items decorator suffix x : String -> List Int -> (String -> String) -> String -> Int -> String =
+    decorator (label + string_of_int (list_fold add x items) + suffix)
+fun probe n =
+    let label = "p" + string_of_int n + ":" in
+    let items = [n,n+1] in
+    let mark = "!" + string_of_int n in
+    let decorator = fun text -> text + mark in
+    let unique = invoke (invoke (finish label items) decorator) "u" in
+    let first = invoke unique n in
+    let shared = invoke (finish label items) decorator in
+    let left = invoke shared "a" in
+    let right = invoke shared "b" in
+    let second = invoke left (n+1) in
+    let third = invoke right (n+2) in
+    first + "|" + second + "|" + third
+fun entry () = if probe 0 == "" then 1 else 0
