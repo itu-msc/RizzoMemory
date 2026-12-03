@@ -1,0 +1,10 @@
+Verified 698 fresh archive members and both compiler pins
+lean-ready source and artifact manifests match
+lean-ready Wasm SHA 102fd56a647c8b593def026051d0266218fa948cc8530005f19a3a656e649b03
+integrated-ready source and artifact manifests match
+integrated-ready full npm test exit 0
+integrated-ready Wasm SHA b7bcea7de805b6aa3065dc7277dd414efe0c3ed40a5392b3083d2559b5173ff7
+integrated-dense source and artifact manifests match
+integrated-dense full npm test exit 0
+integrated-dense Wasm SHA 40771191dc10e1507c9351d00391754919a87a40d6aed37758546ba2a9d0553a
+Fresh archive and original generated profile evidence checks passed; no elapsed measurements.

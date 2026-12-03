@@ -24,7 +24,10 @@ cmp "$out/ready.c" "$out/cli-off.c"
 cmp "$out/ready.c" "$out/env-off.c"
 cmp "$out/dense.c" "$out/ready-opt-in.c"
 grep -q 'define RZ_TAIL_REPLACEMENT_METADATA 1' "$out/dense.c"
-! grep -q 'define RZ_TAIL_REPLACEMENT_METADATA 1' "$out/ready.c"
+if grep -q 'define RZ_TAIL_REPLACEMENT_METADATA 1' "$out/ready.c"; then
+  echo "Unexpected tail replacement metadata in ready profile" >&2
+  exit 1
+fi
 for profile in ready dense; do
   "$P" "$profile" gcc -dM -E -x c /dev/null | grep -E '^#define RZ_HEAP_(SCHEDULER|DESTINATION|DESTINATION_HO|DEFER_BLOCKS|STABLE_TAIL|DELAY_FUSION|TAIL_REPLACEMENT) ' | sort > "$out/$profile.gcc.macros"
   if command -v "${EMCC:-emcc}" >/dev/null; then

@@ -78,6 +78,29 @@ for mode in "${modes[@]}"; do
   fi
   python3 "$here/native.py" "$scratch" build "$mode" "$ARCHIVE" --delay-fusion "$DENSE" --tail-replacement "$DENSE"
 done
+# Keep the exact executables used by both compilers in the archive.
+# The dense build uses the same integrated compiler as integrated-ready.
+for binding in lean-ready:7f8980f integrated-ready:07cd286; do
+  mode=${binding%%:*}
+  rev=${binding#*:}
+  relative=_build/default/src/bin/main.exe
+  original="$pins/$rev/$relative"
+  copied="$scratch/$mode/$relative"
+  mkdir -p "$(dirname "$copied")"
+  if [[ -e $copied ]]; then
+    cmp "$original" "$copied"
+  else
+    cp -p "$original" "$copied"
+  fi
+done
+compiler_manifest=$(mktemp "$scratch/.compiler-pins.XXXXXX")
+(cd "$scratch" && sha256sum lean-ready/_build/default/src/bin/main.exe integrated-ready/_build/default/src/bin/main.exe) > "$compiler_manifest"
+if [[ -e $scratch/compilers.sha256 ]]; then
+  cmp "$compiler_manifest" "$scratch/compilers.sha256"
+  rm "$compiler_manifest"
+else
+  mv "$compiler_manifest" "$scratch/compilers.sha256"
+fi
 mkdir "$scratch/fixtures"
 node "$here/../../continuation-allocation/measurement/oracle.mjs" "$scratch/lean-ready/web" "$scratch/fixtures"
 python3 "$here/native.py" "$scratch" verify "$scratch/native-verification.json" "${modes[@]}"

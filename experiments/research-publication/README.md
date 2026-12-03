@@ -350,3 +350,18 @@ each pass all 194 integrated Dune tests using the actual `ready` and
 profile. This closes the distinction between the earlier stress
 suite and the recommended hybrid/off/both, typed-off profiles.
 Both preserve the Windows-only test limitation.
+
+## Replay safety follow-up
+
+The first independent Council found three reproduction issues:
+browser report name collisions on a fresh outer output path,
+missing executable pins in a new benchmark archive and an
+unenforced shell metadata assertion. The
+[replay corrections](replay-fixes/README.md) fix all three.
+A fresh full preparation and correctness replay passed and
+produced a separately archived 698-member manifest. Four
+collision-free preflights against the used original scratch
+and the occupied-output rejection passed. The real profile
+replay matches the earlier generated code, and a negative
+metadata mock is rejected. The original raw timing and
+prepared artifacts remain unchanged. No new timing ran.

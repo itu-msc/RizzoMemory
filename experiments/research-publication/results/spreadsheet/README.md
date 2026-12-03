@@ -13,7 +13,13 @@ D=experiments/research-publication/results/spreadsheet
 python3 "$D/analyze.py" /tmp/rizzo-spreadsheet-fresh-report
 ```
 
-Choose a directory that does not exist. The analyzer checks the raw file hashes, both prepared archive/manifest pins and all 699 regular archive members, including the compiler and nested input/artifact manifests. It checks the exact native production/counted executable hashes, native verification report hashes and inputs, Node production and counted oracle bindings, browser DOM oracle and Wasm/loader/HTML hashes, and common frontend files across the three builds. The ten binary fixtures contain the exact Node and browser action batches and resets. All 60 native verification cases agree, the Node oracle records 970 operations over 20 lifetimes per engine and production/counted phase, and each browser oracle records 344 batches. These checks validate the retained reports, not a new execution of the oracle. The native driver and HO header hashes also match the existing repository sources.
+Choose a directory that does not exist. For later runs, use
+`--benchmark` to point to a separately prepared archive directory and
+`--raw` to point to a separately collected raw directory. The raw
+manifest must list the 13 spreadsheet inputs (the two mode files,
+ten timing reports and window log); Todo and optional browser-suffix
+metadata are separate. Use the default 21-sample run for this analyzer.
+The archived original is never replaced. The analyzer checks the raw file hashes, both prepared archive/manifest pins and all 699 regular archive members, including the compiler and nested input/artifact manifests. It checks the exact native production/counted executable hashes, native verification report hashes and inputs, Node production and counted oracle bindings, browser DOM oracle and Wasm/loader/HTML hashes, and common frontend files across the three builds. The ten binary fixtures contain the exact Node and browser action batches and resets. All 60 native verification cases agree, the Node oracle records 970 operations over 20 lifetimes per engine and production/counted phase, and each browser oracle records 344 batches. These checks validate the retained reports, not a new execution of the oracle. The native driver and HO header hashes also match the existing repository sources.
 
 The analyzer checks 21 retained warm samples in each of 860 metric distributions, sums the per-batch intervals, verifies the reported median and nearest-rank p95, and writes 2,040 ratios and 860 forward/reverse statistic comparisons. It keeps the two orders separate. The [retained derived results](derived/) reproduce byte for byte in a new output directory:
 

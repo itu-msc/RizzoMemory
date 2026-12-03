@@ -24,13 +24,18 @@ The representative todo check uses the existing DOM and React renderers with 500
 
 ## Reproduction and timing
 
-`prepared.tar.gz` contains exact production and counted artifacts and verification reports, not the dependency symlink. Its checksum is in `prepared.tar.gz.sha256`. The retained local path is in `scratch-path.txt`. For a fresh build use the two freshly built compiler archives named in `prepare.sh`:
+`prepared.tar.gz` contains exact production and counted artifacts and verification reports, not the dependency symlink. Its checksum is in `prepared.tar.gz.sha256`. The retained local path is in `scratch-path.txt`. A fresh preparation
+copies the two exact compiler executables and writes their relative
+`compilers.sha256`. The archive runner produces the compressed archive
+and full regular-member manifest plus both outer SHA-256 pins. For a fresh build use the two freshly built compiler archives named in `prepare.sh`:
 
 ```sh
 d=experiments/research-publication/benchmark
 scratch=$(mktemp -d)/archive
 "$d/prepare.sh" "$scratch" /tmp/rizzo-publication-native.Nkqt9s
 "$d/todo-verify.sh" "$scratch"
+evidence=$(mktemp -d)
+"$d/archive.sh" "$scratch" "$evidence/prepared.tar.gz"
 ```
 
 The initial source comparison detected an extra test runner placed in the integrated source directory by the native worker. The retry excluded only that helper, which is absent from the archived source. This was a setup failure, not a product test failure.
@@ -45,4 +50,10 @@ PUBLICATION_QUIET_WINDOW=confirmed "$d/time.sh" "$scratch" "$out/forward" forwar
 PUBLICATION_QUIET_WINDOW=confirmed "$d/time.sh" "$scratch" "$out/reverse" reverse
 ```
 
-Use a fresh result directory for each timing run. The existing trace and browser timing methods and limitations are documented in `../../continuation-allocation/measurement/README.md` and `../../spreadsheet-dense-followup/baseline/README.md`.
+Use a fresh result directory for each timing run. The browser suffix
+is derived from the complete output path and checked before any
+measurement. It cannot collide with the original forward/reverse
+basename reports when a new output path is used. The wrapper records
+that suffix in `browser-suffix.txt`. `PUBLICATION_PREFLIGHT_ONLY=1`
+checks input pins, output availability and verification without running
+benchmarks. The existing trace and browser timing methods and limitations are documented in `../../continuation-allocation/measurement/README.md` and `../../spreadsheet-dense-followup/baseline/README.md`.
