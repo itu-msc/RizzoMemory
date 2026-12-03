@@ -1,0 +1,13 @@
+archive root: /tmp/rizzo-todo-evaluation.uARccr
+v24.21.0
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)
+Copyright (C) 2025 the Emscripten authors (see AUTHORS.txt)
+This is free and open source software under the MIT license.
+There is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+85420303f6dd264d3b79266b1d1cf1b126dd0f92c0cd0d045e5d1b3943d3c505  /tmp/rizzo-todo-evaluation.uARccr/ho-auto.h
+7f8980f9f6bacd38d9bd1356e018d1415f64deb8
+c29901622b79af3fc0fc033aefde8a5b49fd8168
+966f97f9eb490d6582877c2b299e084f88e9c874
+b7afc092dead0b885daba85f00d8b89ba4a4e10b0b41897ab03d64cacd7b1798  /tmp/rizzo-research-candidate-build.RfXRJI/966f97f/_build/default/src/bin/main.exe
+22bed811a9532246bfcfb71e53b2406cb5c2ab46fe7c1bd49429b037487d2d15  /tmp/rizzo-research-candidate-build.RfXRJI/c299016/_build/default/src/bin/main.exe

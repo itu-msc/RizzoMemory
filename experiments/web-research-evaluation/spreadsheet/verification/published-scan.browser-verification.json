@@ -1,0 +1,13 @@
+{
+  "js": {
+    "batches": 344,
+    "sha256": "3baa0569db7e1339595e6a41deb8d3f9bf65d74a101d5d77c76e27a6acc6ce31",
+    "chromium": "159.0.8154.6"
+  },
+  "wasm": {
+    "batches": 344,
+    "sha256": "3baa0569db7e1339595e6a41deb8d3f9bf65d74a101d5d77c76e27a6acc6ce31",
+    "wasmSha256": "c30434fa98596d6c93feedf1c8e01dfaffe1a0beb94fbec8f01be5a70c1639d6",
+    "chromium": "159.0.8154.6"
+  }
+}

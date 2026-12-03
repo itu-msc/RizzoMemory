@@ -1,0 +1,21 @@
+[WebServer] npm notice run preview
+[WebServer] npm notice run vite preview --host 127.0.0.1 --port 43892 --strictPort
+[WebServer] (node:2715588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:2715621) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/todo.spec.js:78:5 › DOM › adds, edits, filters, and deletes tasks (658ms)
+  ✓   2 tests/todo.spec.js:158:5 › DOM › restores titles, completion, filter, and the next ID after reload (332ms)
+  ✓   3 tests/todo.spec.js:192:5 › DOM › keeps the editor focused across pointer updates until its row is filtered out (276ms)
+  ✓   4 tests/todo.spec.js:230:5 › DOM › keeps a distant desktop row accessible and usable after scrolling (292ms)
+  ✓   5 tests/todo.spec.js:295:5 › DOM › releases hidden row subscriptions and disposes the model on pagehide (473ms)
+  ✓   6 tests/todo.spec.js:78:5 › React › adds, edits, filters, and deletes tasks (709ms)
+  ✓   7 tests/todo.spec.js:158:5 › React › restores titles, completion, filter, and the next ID after reload (295ms)
+  ✓   8 tests/todo.spec.js:192:5 › React › keeps the editor focused across pointer updates until its row is filtered out (275ms)
+  ✓   9 tests/todo.spec.js:230:5 › React › keeps a distant desktop row accessible and usable after scrolling (276ms)
+  ✓  10 tests/todo.spec.js:295:5 › React › releases hidden row subscriptions and disposes the model on pagehide (446ms)
+
+  10 passed (4.9s)

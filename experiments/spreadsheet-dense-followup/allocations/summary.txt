@@ -1,0 +1,57 @@
+js dense effective 13 formula 16640
+js sparse effective 60 formula 224
+js switch effective 96 formula 160
+candidate-scan dense effective 13 formula 16640
+  requests, bytes, PAPs, PAP bytes, RC mutations: 83252 2530944 33306 1065792 316368
+  destination {'attempts': 16653, 'hits': 16653} index {'edge_links': 0, 'edge_unlinks': 0, 'enqueues': 0, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [33306, 1065792], 'Delay': [16653, 399672], 'Later App': [16653, 666120], 'Later Tail': [16640, 399360]}
+  extra: {'noop_box_dec': 66612, 'noop_box_inc': 33306, 'apply_total': 49946, 'apply_full': 49946, 'apply_partial': 0, 'apply_full_unique': 16653, 'apply_capture_copy': 49946, 'apply_capture_pointer_unique': 16653, 'apply_capture_pointer': 33306, 'lift_capture_store': 33306, 'pap_capture_release': 33306, 'retained_saturated_captured': 16640, 'unique_later_tail': 16640, 'unique_later_app': 16653, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 136}
+candidate-scan sparse effective 60 formula 224
+  requests, bytes, PAPs, PAP bytes, RC mutations: 1624 54656 616 24192 6664
+  destination {'attempts': 280, 'hits': 280} index {'edge_links': 0, 'edge_unlinks': 0, 'enqueues': 0, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [616, 24192], 'Delay': [280, 6720], 'Later App': [280, 11200], 'Later Tail': [280, 6720], 'Later Sync': [112, 4480], 'Later Wait': [56, 1344]}
+  extra: {'noop_box_dec': 1404, 'noop_box_inc': 672, 'apply_total': 672, 'apply_full': 616, 'apply_partial': 56, 'apply_full_unique': 336, 'apply_capture_copy': 896, 'apply_capture_pointer_unique': 448, 'apply_capture_pointer': 728, 'lift_capture_store': 840, 'pap_capture_release': 896, 'retained_saturated_captured': 0, 'unique_later_tail': 280, 'unique_later_app': 280, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 136}
+candidate-scan switch effective 96 formula 160
+  requests, bytes, PAPs, PAP bytes, RC mutations: 1280 43776 480 19456 5248
+  destination {'attempts': 224, 'hits': 224} index {'edge_links': 0, 'edge_unlinks': 0, 'enqueues': 0, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [480, 19456], 'Delay': [224, 5376], 'Later App': [224, 8960], 'Later Tail': [192, 4608], 'Later Sync': [96, 3840], 'Later Wait': [64, 1536]}
+  extra: {'noop_box_dec': 1280, 'noop_box_inc': 672, 'apply_total': 512, 'apply_full': 480, 'apply_partial': 32, 'apply_full_unique': 256, 'apply_capture_copy': 736, 'apply_capture_pointer_unique': 352, 'apply_capture_pointer': 576, 'lift_capture_store': 704, 'pap_capture_release': 736, 'retained_saturated_captured': 0, 'unique_later_tail': 160, 'unique_later_app': 224, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 136}
+candidate-ready4 dense effective 13 formula 16640
+  requests, bytes, PAPs, PAP bytes, RC mutations: 83252 2530944 33306 1065792 316368
+  destination {'attempts': 16653, 'hits': 16653} index {'edge_links': 0, 'edge_unlinks': 0, 'enqueues': 16653, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [33306, 1065792], 'Delay': [16653, 399672], 'Later App': [16653, 666120], 'Later Tail': [16640, 399360]}
+  extra: {'noop_box_dec': 66612, 'noop_box_inc': 33306, 'apply_total': 49946, 'apply_full': 49946, 'apply_partial': 0, 'apply_full_unique': 16653, 'apply_capture_copy': 49946, 'apply_capture_pointer_unique': 16653, 'apply_capture_pointer': 33306, 'lift_capture_store': 33306, 'pap_capture_release': 33306, 'retained_saturated_captured': 16640, 'unique_later_tail': 16640, 'unique_later_app': 16653, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 32904}
+candidate-ready4 sparse effective 60 formula 224
+  requests, bytes, PAPs, PAP bytes, RC mutations: 1624 54656 616 24192 6664
+  destination {'attempts': 280, 'hits': 280} index {'edge_links': 0, 'edge_unlinks': 0, 'enqueues': 280, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [616, 24192], 'Delay': [280, 6720], 'Later App': [280, 11200], 'Later Tail': [280, 6720], 'Later Sync': [112, 4480], 'Later Wait': [56, 1344]}
+  extra: {'noop_box_dec': 1404, 'noop_box_inc': 672, 'apply_total': 672, 'apply_full': 616, 'apply_partial': 56, 'apply_full_unique': 336, 'apply_capture_copy': 896, 'apply_capture_pointer_unique': 448, 'apply_capture_pointer': 728, 'lift_capture_store': 840, 'pap_capture_release': 896, 'retained_saturated_captured': 0, 'unique_later_tail': 280, 'unique_later_app': 280, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 32904}
+candidate-ready4 switch effective 96 formula 160
+  requests, bytes, PAPs, PAP bytes, RC mutations: 1312 44800 480 19456 5248
+  destination {'attempts': 224, 'hits': 224} index {'edge_links': 32, 'edge_unlinks': 32, 'enqueues': 224, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [480, 19456], 'Delay': [224, 5376], 'Later App': [224, 8960], 'Later Tail': [192, 4608], 'Later Sync': [96, 3840], 'Later Wait': [64, 1536], 'other allocation: runtime:heap_index.h:356: rz_heap_edge_t *edge = rz_malloc(sizeof(*edge));': [32, 1024]}
+  extra: {'noop_box_dec': 1280, 'noop_box_inc': 672, 'apply_total': 512, 'apply_full': 480, 'apply_partial': 32, 'apply_full_unique': 256, 'apply_capture_copy': 736, 'apply_capture_pointer_unique': 352, 'apply_capture_pointer': 576, 'lift_capture_store': 704, 'pap_capture_release': 736, 'retained_saturated_captured': 0, 'unique_later_tail': 160, 'unique_later_app': 224, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 32904}
+lean-ready4 dense effective 13 formula 16640
+  requests, bytes, PAPs, PAP bytes, RC mutations: 83252 2530944 33306 1065792 316368
+  destination {'attempts': 16653, 'hits': 16653} index {'edge_links': 0, 'edge_unlinks': 0, 'enqueues': 16653, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [33306, 1065792], 'Delay': [16653, 399672], 'Later App': [16653, 666120], 'Later Tail': [16640, 399360]}
+  extra: {'noop_box_dec': 66612, 'noop_box_inc': 33306, 'apply_total': 49946, 'apply_full': 49946, 'apply_partial': 0, 'apply_full_unique': 16653, 'apply_capture_copy': 49946, 'apply_capture_pointer_unique': 16653, 'apply_capture_pointer': 33306, 'lift_capture_store': 33306, 'pap_capture_release': 33306, 'retained_saturated_captured': 16640, 'unique_later_tail': 16640, 'unique_later_app': 16653, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 32904}
+lean-ready4 sparse effective 60 formula 224
+  requests, bytes, PAPs, PAP bytes, RC mutations: 1624 54656 616 24192 6664
+  destination {'attempts': 280, 'hits': 280} index {'edge_links': 0, 'edge_unlinks': 0, 'enqueues': 280, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [616, 24192], 'Delay': [280, 6720], 'Later App': [280, 11200], 'Later Tail': [280, 6720], 'Later Sync': [112, 4480], 'Later Wait': [56, 1344]}
+  extra: {'noop_box_dec': 1404, 'noop_box_inc': 672, 'apply_total': 672, 'apply_full': 616, 'apply_partial': 56, 'apply_full_unique': 336, 'apply_capture_copy': 896, 'apply_capture_pointer_unique': 448, 'apply_capture_pointer': 728, 'lift_capture_store': 840, 'pap_capture_release': 896, 'retained_saturated_captured': 0, 'unique_later_tail': 280, 'unique_later_app': 280, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 32904}
+lean-ready4 switch effective 96 formula 160
+  requests, bytes, PAPs, PAP bytes, RC mutations: 1312 44800 480 19456 5248
+  destination {'attempts': 224, 'hits': 224} index {'edge_links': 32, 'edge_unlinks': 32, 'enqueues': 224, 'fallbacks': 0, 'relabels': 0, 'live_edges': 0, 'index_bytes': 0}
+  allocation families (requests, bytes): {'PAP': [480, 19456], 'Delay': [224, 5376], 'Later App': [224, 8960], 'Later Tail': [192, 4608], 'Later Sync': [96, 3840], 'Later Wait': [64, 1536], 'other allocation: runtime:heap_index.h:356: rz_heap_edge_t *edge = rz_malloc(sizeof(*edge));': [32, 1024]}
+  extra: {'noop_box_dec': 1280, 'noop_box_inc': 672, 'apply_total': 512, 'apply_full': 480, 'apply_partial': 32, 'apply_full_unique': 256, 'apply_capture_copy': 736, 'apply_capture_pointer_unique': 352, 'apply_capture_pointer': 576, 'lift_capture_store': 704, 'pap_capture_release': 736, 'retained_saturated_captured': 0, 'unique_later_tail': 160, 'unique_later_app': 224, 'unique_delay': 0}
+  retirement: {'liveNodes': 0, 'attachments': 0, 'liveEdges': 0, 'liveRequestedBytes': 32904}

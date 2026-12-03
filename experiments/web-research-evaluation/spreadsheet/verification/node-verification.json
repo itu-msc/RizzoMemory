@@ -1,0 +1,657 @@
+{
+  "production": {
+    "js": {
+      "events": 970,
+      "lifetimes": 20,
+      "sha256": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+      "capacity": [],
+      "schedulerIndex": []
+    },
+    "published-scan": {
+      "events": 970,
+      "lifetimes": 20,
+      "sha256": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+      "capacity": [
+        {
+          "rows": 128,
+          "scenario": "sparse",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "dense",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "switch",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "churn",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 903,
+          "attachments": 6
+        },
+        {
+          "rows": 128,
+          "scenario": "diamond",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "sparse",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "dense",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "switch",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "churn",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8969,
+          "attachments": 8
+        },
+        {
+          "rows": 1280,
+          "scenario": "diamond",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        }
+      ],
+      "schedulerIndex": []
+    },
+    "published-ready": {
+      "events": 970,
+      "lifetimes": 20,
+      "sha256": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+      "capacity": [
+        {
+          "rows": 128,
+          "scenario": "sparse",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "dense",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "switch",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "churn",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 903,
+          "attachments": 6
+        },
+        {
+          "rows": 128,
+          "scenario": "diamond",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "sparse",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "dense",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "switch",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "churn",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8969,
+          "attachments": 8
+        },
+        {
+          "rows": 1280,
+          "scenario": "diamond",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        }
+      ],
+      "schedulerIndex": []
+    },
+    "lean-ready": {
+      "events": 970,
+      "lifetimes": 20,
+      "sha256": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+      "capacity": [
+        {
+          "rows": 128,
+          "scenario": "sparse",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "dense",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "switch",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 128,
+          "scenario": "churn",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 903,
+          "attachments": 6
+        },
+        {
+          "rows": 128,
+          "scenario": "diamond",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 897,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "sparse",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "dense",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "switch",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        },
+        {
+          "rows": 1280,
+          "scenario": "churn",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8969,
+          "attachments": 8
+        },
+        {
+          "rows": 1280,
+          "scenario": "diamond",
+          "started": 16908288,
+          "finished": 16908288,
+          "disposed": 16908288,
+          "liveNodes": 8961,
+          "attachments": 0
+        }
+      ],
+      "schedulerIndex": []
+    }
+  },
+  "counted": {
+    "js": {
+      "events": 970,
+      "lifetimes": 20,
+      "sha256": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+      "capacity": [],
+      "schedulerIndex": []
+    },
+    "published-scan": {
+      "events": 970,
+      "lifetimes": 20,
+      "sha256": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+      "capacity": [],
+      "schedulerIndex": []
+    },
+    "published-ready": {
+      "events": 970,
+      "lifetimes": 20,
+      "sha256": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+      "capacity": [],
+      "schedulerIndex": [
+        {
+          "rows": 128,
+          "scenario": "sparse",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 128,
+          "scenario": "dense",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 128,
+          "scenario": "switch",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 128,
+          "scenario": "churn",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1159,
+            "indexBytes": 47568
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 128,
+          "scenario": "diamond",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "sparse",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "dense",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "switch",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "churn",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11529,
+            "indexBytes": 464528
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "diamond",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        }
+      ]
+    },
+    "lean-ready": {
+      "events": 970,
+      "lifetimes": 20,
+      "sha256": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+      "capacity": [],
+      "schedulerIndex": [
+        {
+          "rows": 128,
+          "scenario": "sparse",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 128,
+          "scenario": "dense",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 128,
+          "scenario": "switch",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 128,
+          "scenario": "churn",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1159,
+            "indexBytes": 47568
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 128,
+          "scenario": "diamond",
+          "started": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "finished": {
+            "liveEdges": 1153,
+            "indexBytes": 47376
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 4096
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "sparse",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "dense",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "switch",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "churn",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11529,
+            "indexBytes": 464528
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        },
+        {
+          "rows": 1280,
+          "scenario": "diamond",
+          "started": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "finished": {
+            "liveEdges": 11521,
+            "indexBytes": 464272
+          },
+          "disposed": {
+            "liveEdges": 0,
+            "indexBytes": 32768
+          }
+        }
+      ]
+    }
+  }
+}

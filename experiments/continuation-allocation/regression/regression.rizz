@@ -1,0 +1,47 @@
+// Every root is created by compiled Rizzo. The host respects generated ownership conventions.
+fun fuse_int a b = (a * 100 + b) :: never
+fun fuse_fresh c a = 0 :: (fuse_int a |> wait c)
+
+// Borrowed parameters force the all-owned target/wrapper path.
+fun fuse_string a b : String -> String -> Signal String = (a + a + b) :: never
+fun fuse_string_root c a = "" :: (fuse_string a |> wait c)
+fun fuse_list a b : List String -> List String -> Signal (List String * List String * List String) =
+    (a, b, a) :: never
+fun fuse_list_root c a = ([], [], []) :: (fuse_list a |> wait c)
+
+fun fuse_shared s _ = s
+fun fuse_shared_root c s = 0 :: (fuse_shared s |> wait c)
+
+// The argument callback is effectful. The target draws afterwards.
+fun fuse_draw_target a b = (a * 1000000000000 + b * 1000000 + random_int 1000000) :: never
+fun fuse_draw_arg _ = random_int 1000000
+fun fuse_order c a = 0 :: (fuse_draw_target a |> (fuse_draw_arg |> wait c))
+// The thunk itself draws too. It must fall back and draw before the argument.
+fun fuse_effect c a = 0 :: (fuse_draw_target (a + random_int 1000000) |> (fuse_draw_arg |> wait c))
+
+// OSTAR produces the PAP through ordinary delayed application.
+fun fuse_ostar c a = 0 :: laterapp (ostar (delay fuse_int) (delay a)) (wait c)
+fun fuse_unknown c f = 0 :: (f |> wait c)
+
+// The delayed thunk returns a PAP still missing two arguments. It is
+// saturated by the outer application. Only the outermost root may fuse.
+fun fuse_three a b d = (a * 100 + b * 10 + d) :: never
+fun fuse_finish d f = f d
+fun fuse_under c a = 0 :: (fuse_finish 7 |> (fuse_three a |> wait c))
+fun fuse_wrap_result _ s = s
+fun fuse_nested c a = 0 :: (fuse_wrap_result 0 |> (fuse_int a |> wait c))
+fun fuse_nested_unknown c a f = 0 :: (f |> (fuse_int a |> wait c))
+
+fun fuse_from_later l : Later (Signal Int) -> Signal Int = 0 :: l
+fun fuse_from_delay c d = 0 :: laterapp d (wait c)
+fun fuse_list_value s : String -> List String = [s, s]
+
+fun fuse_ho_apply f x = f x
+fun fuse_ho_leaf x = x :: never
+fun fuse_int_value a = fuse_int a
+fun fuse_identity_value _ = fuse_wrap_result 0
+fun fuse_ho_value _ = fuse_ho_leaf
+fun fuse_ho_root c f = 0 :: (fuse_ho_apply f |> wait c)
+
+@effectful fun fuse_keep _ = 0
+fun entry _ = fuse_keep (fuse_fresh, fuse_string_root, fuse_list_root, fuse_shared_root, fuse_order, fuse_effect, fuse_ostar, fuse_unknown, fuse_under, fuse_nested, fuse_nested_unknown, fuse_ho_root, fuse_ho_leaf, fuse_int, fuse_wrap_result, fuse_from_later, fuse_from_delay, fuse_list_value, fuse_int_value, fuse_identity_value, fuse_ho_value)

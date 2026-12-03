@@ -1,0 +1,29 @@
+diff --git a/tmp/rizzo-scalar-automatic.gWXlg0/automatic-off/web/.build/spreadsheet.c b/tmp/rizzo-tail-replacement.hWGeMS/replacement-off/web/.build/spreadsheet.c
+index 9260e6b..a477fba 100644
+--- a/tmp/rizzo-scalar-automatic.gWXlg0/automatic-off/web/.build/spreadsheet.c
++++ b/tmp/rizzo-tail-replacement.hWGeMS/replacement-off/web/.build/spreadsheet.c
+@@ -1,6 +1,9 @@
+ #if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION
+ #define RZ_DELAY_FUSION_METADATA 1
+ #endif
++#if defined(RZ_HEAP_TAIL_REPLACEMENT) && RZ_HEAP_TAIL_REPLACEMENT
++#define RZ_TAIL_REPLACEMENT_METADATA 1
++#endif
+ #include "rizzo.h"
+ 
+ static rz_box_t rizz_console;
+@@ -54,6 +57,14 @@ rz_box_t rizz_entry(size_t _, rz_box_t* args);
+ rz_box_t rizz_map_SCALAR_CONTINUATION_THUNK0(size_t _, rz_box_t* args);
+ rz_box_t rizz_map_SCALAR_CONTINUATION0(size_t _, rz_box_t* args);
+ 
++#if RZ_HEAP_TAIL_REPLACEMENT
++/* Disposable exact-workbook metadata, not compiler-generated certification. */
++static rz_fun *rz_tail_replacement_formula(rz_fun *fn) {
++    if (fn == rizz_map_SCALAR_CONTINUATION_THUNK0) return rizz_sheet_dependent_value;
++    return NULL;
++}
++#endif
++
+ #if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION
+ static rz_fun *rz_delay_fusion_target(rz_fun *fn) {
+     if (fn == rizz_map_SCALAR_CONTINUATION_THUNK0) return rizz_map_SCALAR_CONTINUATION0;

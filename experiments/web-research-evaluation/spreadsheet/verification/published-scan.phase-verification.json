@@ -1,0 +1,6 @@
+{
+  "startupCases": 4,
+  "replayCases": 20,
+  "wasmSha256": "c30434fa98596d6c93feedf1c8e01dfaffe1a0beb94fbec8f01be5a70c1639d6",
+  "verified": true
+}

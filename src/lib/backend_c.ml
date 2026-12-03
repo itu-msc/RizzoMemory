@@ -65,7 +65,8 @@ and collect_primitive_string_const p = match p with
 
 let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
     ?(fused_transfer = false) ?(callback_fusion = false)
-    ?(typed_helpers = Collections.StringSet.empty) (RefProg{functions; globals} as p:program) (filename:string) =
+    ?(typed_helpers = Collections.StringSet.empty) ?(tail_replacement_targets = [])
+    (RefProg{functions; globals} as p:program) (filename:string) =
   let module M = Map.Make(String) in
   let module S = Set.Make(String) in
   let builtin_arity_map =
@@ -275,6 +276,60 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
     | RProj _ -> facts
     | rhs -> S.filter (fun x -> not (uses_rhs x rhs)) facts in
 
+  (* Certify only final RC bodies that construct a PAP with one owned
+     capture and return it unchanged. RC insertion wraps partial application
+     targets with borrowed parameters in all-owned entries, so the target of
+     an actual RPartialApp accepts both arguments owned. The lookup is used
+     only when the thunk's second argument is RZ_UNIT (an immediate), making
+     an optional decrement of that argument a no-op. *)
+  let delay_fusion_targets =
+    let global_bindings =
+      List.map fst functions @ List.map fst globals @ ["console"; "keyboard"] in
+    let c_name_counts = List.fold_left (fun counts name ->
+      M.update (mangle name) (function None -> Some 1 | Some n -> Some (n + 1)) counts
+    ) M.empty global_bindings in
+    let delay_local name =
+      local_name name && not (M.mem (mangle name) c_name_counts) in
+    let distinct_params capture unit_arg =
+      delay_local capture && delay_local unit_arg && mangle capture <> mangle unit_arg in
+    let binary_functions = List.fold_left (fun acc (name, Fun (params, _)) ->
+      match params with
+      | [capture; unit_arg]
+        when distinct_params capture unit_arg
+             && not (S.mem name global_names)
+             && M.find_opt (mangle name) c_name_counts = Some 1 ->
+          S.add name acc
+      | _ -> acc
+    ) S.empty functions in
+    let returns_thunk_result result unit_arg = function
+      | FnRet (Var returned) -> returned = result
+      | FnDec (arg, FnRet (Var returned)) -> arg = unit_arg && returned = result
+      | _ -> false
+    in
+    let rec find_targets targets =
+      let next = List.fold_left (fun acc (name, Fun (params, body)) ->
+        match params, body with
+        | [capture; unit_arg], FnLet (result, rhs, rest)
+          when S.mem name binary_functions && delay_local result
+               && mangle result <> mangle capture && mangle result <> mangle unit_arg
+               && returns_thunk_result result unit_arg rest ->
+            (match rhs with
+             | RPartialApp (target, [Var arg])
+               when arg = capture && S.mem target binary_functions ->
+                 M.add name target acc
+             | RCall (callee, [Var first; Var second])
+               when first = capture && second = unit_arg ->
+                 (match M.find_opt callee targets with
+                  | Some target -> M.add name target acc
+                  | None -> acc)
+             | _ -> acc)
+        | _ -> acc
+      ) targets functions in
+      if M.equal String.equal targets next then targets else find_targets next
+    in
+    find_targets M.empty
+  in
+
   let fused_site locals facts (owner, mask, projections, increments, token, _) =
     let children = List.map fst projections in
     fused_transfer && mask = 3L && List.length children = 2
@@ -350,6 +405,10 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
   let rec emit_program (RefProg{functions; globals}:program) : unit = 
     if not (S.is_empty adapters) then
       write "#if defined(RZ_HEAP_DESTINATION) && defined(RZ_HEAP_DESTINATION_HO) && RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n";
+    if not (M.is_empty delay_fusion_targets) then
+      write "#if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION\n#define RZ_DELAY_FUSION_METADATA 1\n#endif\n";
+    if tail_replacement_targets <> [] then
+      write "#if defined(RZ_HEAP_DESTINATION) && RZ_HEAP_DESTINATION && defined(RZ_HEAP_TAIL_REPLACEMENT) && RZ_HEAP_TAIL_REPLACEMENT\n#define RZ_TAIL_REPLACEMENT_METADATA 1\n#endif\n";
     write "#include \"rizzo.h\"\n";
     write "\n";
 
@@ -370,6 +429,25 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
       write ~indent:standard_indent
         ("return " ^ String.concat " || " (List.map (fun name -> "fn == " ^ mangle name) (S.elements adapters)) ^ ";\n");
       write "}\n#endif\n\n"
+    );
+    if not (M.is_empty delay_fusion_targets) then (
+      write "#if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION\n";
+      write "static rz_fun *rz_delay_fusion_target(rz_fun *fn) {\n";
+      M.iter (fun name target ->
+        write ~indent:standard_indent (Printf.sprintf "if (fn == %s) return %s;\n" (mangle name) (mangle target))
+      ) delay_fusion_targets;
+      write ~indent:standard_indent "return NULL;\n";
+      write "}\n#endif\n"
+    );
+
+    if tail_replacement_targets <> [] then (
+      write "#if defined(RZ_HEAP_DESTINATION) && RZ_HEAP_DESTINATION && defined(RZ_HEAP_TAIL_REPLACEMENT) && RZ_HEAP_TAIL_REPLACEMENT\n";
+      write "static rz_fun *rz_tail_replacement_formula(rz_fun *fn) {\n";
+      List.iter (fun (thunk, formula) ->
+        write ~indent:standard_indent (Printf.sprintf "if (fn == %s) return %s;\n" (mangle thunk) (mangle formula))
+      ) tail_replacement_targets;
+      write ~indent:standard_indent "return NULL;\n";
+      write "}\n#endif\n"
     );
 
     declare_globals globals;

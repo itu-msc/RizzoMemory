@@ -1,0 +1,428 @@
+{
+  "lean-scan-retained-capture": [
+    {
+      "rows": 128,
+      "scenario": "sparse",
+      "individual": false,
+      "batches": 64,
+      "sha256": "a29b7219485569650b3098aaa3a0e1001f8e057edad3b85c881bc4d214f200f9"
+    },
+    {
+      "rows": 128,
+      "scenario": "sparse",
+      "individual": true,
+      "batches": 68,
+      "sha256": "2fb7663c17138e17963b6b98383819b53e0742befbc129b839c9c4ffdcdad3cd"
+    },
+    {
+      "rows": 128,
+      "scenario": "dense",
+      "individual": false,
+      "batches": 12,
+      "sha256": "d46b0c0c27e9cbcc31bb84a2e464498c986fc3fb10a9389fe1bd41be92d90f3b"
+    },
+    {
+      "rows": 128,
+      "scenario": "dense",
+      "individual": true,
+      "batches": 13,
+      "sha256": "15a1bd15f73e63c8745df88b2b5e0fd2e20ec1901ec5416985dcabc459499ea8"
+    },
+    {
+      "rows": 128,
+      "scenario": "switch",
+      "individual": false,
+      "batches": 32,
+      "sha256": "967ac7069db7cfa4d9b7f8ade138a779cd3749538019eb5af815784bd0dce99e"
+    },
+    {
+      "rows": 128,
+      "scenario": "switch",
+      "individual": true,
+      "batches": 96,
+      "sha256": "4c7e3aa2acaadac7191ee94f1425266491de132a7fceb4820831e3be8670d30a"
+    },
+    {
+      "rows": 128,
+      "scenario": "churn",
+      "individual": false,
+      "batches": 32,
+      "sha256": "b5cedb6e933cd19fc4a6856bb6a86464f1cf0e1b3b81c040664a9fd609ceb08b"
+    },
+    {
+      "rows": 128,
+      "scenario": "churn",
+      "individual": true,
+      "batches": 72,
+      "sha256": "f386315d87e175d05bc60b3e35050a7ce66ce7908befc12939b1caa09956beae"
+    },
+    {
+      "rows": 128,
+      "scenario": "diamond",
+      "individual": false,
+      "batches": 32,
+      "sha256": "cc66acb286ce725aa73d33f507f35521d89358c63a5a66a3eb8bd1ed99a46eb6"
+    },
+    {
+      "rows": 128,
+      "scenario": "diamond",
+      "individual": true,
+      "batches": 64,
+      "sha256": "8bb12abb41fb9cb486cad7f31d1c3f7e6e15c0d55703b55fa528996b4bb23b6b"
+    },
+    {
+      "rows": 1280,
+      "scenario": "sparse",
+      "individual": false,
+      "batches": 64,
+      "sha256": "0d6101bc6736c8aa2ee731964ea92bbfd8c98567a90e6798a89deb25c47b9c58"
+    },
+    {
+      "rows": 1280,
+      "scenario": "sparse",
+      "individual": true,
+      "batches": 68,
+      "sha256": "5c4caa7ab0bc375a682529a978a2fa85f9bf02a2712aa892ee2d050323c632cb"
+    },
+    {
+      "rows": 1280,
+      "scenario": "dense",
+      "individual": false,
+      "batches": 12,
+      "sha256": "2227806fbb7048730d12bc07a9e80e0170fd99ee86606a9a0a8dd1c0eea96454"
+    },
+    {
+      "rows": 1280,
+      "scenario": "dense",
+      "individual": true,
+      "batches": 13,
+      "sha256": "ccbd392acdbe439cd970fb976ba54d25871d8b01e2e2bd7b0be93129043b1e91"
+    },
+    {
+      "rows": 1280,
+      "scenario": "switch",
+      "individual": false,
+      "batches": 32,
+      "sha256": "1726cf4b93937d2a07cbb6f97b21213c5b46c471d816bfcd1ce419033243e5c6"
+    },
+    {
+      "rows": 1280,
+      "scenario": "switch",
+      "individual": true,
+      "batches": 96,
+      "sha256": "568230bb11bb666293778f21e153da5b650abcc1955cd9253a128660d3cfab37"
+    },
+    {
+      "rows": 1280,
+      "scenario": "churn",
+      "individual": false,
+      "batches": 32,
+      "sha256": "9b68f422b2a030f7d47924b25df0eb879fd99db4b60d5e3fbbf706460e7e1ce8"
+    },
+    {
+      "rows": 1280,
+      "scenario": "churn",
+      "individual": true,
+      "batches": 72,
+      "sha256": "43ee069fee1a6872ed330b316749c6e1ad2f88976bd47fa1c80de273d28e3840"
+    },
+    {
+      "rows": 1280,
+      "scenario": "diamond",
+      "individual": false,
+      "batches": 32,
+      "sha256": "5ee1987c508f9a03a20ca9b88d91e49368ec28c9b589ca9580ab2eea72153e78"
+    },
+    {
+      "rows": 1280,
+      "scenario": "diamond",
+      "individual": true,
+      "batches": 64,
+      "sha256": "929b335df8575d9e74e9867743e6b8b653dd880eede6edc56954e962a435dd21"
+    }
+  ],
+  "lean-ready-retained-capture": [
+    {
+      "rows": 128,
+      "scenario": "sparse",
+      "individual": false,
+      "batches": 64,
+      "sha256": "a29b7219485569650b3098aaa3a0e1001f8e057edad3b85c881bc4d214f200f9"
+    },
+    {
+      "rows": 128,
+      "scenario": "sparse",
+      "individual": true,
+      "batches": 68,
+      "sha256": "2fb7663c17138e17963b6b98383819b53e0742befbc129b839c9c4ffdcdad3cd"
+    },
+    {
+      "rows": 128,
+      "scenario": "dense",
+      "individual": false,
+      "batches": 12,
+      "sha256": "d46b0c0c27e9cbcc31bb84a2e464498c986fc3fb10a9389fe1bd41be92d90f3b"
+    },
+    {
+      "rows": 128,
+      "scenario": "dense",
+      "individual": true,
+      "batches": 13,
+      "sha256": "15a1bd15f73e63c8745df88b2b5e0fd2e20ec1901ec5416985dcabc459499ea8"
+    },
+    {
+      "rows": 128,
+      "scenario": "switch",
+      "individual": false,
+      "batches": 32,
+      "sha256": "967ac7069db7cfa4d9b7f8ade138a779cd3749538019eb5af815784bd0dce99e"
+    },
+    {
+      "rows": 128,
+      "scenario": "switch",
+      "individual": true,
+      "batches": 96,
+      "sha256": "4c7e3aa2acaadac7191ee94f1425266491de132a7fceb4820831e3be8670d30a"
+    },
+    {
+      "rows": 128,
+      "scenario": "churn",
+      "individual": false,
+      "batches": 32,
+      "sha256": "b5cedb6e933cd19fc4a6856bb6a86464f1cf0e1b3b81c040664a9fd609ceb08b"
+    },
+    {
+      "rows": 128,
+      "scenario": "churn",
+      "individual": true,
+      "batches": 72,
+      "sha256": "f386315d87e175d05bc60b3e35050a7ce66ce7908befc12939b1caa09956beae"
+    },
+    {
+      "rows": 128,
+      "scenario": "diamond",
+      "individual": false,
+      "batches": 32,
+      "sha256": "cc66acb286ce725aa73d33f507f35521d89358c63a5a66a3eb8bd1ed99a46eb6"
+    },
+    {
+      "rows": 128,
+      "scenario": "diamond",
+      "individual": true,
+      "batches": 64,
+      "sha256": "8bb12abb41fb9cb486cad7f31d1c3f7e6e15c0d55703b55fa528996b4bb23b6b"
+    },
+    {
+      "rows": 1280,
+      "scenario": "sparse",
+      "individual": false,
+      "batches": 64,
+      "sha256": "0d6101bc6736c8aa2ee731964ea92bbfd8c98567a90e6798a89deb25c47b9c58"
+    },
+    {
+      "rows": 1280,
+      "scenario": "sparse",
+      "individual": true,
+      "batches": 68,
+      "sha256": "5c4caa7ab0bc375a682529a978a2fa85f9bf02a2712aa892ee2d050323c632cb"
+    },
+    {
+      "rows": 1280,
+      "scenario": "dense",
+      "individual": false,
+      "batches": 12,
+      "sha256": "2227806fbb7048730d12bc07a9e80e0170fd99ee86606a9a0a8dd1c0eea96454"
+    },
+    {
+      "rows": 1280,
+      "scenario": "dense",
+      "individual": true,
+      "batches": 13,
+      "sha256": "ccbd392acdbe439cd970fb976ba54d25871d8b01e2e2bd7b0be93129043b1e91"
+    },
+    {
+      "rows": 1280,
+      "scenario": "switch",
+      "individual": false,
+      "batches": 32,
+      "sha256": "1726cf4b93937d2a07cbb6f97b21213c5b46c471d816bfcd1ce419033243e5c6"
+    },
+    {
+      "rows": 1280,
+      "scenario": "switch",
+      "individual": true,
+      "batches": 96,
+      "sha256": "568230bb11bb666293778f21e153da5b650abcc1955cd9253a128660d3cfab37"
+    },
+    {
+      "rows": 1280,
+      "scenario": "churn",
+      "individual": false,
+      "batches": 32,
+      "sha256": "9b68f422b2a030f7d47924b25df0eb879fd99db4b60d5e3fbbf706460e7e1ce8"
+    },
+    {
+      "rows": 1280,
+      "scenario": "churn",
+      "individual": true,
+      "batches": 72,
+      "sha256": "43ee069fee1a6872ed330b316749c6e1ad2f88976bd47fa1c80de273d28e3840"
+    },
+    {
+      "rows": 1280,
+      "scenario": "diamond",
+      "individual": false,
+      "batches": 32,
+      "sha256": "5ee1987c508f9a03a20ca9b88d91e49368ec28c9b589ca9580ab2eea72153e78"
+    },
+    {
+      "rows": 1280,
+      "scenario": "diamond",
+      "individual": true,
+      "batches": 64,
+      "sha256": "929b335df8575d9e74e9867743e6b8b653dd880eede6edc56954e962a435dd21"
+    }
+  ],
+  "lean-ready-no-dest-retained-capture": [
+    {
+      "rows": 128,
+      "scenario": "sparse",
+      "individual": false,
+      "batches": 64,
+      "sha256": "a29b7219485569650b3098aaa3a0e1001f8e057edad3b85c881bc4d214f200f9"
+    },
+    {
+      "rows": 128,
+      "scenario": "sparse",
+      "individual": true,
+      "batches": 68,
+      "sha256": "2fb7663c17138e17963b6b98383819b53e0742befbc129b839c9c4ffdcdad3cd"
+    },
+    {
+      "rows": 128,
+      "scenario": "dense",
+      "individual": false,
+      "batches": 12,
+      "sha256": "d46b0c0c27e9cbcc31bb84a2e464498c986fc3fb10a9389fe1bd41be92d90f3b"
+    },
+    {
+      "rows": 128,
+      "scenario": "dense",
+      "individual": true,
+      "batches": 13,
+      "sha256": "15a1bd15f73e63c8745df88b2b5e0fd2e20ec1901ec5416985dcabc459499ea8"
+    },
+    {
+      "rows": 128,
+      "scenario": "switch",
+      "individual": false,
+      "batches": 32,
+      "sha256": "967ac7069db7cfa4d9b7f8ade138a779cd3749538019eb5af815784bd0dce99e"
+    },
+    {
+      "rows": 128,
+      "scenario": "switch",
+      "individual": true,
+      "batches": 96,
+      "sha256": "4c7e3aa2acaadac7191ee94f1425266491de132a7fceb4820831e3be8670d30a"
+    },
+    {
+      "rows": 128,
+      "scenario": "churn",
+      "individual": false,
+      "batches": 32,
+      "sha256": "b5cedb6e933cd19fc4a6856bb6a86464f1cf0e1b3b81c040664a9fd609ceb08b"
+    },
+    {
+      "rows": 128,
+      "scenario": "churn",
+      "individual": true,
+      "batches": 72,
+      "sha256": "f386315d87e175d05bc60b3e35050a7ce66ce7908befc12939b1caa09956beae"
+    },
+    {
+      "rows": 128,
+      "scenario": "diamond",
+      "individual": false,
+      "batches": 32,
+      "sha256": "cc66acb286ce725aa73d33f507f35521d89358c63a5a66a3eb8bd1ed99a46eb6"
+    },
+    {
+      "rows": 128,
+      "scenario": "diamond",
+      "individual": true,
+      "batches": 64,
+      "sha256": "8bb12abb41fb9cb486cad7f31d1c3f7e6e15c0d55703b55fa528996b4bb23b6b"
+    },
+    {
+      "rows": 1280,
+      "scenario": "sparse",
+      "individual": false,
+      "batches": 64,
+      "sha256": "0d6101bc6736c8aa2ee731964ea92bbfd8c98567a90e6798a89deb25c47b9c58"
+    },
+    {
+      "rows": 1280,
+      "scenario": "sparse",
+      "individual": true,
+      "batches": 68,
+      "sha256": "5c4caa7ab0bc375a682529a978a2fa85f9bf02a2712aa892ee2d050323c632cb"
+    },
+    {
+      "rows": 1280,
+      "scenario": "dense",
+      "individual": false,
+      "batches": 12,
+      "sha256": "2227806fbb7048730d12bc07a9e80e0170fd99ee86606a9a0a8dd1c0eea96454"
+    },
+    {
+      "rows": 1280,
+      "scenario": "dense",
+      "individual": true,
+      "batches": 13,
+      "sha256": "ccbd392acdbe439cd970fb976ba54d25871d8b01e2e2bd7b0be93129043b1e91"
+    },
+    {
+      "rows": 1280,
+      "scenario": "switch",
+      "individual": false,
+      "batches": 32,
+      "sha256": "1726cf4b93937d2a07cbb6f97b21213c5b46c471d816bfcd1ce419033243e5c6"
+    },
+    {
+      "rows": 1280,
+      "scenario": "switch",
+      "individual": true,
+      "batches": 96,
+      "sha256": "568230bb11bb666293778f21e153da5b650abcc1955cd9253a128660d3cfab37"
+    },
+    {
+      "rows": 1280,
+      "scenario": "churn",
+      "individual": false,
+      "batches": 32,
+      "sha256": "9b68f422b2a030f7d47924b25df0eb879fd99db4b60d5e3fbbf706460e7e1ce8"
+    },
+    {
+      "rows": 1280,
+      "scenario": "churn",
+      "individual": true,
+      "batches": 72,
+      "sha256": "43ee069fee1a6872ed330b316749c6e1ad2f88976bd47fa1c80de273d28e3840"
+    },
+    {
+      "rows": 1280,
+      "scenario": "diamond",
+      "individual": false,
+      "batches": 32,
+      "sha256": "5ee1987c508f9a03a20ca9b88d91e49368ec28c9b589ca9580ab2eea72153e78"
+    },
+    {
+      "rows": 1280,
+      "scenario": "diamond",
+      "individual": true,
+      "batches": 64,
+      "sha256": "929b335df8575d9e74e9867743e6b8b653dd880eede6edc56954e962a435dd21"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "mode": "memory",
+  "chromium": "159.0.8154.6",
+  "node": "v24.21.0",
+  "vite": "8.4.0",
+  "cpu": "AMD Ryzen 5 8600G w/ Radeon 760M Graphics",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "distTodoHtmlSha256": "42d6d069903005ad88b14343adfbb9b472f1ff7a5d8c32e79a14c3042665b981",
+  "cases": [
+    {
+      "count": 500,
+      "renderer": "dom",
+      "actions": 12,
+      "ready": {
+        "usedSize": 2083572,
+        "totalSize": 2691072,
+        "embedderHeapUsedSize": 5215040,
+        "backingStorageSize": 65986,
+        "documents": 2,
+        "nodes": 8101,
+        "jsEventListeners": 1522,
+        "wasmCapacityBytes": 17891328
+      },
+      "afterReplay": {
+        "usedSize": 2247148,
+        "totalSize": 2953216,
+        "embedderHeapUsedSize": 5399632,
+        "backingStorageSize": 66054,
+        "documents": 2,
+        "nodes": 8101,
+        "jsEventListeners": 1522,
+        "wasmCapacityBytes": 17891328
+      },
+      "afterDispose": {
+        "usedSize": 1899356,
+        "totalSize": 2691072,
+        "embedderHeapUsedSize": 2839744,
+        "backingStorageSize": 58654,
+        "documents": 2,
+        "nodes": 31,
+        "jsEventListeners": 14,
+        "wasmCapacityBytes": 17891328
+      }
+    },
+    {
+      "count": 500,
+      "renderer": "react",
+      "actions": 12,
+      "ready": {
+        "usedSize": 4178396,
+        "totalSize": 4526080,
+        "embedderHeapUsedSize": 5140320,
+        "backingStorageSize": 283338,
+        "documents": 1,
+        "nodes": 5050,
+        "jsEventListeners": 1664,
+        "wasmCapacityBytes": 17891328
+      },
+      "afterReplay": {
+        "usedSize": 4776504,
+        "totalSize": 5836800,
+        "embedderHeapUsedSize": 5115408,
+        "backingStorageSize": 283439,
+        "documents": 1,
+        "nodes": 5050,
+        "jsEventListeners": 1664,
+        "wasmCapacityBytes": 17891328
+      },
+      "afterDispose": {
+        "usedSize": 2878684,
+        "totalSize": 3739648,
+        "embedderHeapUsedSize": 2745784,
+        "backingStorageSize": 276039,
+        "documents": 1,
+        "nodes": 24,
+        "jsEventListeners": 159,
+        "wasmCapacityBytes": 17891328
+      }
+    },
+    {
+      "count": 5000,
+      "renderer": "dom",
+      "actions": 12,
+      "ready": {
+        "usedSize": 5428760,
+        "totalSize": 6623232,
+        "embedderHeapUsedSize": 47296456,
+        "backingStorageSize": 137487,
+        "documents": 2,
+        "nodes": 80101,
+        "jsEventListeners": 15022,
+        "wasmCapacityBytes": 17891328
+      },
+      "afterReplay": {
+        "usedSize": 5567448,
+        "totalSize": 6361088,
+        "embedderHeapUsedSize": 47786168,
+        "backingStorageSize": 137557,
+        "documents": 2,
+        "nodes": 80101,
+        "jsEventListeners": 15022,
+        "wasmCapacityBytes": 17891328
+      },
+      "afterDispose": {
+        "usedSize": 1938660,
+        "totalSize": 3215360,
+        "embedderHeapUsedSize": 2393744,
+        "backingStorageSize": 58654,
+        "documents": 2,
+        "nodes": 31,
+        "jsEventListeners": 14,
+        "wasmCapacityBytes": 17891328
+      }
+    },
+    {
+      "count": 5000,
+      "renderer": "react",
+      "actions": 12,
+      "ready": {
+        "usedSize": 20382692,
+        "totalSize": 21303296,
+        "embedderHeapUsedSize": 46258024,
+        "backingStorageSize": 354837,
+        "documents": 1,
+        "nodes": 50050,
+        "jsEventListeners": 15164,
+        "wasmCapacityBytes": 17891328
+      },
+      "afterReplay": {
+        "usedSize": 21257532,
+        "totalSize": 22876160,
+        "embedderHeapUsedSize": 46709560,
+        "backingStorageSize": 354976,
+        "documents": 1,
+        "nodes": 50050,
+        "jsEventListeners": 15164,
+        "wasmCapacityBytes": 17891328
+      },
+      "afterDispose": {
+        "usedSize": 2924432,
+        "totalSize": 4001792,
+        "embedderHeapUsedSize": 3163320,
+        "backingStorageSize": 276037,
+        "documents": 1,
+        "nodes": 24,
+        "jsEventListeners": 159,
+        "wasmCapacityBytes": 17891328
+      }
+    }
+  ]
+}

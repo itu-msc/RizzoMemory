@@ -1,0 +1,20 @@
+--- 
++++ 
+@@ -4483,7 +4483,7 @@
+         break;
+     }
+     default: {
+-        fprintf((stderr), "Rizzo Runtime error at (%s, %d): unexpected tag %d", "out/model.c", 574,rz_object_tag(rz_unbox_ptr(rizz_var112)));
++        fprintf((stderr), "Rizzo Runtime error at (%s, %d): unexpected tag %d", "out/model.c", 583,rz_object_tag(rz_unbox_ptr(rizz_var112)));
+         exit(1);
+     }}
+ }
+@@ -4587,7 +4587,7 @@
+         break;
+     }
+     default: {
+-        fprintf((stderr), "Rizzo Runtime error at (%s, %d): unexpected tag %d", "out/model.c", 726,rz_object_tag(rz_unbox_ptr(rizz_var121)));
++        fprintf((stderr), "Rizzo Runtime error at (%s, %d): unexpected tag %d", "out/model.c", 735,rz_object_tag(rz_unbox_ptr(rizz_var121)));
+         exit(1);
+     }}
+ }

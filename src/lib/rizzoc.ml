@@ -263,6 +263,26 @@ let resolve_typed_backend_mode = function
           try typed_backend_mode_of_string value with
           | Invalid_argument msg -> invalid_arg ("RIZZO_TYPED_BACKEND: " ^ msg)
 
+type scalar_continuations_mode = Scalar_continuations_off | Scalar_continuations_int
+
+let scalar_continuations_mode_options = ["off"; "int"]
+
+let scalar_continuations_mode_of_string = function
+  | "off" -> Scalar_continuations_off
+  | "int" -> Scalar_continuations_int
+  | value ->
+      invalid_arg (Printf.sprintf "Invalid scalar continuations mode %S. Expected %s"
+        value (String.concat ", " scalar_continuations_mode_options))
+
+let resolve_scalar_continuations_mode = function
+  | Some mode -> mode
+  | None ->
+      match Sys.getenv_opt "RIZZO_SCALAR_CONTINUATIONS" with
+      | None -> Scalar_continuations_off
+      | Some value ->
+          try scalar_continuations_mode_of_string value with
+          | Invalid_argument msg -> invalid_arg ("RIZZO_SCALAR_CONTINUATIONS: " ^ msg)
+
 type list_performance_mode =
   | List_performance_off
   | List_performance_transfer
@@ -308,10 +328,10 @@ type ast_dump_format =
 
 let print_ast_dump = ref None
 
-let rec compile_from_files ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode ?executable_path ?stdlib_path ?(include_paths = []) input_files output_file =
+let rec compile_from_files ?reuse_mode ?perceus_mode ?typed_backend_mode ?scalar_continuations_mode ?list_performance_mode ?executable_path ?stdlib_path ?(include_paths = []) input_files output_file =
   try
     let program = Source_units.parse_source_units (source_units_for_compile ?executable_path ?stdlib_path ~include_paths input_files) in
-    compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode program output_file
+    compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?scalar_continuations_mode ?list_performance_mode program output_file
   with
   | Source_units.Validation_failed errors ->
       Source_units.report_validation_errors errors;
@@ -327,13 +347,13 @@ let rec compile_from_files ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_p
       Fmt.epr "@{<red>Error@}: %s@." msg;
       failwith "Compilation failed"
 
-and compile_from_file ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode ?executable_path ?stdlib_path ?(include_paths = []) input_file output_file =
-  compile_from_files ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode ?executable_path ?stdlib_path ~include_paths [input_file] output_file
+and compile_from_file ?reuse_mode ?perceus_mode ?typed_backend_mode ?scalar_continuations_mode ?list_performance_mode ?executable_path ?stdlib_path ?(include_paths = []) input_file output_file =
+  compile_from_files ?reuse_mode ?perceus_mode ?typed_backend_mode ?scalar_continuations_mode ?list_performance_mode ?executable_path ?stdlib_path ~include_paths [input_file] output_file
   
-and compile_from_string ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode input_string output_file =
+and compile_from_string ?reuse_mode ?perceus_mode ?typed_backend_mode ?scalar_continuations_mode ?list_performance_mode input_string output_file =
   try
     let program = Parser.parse_string input_string in
-    compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode program output_file
+    compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?scalar_continuations_mode ?list_performance_mode program output_file
   with
   | Source_units.Validation_failed errors ->
       Source_units.report_validation_errors errors;
@@ -349,10 +369,11 @@ and compile_from_string ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_perf
       Fmt.epr "@{<red>Error@}: %s@." msg;
       failwith "Compilation failed"
 
-and compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode parsed_program output_file =
+and compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?scalar_continuations_mode ?list_performance_mode parsed_program output_file =
   let reuse_mode = resolve_reuse_mode reuse_mode in
   let perceus_mode = resolve_perceus_mode perceus_mode in
   let typed_backend_mode = resolve_typed_backend_mode typed_backend_mode in
+  let scalar_continuations_mode = resolve_scalar_continuations_mode scalar_continuations_mode in
   let list_performance_mode = resolve_list_performance_mode list_performance_mode in
   let fused_transfer =
     match list_performance_mode with
@@ -395,7 +416,8 @@ and compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode
       | Immediate | Both | Both_stores -> true
     in
     let lowered, transformed =
-      if perceus_immediate || typed_backend_mode = Typed_backend_int then
+      if perceus_immediate || typed_backend_mode = Typed_backend_int
+         || scalar_continuations_mode = Scalar_continuations_int then
         let lowered = lower_typed_program typed in
         Some lowered, apply_transforms lowered
       else
@@ -410,19 +432,30 @@ and compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?list_performance_mode
       | true, Some lowered -> Perceus_immediate.specialize ~typed ~lowered ~transformed rc_program
       | _ -> rc_program
     in
+    let eligible =
+      match lowered with
+      | Some lowered when typed_backend_mode = Typed_backend_int
+                          || scalar_continuations_mode = Scalar_continuations_int ->
+          Typed_backend.select ~typed ~lowered ~transformed rc_program
+      | _ -> Collections.StringSet.empty
+    in
     let typed_helpers =
-      match typed_backend_mode, lowered with
-      | Typed_backend_int, Some lowered ->
-          Some (Typed_backend.select ~typed ~lowered ~transformed rc_program)
-      | _ -> None
+      match typed_backend_mode with
+      | Typed_backend_int -> Some eligible
+      | Typed_backend_off -> None
+    in
+    let rc_program, tail_replacement_targets =
+      match scalar_continuations_mode with
+      | Scalar_continuations_int -> Scalar_continuations.specialize_with_metadata ~eligible rc_program
+      | Scalar_continuations_off -> rc_program, []
     in
     if !print_ast_dump = Some Dump_all || !print_ast_dump = Some Dump_ref_counted then
       print_section "------- Reference counted -------" (RefCount.pp_ref_counted_program ~ownerships:(Some rc_env)) rc_program;
     (match perceus_mode with
-    | Off | Immediate -> Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion rc_program output_file
-    | Drop | Both -> Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~perceus_drop:true rc_program output_file
+    | Off | Immediate -> Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~tail_replacement_targets rc_program output_file
+    | Drop | Both -> Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~tail_replacement_targets ~perceus_drop:true rc_program output_file
     | Drop_stores | Both_stores ->
-        Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~perceus_drop:true ~perceus_stores:true rc_program output_file)
+        Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~tail_replacement_targets ~perceus_drop:true ~perceus_stores:true rc_program output_file)
 	with
 	| Lexer.Error (loc, msg) ->
 			Location.show_error_context loc msg;

@@ -1,0 +1,126 @@
+--- a/src/spreadsheet/store.js
++++ b/src/spreadsheet/store.js
+@@ -4,7 +4,8 @@
+   let snapshot = engine.collect(start, count).slice();
+   const subscribers = new Set();
+ 
+-  function publish() {
++  function publish(timing) {
++    const projectionStart = timing && performance.now();
+     const next = engine.collect(start, count);
+     let changed = false;
+     for (let index = 0; index < next.length; index++) {
+@@ -13,8 +14,22 @@
+         changed = true;
+       }
+     }
++    const publicationStart = timing && performance.now();
++    let subscriberDuration = 0;
+     if (changed) {
+-      for (const subscriber of subscribers) subscriber(snapshot);
++      for (const subscriber of subscribers) {
++        const subscriberStart = timing && performance.now();
++        subscriber(snapshot);
++        if (timing) subscriberDuration += performance.now() - subscriberStart;
++      }
++    }
++    if (timing) {
++      const publicationEnd = performance.now();
++      timing.projection = publicationStart - projectionStart;
++      // The production app has one subscriber, renderCells.
++      timing.subscriber = subscriberDuration;
++      timing.publication = Math.max(0, publicationEnd - publicationStart - subscriberDuration);
++      timing.published = Number(changed);
+     }
+   }
+ 
+@@ -30,10 +45,11 @@
+     const effective = engine.applyPrepared ? engine.applyPrepared(prepared) : engine.apply(batch);
+     const coreEnd = performance.now();
+     if (effective < 0) throw new RangeError("Invalid spreadsheet batch.");
+-    publish();
+-    const total = performance.now() - before;
+-    const core = coreEnd - coreStart;
+-    return { core, bridge: total - core, total };
++    const timing = { preparation: coreStart - before, core: coreEnd - coreStart };
++    publish(timing);
++    timing.total = performance.now() - before;
++    timing.bridge = timing.total - timing.core;
++    return timing;
+   }
+ 
+   return {
+--- a/src/spreadsheet/app.js
++++ b/src/spreadsheet/app.js
+@@ -36,6 +36,8 @@
+ let children;
+ let resetVersion = 0;
+ let lastInput = Promise.resolve(null);
++let initialReset;
++let wasmCapacityAtReady = null;
+ 
+ function visibleCount() {
+   return Math.min(PAGE_SIZE, rows - pageStart);
+@@ -63,13 +65,19 @@
+         break;
+     }
+   }
++  const controlsStart = benchmarking ? performance.now() : undefined;
+   if (globalValue !== previousGlobal && globalInput.value !== String(globalValue)) {
+     globalInput.value = globalValue;
+   }
+   if (rowControlsChanged) renderRowControls();
+   if (started !== undefined) {
+-    const total = performance.now() - started;
+-    return { core: timing.core, bridge: total - timing.core, total };
++    const finished = performance.now();
++    const total = finished - started;
++    const controls = finished - controlsStart;
++    const dom = timing.subscriber + controls;
++    // Remainder includes app bookkeeping, dispatch and timer overhead.
++    const other = Math.max(0, total - timing.core - timing.preparation - timing.projection - timing.publication - dom);
++    return { ...timing, controls, dom, other, bridge: total - timing.core, total };
+   }
+ }
+ 
+@@ -232,8 +240,12 @@
+   status.textContent = "Loading workbook…";
+ 
+   try {
++    const loadStart = performance.now();
+     const wasm = engineName === "wasm" ? await loadWasm() : undefined;
++    const loadEnd = performance.now();
+     if (version !== resetVersion) return false;
++    if (version === 1) initialReset = { engine: engineName, rows: rowCount,
++      loadStart, loadEnd, wasmLoad: engineName === "wasm" ? loadEnd - loadStart : 0 };
+ 
+     workbook?.dispose();
+     workbook = undefined;
+@@ -254,6 +266,7 @@
+     renderCells(workbook.snapshot());
+     renderPage();
+     status.textContent = "";
++    if (version === 1 && wasm) wasmCapacityAtReady = wasm.HEAP32.buffer.byteLength;
+     return true;
+   } catch (error) {
+     if (version !== resetVersion) return false;
+@@ -294,11 +307,18 @@
+ if (params.get("engine") === "js") engineSelect.value = "js";
+ const queryRows = Number(params.get("rows"));
+ if (SIZES.includes(queryRows)) sizeSelect.value = String(queryRows);
+-await resetFromControls();
++const initialized = await resetFromControls();
++const initialReady = performance.now();
+ 
+ if (benchmarking) {
+   window.spreadsheetBenchmark = {
+     reset,
++    startup: () => {
++      if (!initialized) throw Error("Initial workbook reset failed");
++      return { ...initialReset, initialReady,
++        initialSetup: initialReady - initialReset.loadEnd,
++        linearMemoryBytes: initialReset.engine === "wasm" ? wasmCapacityAtReady : null };
++    },
+     run: (batches) => batches.map(transact),
+     snapshot: () => Array.from(workbook.snapshot()),
+     lastInput: () => lastInput,

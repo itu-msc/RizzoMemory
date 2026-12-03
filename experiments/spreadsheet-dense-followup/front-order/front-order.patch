@@ -1,0 +1,19 @@
+--- a/src/runtime/heap_index.h
++++ b/src/runtime/heap_index.h
+@@ -920,12 +920,15 @@
+     /* New allocations and replaced tails are at or before the current cursor. */
+     unsigned mask = RZ_DEP_TAIL;
+     bool checked_watch = false;
++#if RZ_HEAP_SCHEDULER == 4
++    bool source_first = source->prev == &rz_heap_head;
++#endif
+     for (rz_heap_edge_t *edge = source->dependents;
+          edge != NULL && rz_heap_using_candidates; edge = edge->next_target)
+     {
+         RZ_HEAP_STAT(dependent_edge_visits, +=, 1);
+ #if RZ_HEAP_SCHEDULER == 4
+-        if (!rz_heap_block_before(source, edge->owner))
++        if (source_first ? source == edge->owner : !rz_heap_block_before(source, edge->owner))
+ #else
+         if (edge->owner->order <= source->order)
+ #endif
