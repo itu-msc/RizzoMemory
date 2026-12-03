@@ -1,0 +1,70 @@
+{
+  "prepared_members": 449,
+  "prepared_sha256": "47a2029d3cff2175acc474f7b06098a4a79435fc0e1e0093d80eb7a872e93cc6",
+  "raw_files": 19,
+  "raw_sha256": {
+    "forward/browser-suffix.txt": "bb6d6f8e4a6ddc5c0fd5acd7761d0c1de19278415f7d228881a612108f7304cd",
+    "forward/integrated-dense-interval.browser.json": "fef7c2698d97a31841cf4215fef13845c0d367a6bff8ab6199108153e56ad589",
+    "forward/integrated-dense-ordinary.browser.json": "62d6ec80dd1159ae36d37517147f7b963ca9ccefbe90b08d9be2a6c43596ca33",
+    "forward/integrated-dense-shortcut.browser.json": "0c49ceb5b2c90fa8b85b4a238d862733cc3b6621323acfdb6dd22587b6283ade",
+    "forward/integrated-ready-interval.browser.json": "db9a397415022ab8dbf3144ac2124acd7466d343667da45e1798f61a8e8d69c6",
+    "forward/integrated-ready-ordinary.browser.json": "d5199ac6b0db653ebe465ff514efcfb7ebe066305ffbc55a4f854073af98a163",
+    "forward/modes.txt": "6840f829eac125891b9ec5f31dc86dd48aae829d79e7dc9cc560767807ee1a4b",
+    "forward/native.json": "d394915e02b2e2b092fd9797489e128b3dde2d858d0390d826ccac665ba34f73",
+    "forward/node.json": "e1fcf3e4e15dbf7df01c034e7ebd6919e7630b00014aebebf76d0c60150cc819",
+    "reverse/browser-suffix.txt": "7feebdd96d4bbc3bbaecceb41e5fe9f9921db0f1a43ef65d936f874f0b280573",
+    "reverse/integrated-dense-interval.browser.json": "9453fa71e0121ea71d73feffceb338026c5559d4610a597b6de11884c3624cc3",
+    "reverse/integrated-dense-ordinary.browser.json": "cd44cb3764086d7456566e3e253a0cc597904d371297a57c75e82e85c8ac93f8",
+    "reverse/integrated-dense-shortcut.browser.json": "5019edbfbcb7fcd4382dd11590e202a687ff87c3d26d4654e161a7b7513badac",
+    "reverse/integrated-ready-interval.browser.json": "b96c84419bbd5a69664681ecbb529356ba503e87353d18dbce4b8ffd9a77eef4",
+    "reverse/integrated-ready-ordinary.browser.json": "a144c9804dd97e6e393194d3dd7b5ccfc1454ed2755b24a9860a725e1a13b2a6",
+    "reverse/modes.txt": "2ca725f77328c7edbb6909d8d8e41aa3b4cebc55ee484156252670c1313f219f",
+    "reverse/native.json": "094388d7e1f67323281bb8acfc54bf368daa8aaaf91f765b64a5c22c27d09f0f",
+    "reverse/node.json": "b4c7ed1fffe7d7a9767879b46bb3661e61741f8683b750097c7a41359eaccab7",
+    "window.log": "fedc3e4b95efef22109f5c5263f31ffe4bf907e51e35500dcbda4b11a626a953"
+  },
+  "fixtures": {
+    "128-dense.bin": "821b3f02e72da805575fda6dcf007f5992be0e7ecd64a540196016d387991f88",
+    "128-sparse.bin": "e530642d88a94deda8c41e2aca18c3b5fc26b36e030120c0981260f82695c384",
+    "128-switch.bin": "1130c8210d8b6532e6ffed47098ce500e0d0e20e91bd5a8927ebfc49b6146cac",
+    "128-churn.bin": "c13938f1f33cee0d5c0f95e9703cc01a56d999cabc05e8a9fae72b814129101c",
+    "128-diamond.bin": "5b215f3fe822af18cfb67a16e66353f83ecffba3975adfb7d305896bf86cc400",
+    "1280-dense.bin": "63b5fcdb0f3573bc24d5a7d12c26afc54a85405ad161642aab82598d50fdc85e",
+    "1280-sparse.bin": "8074dddad3617ba9fc5b982ccb85fa7b64944e05532f127b5b6e5585875af591",
+    "1280-switch.bin": "7dfb65f3ed4ec8907d4f0dbd7af9085db5e137fd76e3764f984cbc1a95323d51",
+    "1280-churn.bin": "23a46ce6850c633b9a713f245d2e4d2e25a6d97905355c024ecf881ced29b2bb",
+    "1280-diamond.bin": "d5423658c139d38d3c18eaf585a6758e1c866b977e8d5aa17463045546ce3852"
+  },
+  "native_verified_cases": 100,
+  "node_oracle": "99fa33874cf9ddde78163a3a9307440a211368dc6666ea4d5f4fc7ee64e01f3e",
+  "browser_oracle": "3baa0569db7e1339595e6a41deb8d3f9bf65d74a101d5d77c76e27a6acc6ce31",
+  "node_events_per_engine_and_phase": 970,
+  "node_lifetimes_per_engine_and_phase": 20,
+  "browser_batches_per_engine_and_bundle": 344,
+  "warm_samples_per_distribution": 21,
+  "distributions": 1380,
+  "ratios": 3040,
+  "order_effects": 1380,
+  "browser_normalized_ratios": 640,
+  "browser_paired_distributions": 400,
+  "serial_start_times": {
+    "forward": [
+      "2026-12-03T06:51:19.509495+00:00",
+      "2026-12-03T06:51:20.108000+00:00",
+      "2026-12-03T06:51:21.107000+00:00",
+      "2026-12-03T06:51:23.936000+00:00",
+      "2026-12-03T06:51:26.682000+00:00",
+      "2026-12-03T06:51:29.277000+00:00",
+      "2026-12-03T06:51:31.993000+00:00"
+    ],
+    "reverse": [
+      "2026-12-03T06:51:34.677946+00:00",
+      "2026-12-03T06:51:35.152000+00:00",
+      "2026-12-03T06:51:36.044000+00:00",
+      "2026-12-03T06:51:38.713000+00:00",
+      "2026-12-03T06:51:41.395000+00:00",
+      "2026-12-03T06:51:43.981000+00:00",
+      "2026-12-03T06:51:46.571000+00:00"
+    ]
+  }
+}

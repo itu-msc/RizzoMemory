@@ -62,3 +62,26 @@ The [model report](model/README.md) verifies 72,944 exhaustive cases, twelve det
 Interval activation eliminates 33,936 summary visits, with 5,250 gate tests, 5,096 adjacency tests, 210 endpoint rank hops and 5,166 non-null repair checks. The repair checks include the 5,138 recomputed nodes. Counts do not establish instruction costs. All eight other workbook traces retain the ordinary cache operation counts and never open the gate. The shuffled dense synthetic case shows no summary-visit gain from interval activation and pays added checks and short flushes. Pending-mask order batching increases work on a gapped synthetic case and does not improve the recorded dense workbook over the first-live shortcut.
 
 The interval activation candidate passes the predeclared 20% visit-reduction criterion. Test it in isolation. It changes no pop, adds no per-block metadata and cannot leave stale summaries across a callback. The drain variant stays in the model because it adds pop checks and cross-callback state. Compare the implementation with both the original accepted profile and the earlier first-live-source shortcut. No claim of elapsed benefit or sparse non-regression follows from the model.
+
+## C verification and final decision
+
+The [isolated patch](prototype/frontier.patch) implements notification-local contiguous activation intervals. Its ordinary pop path, ownership, persistent block layout and statistics ABI are unchanged. The [regression report](regression/README.md) records 40 native sanitizer and 28 Node Wasm combinations, 160 directed events, 4,511 dynamic block events, nested update rejection, ordered effect checks and allocation-failure fallback. The [measurement verification](measurement/README.md) covers 100 native cases, 970 operations across 20 lifetimes per Node artifact, and 344 Chromium DOM batches per engine and bundle. Native and Wasm operation count deltas agree. No product file changed.
+
+The actual large dense replay, excluding reset, has 74,672 ready-tree steps with the first-live shortcut and 43,160 with interval activation. Both have zero order steps. The interval saves 42.2% of the tree-step count but adds gate, adjacency, endpoint rank and repair checks. This is consistent with the model.
+
+The timing window ran both serial orders after the Aspire build/test lane confirmed heavy work had stopped and the formal lane agreed to hold compilation. Both lanes were released on completion. The [raw window log](results/raw/window.log) records the elapsed run chronology. A one-second process CPU snapshot before the window found no active compiler work; this is not a proof of machine-wide CPU exclusivity.
+
+| Large dense core median ratio | Forward | Reverse |
+|---|---:|---:|
+| Native interval / shortcut | 0.973 | 0.980 |
+| Node interval / shortcut | 0.971 | 0.965 |
+| Chromium interval / shortcut | 0.900 | 1.038 |
+| Native shortcut / ordinary | 0.901 | 0.897 |
+| Node shortcut / ordinary | 0.845 | 0.853 |
+| Chromium shortcut / ordinary | 0.938 | 0.789 |
+
+The interval fails the adoption criterion. Its isolated large dense gain is small, and the browser median changes direction even after matched JS normalization. Large sparse native and Node medians regress in both orders. The combined general-ready candidate regresses the large switch native median by 28–29%. Most of the improvement over ordinary dense is attributable to the previously studied first-live shortcut, not interval activation. The data do not establish a general-ready shortcut-only recommendation because that build was not separately timed. The [timing report](results/README.md) preserves all medians, p95s, comparisons with matched JS and adverse controls.
+
+Keep this as a local research result. The contiguous activation phase has an O(k + H) repair bound and preserves immediate causal order, but the count reduction does not justify the added C logic. The drain model remains a separate unimplemented alternative, not an elapsed-performance result. Historical scan and delta measurements are from earlier windows. The approved publication branch remains at 8919591.
+
+The pre-timing Councils identified missing tracked logs and a scratch-manifest pin. Commit 5950b15 tracks the original logs, checks the scratch manifest against the repository copy and passes both preflights without taking new samples. Original timing reports and artifact hashes are unchanged.
