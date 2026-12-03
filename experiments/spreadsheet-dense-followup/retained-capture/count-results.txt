@@ -1,0 +1,18 @@
+Generated C SHA-256: 3762ce6413c774c8e3aae77c97faddf94e363806d9e85bd06733c7f9729b4ba8
+candidate-scan dense RC: 316368 -> 283088 malloc: 83252 -> 83252 bytes: 2530944 -> 2530944 metric changes: {"box_inc_calls": -16640, "callback1_fallbacks": -16640, "callback1_hits": 16640, "pap_dec": -16640, "pap_inc": -16640, "pointer_dec": -16640, "pointer_inc": -16640, "rc_mutations": -33280}
+candidate-scan sparse RC: 6664 -> 6664 malloc: 1624 -> 1624 bytes: 54656 -> 54656 metric changes: {}
+candidate-scan switch RC: 5248 -> 5248 malloc: 1280 -> 1280 bytes: 43776 -> 43776 metric changes: {}
+candidate-ready4 dense RC: 316368 -> 283088 malloc: 83252 -> 83252 bytes: 2530944 -> 2530944 metric changes: {"box_inc_calls": -16640, "callback1_fallbacks": -16640, "callback1_hits": 16640, "pap_dec": -16640, "pap_inc": -16640, "pointer_dec": -16640, "pointer_inc": -16640, "rc_mutations": -33280}
+candidate-ready4 sparse RC: 6664 -> 6664 malloc: 1624 -> 1624 bytes: 54656 -> 54656 metric changes: {}
+candidate-ready4 switch RC: 5248 -> 5248 malloc: 1312 -> 1312 bytes: 44800 -> 44800 metric changes: {}
+lean-ready4 dense RC: 316368 -> 283088 malloc: 83252 -> 83252 bytes: 2530944 -> 2530944 metric changes: {"box_inc_calls": -16640, "callback1_fallbacks": -16640, "callback1_hits": 16640, "pap_dec": -16640, "pap_inc": -16640, "pointer_dec": -16640, "pointer_inc": -16640, "rc_mutations": -33280}
+lean-ready4 sparse RC: 6664 -> 6664 malloc: 1624 -> 1624 bytes: 54656 -> 54656 metric changes: {}
+lean-ready4 switch RC: 5248 -> 5248 malloc: 1312 -> 1312 bytes: 44800 -> 44800 metric changes: {}
+29f5a77cb9b320b56dc8a697afcc46b3f89ffa216313fe07e754c3b140c57f17 /tmp/rizzo-retained-capture.vm7k27/allocation-study/profile-runtime/core.h
+3762ce6413c774c8e3aae77c97faddf94e363806d9e85bd06733c7f9729b4ba8 /tmp/rizzo-retained-capture.vm7k27/allocation-study/spreadsheet.c
+bdd7f31bd99d14468c9d22380e602b4b0ff0ed989f101caeecf92195759330af /tmp/rizzo-retained-capture.vm7k27/allocation-study/candidate-ready4/spreadsheet-counted.wasm
+8e31820664321f9e4b8fd4f195b271e74f7ec662276052b380b1abe26c0c4480 /tmp/rizzo-retained-capture.vm7k27/allocation-study/candidate-scan/spreadsheet-counted.wasm
+d47853deb4fef5fed00b0f6dbb0a4d50f4f90cf85929635defa1f91b82c488ba /tmp/rizzo-retained-capture.vm7k27/allocation-study/lean-ready4/spreadsheet-counted.wasm
+aab8b74cbab3542457e586b5fa306aeca2cf5f794a45267b0b3e25b497755ec3 /tmp/rizzo-retained-capture.vm7k27/allocation-study/candidate-ready4/spreadsheet-counted.mjs
+aab8b74cbab3542457e586b5fa306aeca2cf5f794a45267b0b3e25b497755ec3 /tmp/rizzo-retained-capture.vm7k27/allocation-study/candidate-scan/spreadsheet-counted.mjs
+aab8b74cbab3542457e586b5fa306aeca2cf5f794a45267b0b3e25b497755ec3 /tmp/rizzo-retained-capture.vm7k27/allocation-study/lean-ready4/spreadsheet-counted.mjs

@@ -1,0 +1,18 @@
+--- a/src/runtime/core.h
++++ b/src/runtime/core.h
+@@ -507,6 +507,15 @@
+     rz_fun *fn = rz_retained_exact(f, 1);
+     if (fn)
+         return fn(1, (rz_box_t[]){a});
++    if (f.kind == RZ_BOX_PTR && f.as.obj &&
++        f.as.obj->header.obj_type == RZ_PARTIAL_APP &&
++        f.as.obj->header.refcount > 0 &&
++        f.as.obj->header.num_fields == 1 && f.as.obj->header.tag == 2) {
++        rz_function_t *fun = rz_unbox_fun(f);
++        rz_box_t capture = ARGS_OF(fun)->args[0];
++        rz_refcount_inc_box(capture);
++        return fun->fun(2, (rz_box_t[]){capture, a});
++    }
+     rz_refcount_inc_box(f);
+     return rz_apply1(rz_unbox_ptr(f), a);
+ }
