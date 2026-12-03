@@ -444,18 +444,18 @@ and compile ?reuse_mode ?perceus_mode ?typed_backend_mode ?scalar_continuations_
       | Typed_backend_int -> Some eligible
       | Typed_backend_off -> None
     in
-    let rc_program =
+    let rc_program, tail_replacement_targets =
       match scalar_continuations_mode with
-      | Scalar_continuations_int -> Scalar_continuations.specialize ~eligible rc_program
-      | Scalar_continuations_off -> rc_program
+      | Scalar_continuations_int -> Scalar_continuations.specialize_with_metadata ~eligible rc_program
+      | Scalar_continuations_off -> rc_program, []
     in
     if !print_ast_dump = Some Dump_all || !print_ast_dump = Some Dump_ref_counted then
       print_section "------- Reference counted -------" (RefCount.pp_ref_counted_program ~ownerships:(Some rc_env)) rc_program;
     (match perceus_mode with
-    | Off | Immediate -> Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion rc_program output_file
-    | Drop | Both -> Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~perceus_drop:true rc_program output_file
+    | Off | Immediate -> Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~tail_replacement_targets rc_program output_file
+    | Drop | Both -> Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~tail_replacement_targets ~perceus_drop:true rc_program output_file
     | Drop_stores | Both_stores ->
-        Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~perceus_drop:true ~perceus_stores:true rc_program output_file)
+        Backend_c.emit_c_code ?typed_helpers ~fused_transfer ~callback_fusion ~tail_replacement_targets ~perceus_drop:true ~perceus_stores:true rc_program output_file)
 	with
 	| Lexer.Error (loc, msg) ->
 			Location.show_error_context loc msg;

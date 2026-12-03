@@ -35,8 +35,8 @@ let mangle name =
   then "_rizz_" ^ String.map (function '\'' -> '_' | c -> c) name
   else "rizz_" ^ name
 
-let specialize ~eligible (RefProg { functions; globals } as program) =
-  if S.is_empty eligible then program
+let specialize_with_metadata ~eligible (RefProg { functions; globals } as program) =
+  if S.is_empty eligible then program, []
   else
     let builtin_names =
       List.map (fun (b : Rizzo_builtins.builtin_info) -> b.name) Rizzo_builtins.builtins
@@ -190,6 +190,7 @@ let specialize ~eligible (RefProg { functions; globals } as program) =
       choose 0
     in
     let clones = ref [] in
+    let tail_replacement_targets = ref [] in
     let specialize_caller (name, Fun (params, body) as original) =
       match find name, params, linear_body body with
       | Some _, [first; second],
@@ -207,6 +208,7 @@ let specialize ~eligible (RefProg { functions; globals } as program) =
                     let thunk = fresh_name (map_name ^ "_SCALAR_CONTINUATION_THUNK") in
                     let map_fn, thunk_fn = build map thunk in
                     clones := (map, map_fn) :: (thunk, thunk_fn) :: !clones;
+                    tail_replacement_targets := (thunk, formula) :: !tail_replacement_targets;
                     name, Fun (params, FnLet (result, RCall (map, [Var capture; Var source]),
                                              FnRet (Var result)))
                 | None -> original)
@@ -214,4 +216,7 @@ let specialize ~eligible (RefProg { functions; globals } as program) =
       | _ -> original
     in
     let functions = List.map specialize_caller functions in
-    RefProg { functions = functions @ List.rev !clones; globals }
+    RefProg { functions = functions @ List.rev !clones; globals },
+    List.rev !tail_replacement_targets
+
+let specialize ~eligible program = fst (specialize_with_metadata ~eligible program)

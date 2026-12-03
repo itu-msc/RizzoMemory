@@ -1,0 +1,44 @@
+held-before source_rc=2 eq=100 heap=2 signal(ref: 1, head: 2, tail: ctor(6, ref: 2) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: -5, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 2}}, updated: 0)}}, updated: 0)
+held-after source_rc=3 eq=100 heap=2 signal(ref: 1, head: 19, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 3, head: 12, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 2}}, updated: 1)}}, updated: 1)
+old shell 0 ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 3, head: 12, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 2}}, updated: 1)}}
+released source_rc=2 eq=100 heap=2 signal(ref: 1, head: -2, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: -9, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 2}}, updated: 1)}}, updated: 1)
+held-before source_rc=2 eq=100 heap=2 signal(ref: 1, head: 2, tail: ctor(6, ref: 1) { ctor(0, ref: 2) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: -5, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 4}}, updated: 0)}}, updated: 0)
+held-after source_rc=2 eq=100 heap=2 signal(ref: 1, head: 19, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: 12, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 4}}, updated: 1)}}, updated: 1)
+old shell 1 ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}
+released source_rc=2 eq=100 heap=2 signal(ref: 1, head: -2, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: -9, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 4}}, updated: 1)}}, updated: 1)
+held-before source_rc=2 eq=100 heap=2 signal(ref: 1, head: 2, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 2, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: -5, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 6}}, updated: 0)}}, updated: 0)
+held-after source_rc=2 eq=100 heap=2 signal(ref: 1, head: 19, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: 12, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 6}}, updated: 1)}}, updated: 1)
+old shell 2 pap(ref: 1, arity: 2, applied_vars: 1)
+released source_rc=2 eq=100 heap=2 signal(ref: 1, head: -2, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: -9, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 6}}, updated: 1)}}, updated: 1)
+held-before source_rc=2 eq=100 heap=2 signal(ref: 1, head: 2, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 2) { signal(ref: 2, head: -5, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 8}}, updated: 0)}}, updated: 0)
+held-after source_rc=3 eq=100 heap=2 signal(ref: 1, head: 19, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 3, head: 12, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 8}}, updated: 1)}}, updated: 1)
+old shell 3 ctor(2, ref: 1) { signal(ref: 3, head: 12, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 8}}, updated: 1)}
+released source_rc=2 eq=100 heap=2 signal(ref: 1, head: -2, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(2, ref: 1) { signal(ref: 2, head: -9, tail: ctor(6, ref: 1) { ctor(0, ref: 1) { pap(ref: 1, arity: 2, applied_vars: 1)}, ctor(1, ref: 2) { 8}}, updated: 1)}}, updated: 1)
+boundary 0 0 -9223372036854775808 -9223372036854775808 -9223372036854775808
+boundary 0 1 9223372036854775807 9223372036854775807 9223372036854775807
+boundary 0 2 -1 -1 -1
+boundary 1 0 0 -9223372036854775808 -9223372036854775808
+boundary 1 1 1 -9223372036854775807 -9223372036854775807
+boundary 1 2 9223372036854775807 -1 -1
+boundary 2 0 0 9223372036854775807 9223372036854775807
+boundary 2 1 -1 9223372036854775806 9223372036854775806
+boundary 2 2 -9223372036854775808 -1 -1
+boundary 3 0 -9223372036854775808 -9223372036854775807 -9223372036854775807
+boundary 3 1 9223372036854775806 9223372036854775807 9223372036854775807
+boundary 3 2 0 1 1
+boundary 4 0 9223372036854775807 9223372036854775806 9223372036854775806
+boundary 4 1 -9223372036854775807 -9223372036854775808 -9223372036854775808
+boundary 4 2 0 -1 -1
+switch 0 active=0 updated=1 2 9 109
+switch 1 active=0 updated=0 2 9 109
+switch 2 active=1 updated=1 20 27 127
+switch 3 active=1 updated=0 20 27 127
+switch 4 active=1 updated=1 30 37 137
+switch 5 active=0 updated=1 3 10 110
+switch 6 active=0 updated=1 4 11 111
+[2;3Hfallback initial 11 269763
+[2;3Hfallback tick 0 14 6 5 853510
+[2;3Hfallback tick 1 15 6 5 764463
+escaped 132
+shared draws 269761 853505 state=1152992998833853505
+retired heap=0 edges=0

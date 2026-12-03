@@ -14,6 +14,10 @@
 #define RZ_HEAP_DELAY_FUSION 0
 #endif
 
+#ifndef RZ_HEAP_TAIL_REPLACEMENT
+#define RZ_HEAP_TAIL_REPLACEMENT 0
+#endif
+
 #if RZ_HEAP_DESTINATION && (defined(RZ_HEAP_STATS) || defined(__RZ_DEBUG_INFO))
 #include <assert.h>
 #endif
@@ -452,6 +456,71 @@ static bool rz_try_advance_root_delay_fusion(rz_object_t *later, rz_channel_t ch
 }
 #endif
 
+#if RZ_HEAP_DESTINATION && RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
+static rz_fun *rz_tail_replacement_formula(rz_fun *fn);
+
+/* The compiler certifies the exact borrowed Int formula and the unchanged
+   tail. Check the live graph before detaching the owner or releasing its head. */
+static rz_fun *rz_check_root_tail_replacement(rz_signal_t *sig, rz_box_t args[2])
+{
+    if (sig->head.kind != RZ_BOX_INT)
+        return NULL;
+    rz_box_t root = sig->tail;
+    if (root.kind != RZ_BOX_PTR || root.as.obj == NULL)
+        return NULL;
+    rz_object_t *app = root.as.obj;
+    if (rz_object_get_type(app) != RZ_OBJECT ||
+        rz_object_tag(app) != RZ_TAG_LATER_APP ||
+        app->header.num_fields != 2 || app->header.refcount != 1)
+        return NULL;
+    rz_box_t delay_box = rz_object_get_field(app, 0);
+    if (delay_box.kind != RZ_BOX_PTR || delay_box.as.obj == NULL)
+        return NULL;
+    rz_object_t *delay = delay_box.as.obj;
+    if (rz_object_get_type(delay) != RZ_OBJECT ||
+        rz_object_tag(delay) != RZ_TAG_DELAY ||
+        delay->header.num_fields != 1 || delay->header.refcount != 1)
+        return NULL;
+    rz_box_t thunk_box = rz_object_get_field(delay, 0);
+    if (thunk_box.kind != RZ_BOX_PTR || thunk_box.as.obj == NULL)
+        return NULL;
+    rz_object_t *thunk_obj = thunk_box.as.obj;
+    if (rz_object_get_type(thunk_obj) != RZ_PARTIAL_APP ||
+        thunk_obj->header.num_fields != 1 || thunk_obj->header.refcount != 1)
+        return NULL;
+    rz_function_t *thunk = rz_unbox_fun(thunk_box);
+    if (rz_function_get_arity(thunk) != 2)
+        return NULL;
+    rz_fun *formula = rz_tail_replacement_formula(thunk->fun);
+    if (formula == NULL)
+        return NULL;
+    rz_box_t capture = ARGS_OF(thunk)->args[0];
+    if (capture.kind != RZ_BOX_INT)
+        return NULL;
+    rz_box_t tail_box = rz_object_get_field(app, 1);
+    if (tail_box.kind != RZ_BOX_PTR || tail_box.as.obj == NULL)
+        return NULL;
+    rz_object_t *source_tail = tail_box.as.obj;
+    if (rz_object_get_type(source_tail) != RZ_OBJECT ||
+        rz_object_tag(source_tail) != RZ_TAG_LATER_TAIL ||
+        source_tail->header.num_fields != 1 || source_tail->header.refcount != 1)
+        return NULL;
+    rz_box_t source_box = rz_object_get_field(source_tail, 0);
+    if (source_box.kind != RZ_BOX_PTR || source_box.as.obj == NULL ||
+        rz_object_get_type(source_box.as.obj) != RZ_SIGNAL ||
+        rz_object_tag(source_box.as.obj) != 0 || source_box.as.obj->header.refcount <= 0)
+        return NULL;
+    rz_signal_t *source = (rz_signal_t *)source_box.as.obj;
+    if (source == sig || source->prev == NULL || source->next == NULL ||
+        !rz_signal_updated(source) || source->head.kind != RZ_BOX_INT)
+        return NULL;
+
+    args[0] = capture;
+    args[1] = source->head;
+    return formula;
+}
+#endif
+
 static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
 {
 #ifdef RZ_HEAP_VISIT
@@ -461,6 +530,11 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
     rz_object_t *tail = rz_unbox_ptr(sig->tail);
     if (!rz_ticked(tail, chan, v))
         return;
+
+#if RZ_HEAP_DESTINATION && RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
+    rz_box_t replacement_args[2];
+    rz_fun *replacement_formula = rz_check_root_tail_replacement(sig, replacement_args);
+#endif
 
 #if RZ_HEAP_SCHEDULER >= 3
     rz_heap_transitioning = sig;
@@ -474,9 +548,25 @@ static void rz_heap_advance_current(rz_channel_t chan, rz_box_t v)
 #if RZ_HEAP_DESTINATION
     rz_destination_t dest = {0};
     RZ_HEAP_STAT(destination_attempts, +=, 1);
-#if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
+#if (RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)) || \
+    (RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA))
     rz_box_t result;
+#if RZ_HEAP_TAIL_REPLACEMENT && defined(RZ_TAIL_REPLACEMENT_METADATA)
+    if (replacement_formula != NULL)
+    {
+#ifdef RZ_HEAP_TAIL_REPLACEMENT_HIT
+        RZ_HEAP_TAIL_REPLACEMENT_HIT();
+#endif
+        /* Both arguments are immediate. Transfer the existing tail ownership
+           to the destination without decrementing or rebuilding the graph. */
+        rz_box_t head = replacement_formula(2, replacement_args);
+        result = rz_destination_signal(&dest, head, sig->tail);
+    }
+    else
+#endif
+#if RZ_HEAP_DELAY_FUSION && defined(RZ_DELAY_FUSION_METADATA)
     if (!rz_try_advance_root_delay_fusion(tail, chan, v, &dest, &result))
+#endif
 #if RZ_HEAP_DESTINATION_HO && defined(RZ_DESTINATION_HO_ADAPTERS)
         result = rz_advance_root_destination(tail, chan, v, &dest);
 #else

@@ -65,7 +65,8 @@ and collect_primitive_string_const p = match p with
 
 let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
     ?(fused_transfer = false) ?(callback_fusion = false)
-    ?(typed_helpers = Collections.StringSet.empty) (RefProg{functions; globals} as p:program) (filename:string) =
+    ?(typed_helpers = Collections.StringSet.empty) ?(tail_replacement_targets = [])
+    (RefProg{functions; globals} as p:program) (filename:string) =
   let module M = Map.Make(String) in
   let module S = Set.Make(String) in
   let builtin_arity_map =
@@ -406,6 +407,8 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
       write "#if defined(RZ_HEAP_DESTINATION) && defined(RZ_HEAP_DESTINATION_HO) && RZ_HEAP_DESTINATION && RZ_HEAP_DESTINATION_HO\n#define RZ_DESTINATION_HO_ADAPTERS 1\n#endif\n";
     if not (M.is_empty delay_fusion_targets) then
       write "#if defined(RZ_HEAP_DELAY_FUSION) && RZ_HEAP_DELAY_FUSION\n#define RZ_DELAY_FUSION_METADATA 1\n#endif\n";
+    if tail_replacement_targets <> [] then
+      write "#if defined(RZ_HEAP_DESTINATION) && RZ_HEAP_DESTINATION && defined(RZ_HEAP_TAIL_REPLACEMENT) && RZ_HEAP_TAIL_REPLACEMENT\n#define RZ_TAIL_REPLACEMENT_METADATA 1\n#endif\n";
     write "#include \"rizzo.h\"\n";
     write "\n";
 
@@ -433,6 +436,16 @@ let emit_c_code ?(perceus_drop = false) ?(perceus_stores = false)
       M.iter (fun name target ->
         write ~indent:standard_indent (Printf.sprintf "if (fn == %s) return %s;\n" (mangle name) (mangle target))
       ) delay_fusion_targets;
+      write ~indent:standard_indent "return NULL;\n";
+      write "}\n#endif\n"
+    );
+
+    if tail_replacement_targets <> [] then (
+      write "#if defined(RZ_HEAP_DESTINATION) && RZ_HEAP_DESTINATION && defined(RZ_HEAP_TAIL_REPLACEMENT) && RZ_HEAP_TAIL_REPLACEMENT\n";
+      write "static rz_fun *rz_tail_replacement_formula(rz_fun *fn) {\n";
+      List.iter (fun (thunk, formula) ->
+        write ~indent:standard_indent (Printf.sprintf "if (fn == %s) return %s;\n" (mangle thunk) (mangle formula))
+      ) tail_replacement_targets;
       write ~indent:standard_indent "return NULL;\n";
       write "}\n#endif\n"
     );

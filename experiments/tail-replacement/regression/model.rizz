@@ -1,0 +1,41 @@
+fun tr_input channel initial = initial :: mk_sig (wait channel)
+
+fun tr_add cap x : Int -> Int -> Int = cap + x
+fun tr_scalar cap source = map (tr_add cap) source
+
+// The callback escapes, and its partial application must remain ordinary.
+fun tr_generic f source = map f source
+fun tr_callback cap = tr_add cap
+fun tr_apply f x = f x
+
+fun tr_finish x = x :: never
+fun tr_ho channel = 0 :: (tr_apply tr_finish |> wait channel)
+
+fun tr_nested channel =
+    0 :: ((fun x -> x :: never) |> ((fun x -> x + 1) |> wait channel))
+
+fun tr_effect x : Int -> Int =
+    let draw = random_int 1000000 in
+    let _move = move_cursor 2 3 in
+    draw + x
+fun tr_effect_map source = map tr_effect source
+
+// The historical memoization counterexample.
+fun tr_shared_effect channel =
+    let shared = (fun _ -> random_int 1000000 :: never) |> wait channel in
+    (0 :: shared, 0 :: shared)
+
+// Same topology as the spreadsheet's selected cell, but its downstream
+// scalar map is tested while the active upstream dependency changes.
+fun tr_selected switch_channel a b selector =
+    let active = if selector == 0 then a else b in
+    let continue = fun update ->
+        match update with
+        | Left (_) -> tr_selected switch_channel a b selector
+        | Right (next) -> tr_selected switch_channel a b next
+        | Both (_, next) -> tr_selected switch_channel a b next
+    in
+    head active :: (continue |> sync (tail active) (wait switch_channel))
+
+@effectful fun tr_keep _ = 0
+fun entry _ = tr_keep (tr_input, tr_scalar, tr_generic, tr_callback, tr_apply, tr_ho, tr_nested, tr_effect_map, tr_shared_effect, tr_selected)
