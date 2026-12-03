@@ -76,7 +76,8 @@ and [run log](results/full-run.log.gz) retain all of this evidence.
 No timing samples were collected.
 
 The separate [summary verifier](summarize.py) reads the evidence and
-rechecks semantic output, resource invariants and operation counts.
+requires all 272 fixture/configuration/target rows and rechecks
+semantic output, resource invariants and operation counts.
 All 120 native/Wasm pairs agree on logical counters at every checkpoint,
 including actual RC mutations, generic box operations, allocation/free
 counts, PAP operations, fused callbacks, advances and HO forwarding.
@@ -113,7 +114,10 @@ Actual RC mutations include pointer increments, decrements and unique
 transfer parent-zero writes. The profile eliminates 429 PAP allocations
 and records 139 unary and 429 binary retained callback hits. The transfer
 and callback opt-outs preserve output while changing the relevant
-resource costs. No fresh optimization is needed to obtain these gains.
+resource costs. Deferral-off and singleton-off have the same totals
+as lean ready. These totals do not establish whether the fixtures
+effectively exercise either optimization. No fresh optimization is
+needed to obtain these gains.
 
 For specific full lifetime counts:
 
@@ -142,13 +146,12 @@ this corpus or the real entrypoint comparison. It does not justify
 changing product code or enabling another optimization. The
 recommended lean profile remains the same local configuration.
 
-One initial deferred output registration check was excluded: it
-produced the expected stdout on the pinned published baseline but
-did not meet the scoped host's empty-heap teardown assertion.
-That case was not included in the 272 passing rows, nor investigated
-further. It is an unresolved baseline lifetime limitation rather
-than an established candidate regression. No claim is made about
-deferred registration cleanup.
+An initial, unretained deferred output registration check reportedly
+matched the expected stdout on the pinned published baseline but did
+not meet the scoped host's empty-heap teardown assertion. The observation
+is unverified. That check was excluded from the 272 rows and was not
+investigated further. It establishes no baseline or candidate defect.
+No claim is made about deferred registration cleanup.
 
 The tests concern finite successful well-typed computations and
 observable output/ownership/resource behavior on these inputs.
@@ -165,7 +168,8 @@ to activate the pinned toolchains and recreate archives if the
 original temporary directories are gone. Regenerate fixture files
 with the three Python generators and compare `fixture-sha256.txt`.
 Run the corpus and the independent actual-entrypoint comparison
-using their documented commands. Use `summarize.py` to verify the
-retained evidence and regenerate [summary.txt](results/summary.txt).
+using their documented commands. Both runners require a manifest
+and accept the fresh rebuild format. Use `summarize.py` to verify
+the full retained matrix and reproduce [summary.txt](results/summary.txt).
 The evidence collection does not require a quiet timing window.
 All work remains local.

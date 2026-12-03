@@ -13,10 +13,27 @@ with gzip.open(a.evidence, "rt") as f:
     data = json.load(f)
 assert data["status"] == "pass"
 rows = {(r["target"], r["case"], r["variant"]): r for r in data["rows"]}
-assert len(rows) == len(data["rows"])
+cases = ("output_basic", "output_composed", "output_ho", "pure-int",
+         "pure-string", "pure-structures", "reactive-history", "reactive-switch")
+variants = ("published-scan", "published-ready", "candidate-default", "lean-ready",
+            "ho0", "destination0", "list-off", "transfer-only", "callback-only",
+            "eager", "deferral-off", "singleton-off", "scan", "delta", "all-on")
+sanitizers = ("published-scan", "candidate-default", "lean-ready", "all-on")
+expected_rows = {(target, case, variant)
+                 for target in ("native", "wasm") for case in cases for variant in variants}
+expected_rows |= {("sanitize", case, variant) for case in cases for variant in sanitizers}
+if len(rows) != len(data["rows"]):
+    p.error("duplicate matrix rows")
+if set(rows) != expected_rows:
+    p.error(f"incomplete or extra matrix rows: missing={sorted(expected_rows - set(rows))}, "
+            f"extra={sorted(set(rows) - expected_rows)}")
+if (sorted(data["cases"]) != sorted(cases) or set(data["variants"]) != set(variants) or
+        sorted(data["targets"]) != ["native", "sanitize", "wasm"]):
+    p.error("matrix metadata does not match the full corpus")
 for (_, case, _), row in rows.items():
     expected = (HERE/"fixtures"/(case+".expected")).read_text()
     assert row["status"] == "pass"
+    assert set(row["runs"]) == {"plain", "profile"}
     assert all(run["semantic_stdout"] == expected and run["matches_expected"] for run in row["runs"].values())
     for snap in row["runs"]["profile"]["resources"]:
         c = snap["profile"]["counts"]

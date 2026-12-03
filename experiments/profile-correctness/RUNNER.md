@@ -4,7 +4,7 @@ This experiment compares the published compiler/runtime at `c299016` with the ca
 
 ## Run
 
-Build the pinned archives first. Each archive must contain its own `src/runtime`, `src/stdlib`, compiler source and `_build/default/src/bin/main.exe`. If the archive root has a `build-reference.json`, the runner checks the compiler hashes against that manifest. The runner does not fetch archives or build compilers.
+Build the pinned archives first. Each archive must contain its own `src/runtime`, `src/stdlib`, compiler source and `_build/default/src/bin/main.exe`. The archive root must contain `build-reference.json`, either the original digest-record format or the fresh `sources` map from the [reference rebuild recipe](../research-candidate/applications.md). Both runners use [reference.py](reference.py) to verify the exact pinned commit, the current compiler executable hash against that manifest, and the complete source file sets and hashes for `src/bin`, `src/lib`, `src/runtime` and `src/stdlib` against the [original reference manifest](../research-candidate/build-reference.json). Rebuilt compiler executable hashes need not match the historical binaries. The runner does not fetch archives or build compilers.
 
 Activate the Emscripten environment so `emcc` and Node are on PATH, and use the following command with the existing pinned archives:
 
@@ -68,5 +68,7 @@ The JSON records input, runtime, compiler source, generated C and executable SHA
 ## Full matrix evidence
 
 The pinned archive run with `--all-on` passed all eight fixtures. Native and Node Wasm each passed 120 fixture/variant pairs. ASan and UBSan passed 32 pairs. All 544 executions across the 272 pairs matched the expected stdout, and none wrote to stderr. Every profiled teardown passed the resource checks.
+
+Run `python3 experiments/profile-correctness/summarize.py` to check the retained evidence. The verifier requires the exact eight-fixture by 15-variant matrix for native and Wasm plus the 32 sanitizer rows. To check a new full replay, pass the path to its compressed JSON result. Subset replays do not satisfy this full-matrix verifier.
 
 The [compressed results](results/full-results.json.gz) contain 1,155 successful command records and 1,088 resource snapshots. The [compressed run log](results/full-run.log.gz) records each passing pair. Both gzip integrity checks passed. The disposable work directory is `/tmp/rizzo-profile-correctness-full.p6M3hv/work`.

@@ -16,13 +16,10 @@ CANDIDATE = HERE.parent / "research-candidate"
 HO_HEADER = HERE.parent / "ho-auto-policy" / "ho-auto.h"
 sys.path.insert(0, str(CANDIDATE))
 import runner as candidate
+from reference import ORIGINAL_MANIFEST, validate_reference
 
 PUBLISHED = "c299016"
 CANDIDATE_PIN = "966f97f"
-PIN_COMMITS = {
-    PUBLISHED: "c29901622b79af3fc0fc033aefde8a5b49fd8168",
-    CANDIDATE_PIN: "966f97f9eb490d6582877c2b299e084f88e9c874",
-}
 PREFIX = b"@resource "
 RUNTIME_NAMES = ("SCHEDULER", "DESTINATION", "DEFER_BLOCKS", "STABLE_TAIL",
                  "CHANNEL_HEADS", "DESTINATION_HO")
@@ -156,7 +153,7 @@ def main():
         "fixtures_dir": str(fixtures), "cases": cases, "variants": {}, "targets": targets,
         "inputs": {str(path): candidate.sha(path) for path in
                    (Path(__file__), HERE / "corpus.h", CANDIDATE / "runner.py",
-                    CANDIDATE / "metrics.h", HO_HEADER)},
+                    CANDIDATE / "metrics.h", HO_HEADER, HERE / "reference.py", ORIGINAL_MANIFEST)},
         "references": {}, "fixtures": {}, "generated": {}, "binaries": {},
         "commands": [], "rows": [], "skipped": [],
     }
@@ -192,16 +189,14 @@ def main():
                 shutil.copyfile(fixtures / name, source / name)
                 result["fixtures"][case][name] = candidate.sha(source / name)
         shutil.copyfile(HERE / "corpus.h", work / "corpus.h")
-        manifest = archives / "build-reference.json"
-        if manifest.is_file():
-            result["archive_manifest_sha256"] = candidate.sha(manifest)
+        manifest_path = archives / "build-reference.json"
+        result["archive_manifest_sha256"] = candidate.sha(manifest_path)
+        manifest = json.loads(manifest_path.read_text())
         pins = dict.fromkeys(VARIANTS[v][0] for v in variants)
         for pin in pins:
             archive = archives / pin
-            compiler = archive / "_build/default/src/bin/main.exe"
+            verified = validate_reference(archives, manifest, pin)
             runtime = archive / "src/runtime"
-            require(compiler.is_file(), f"missing pinned compiler: {compiler}")
-            require(runtime.is_dir(), f"missing pinned runtime: {runtime}")
             if pin == PUBLISHED and "published-ready" in variants:
                 heap = (runtime / "heap.h").read_text()
                 if "RZ_HEAP_SCHEDULER == 4" not in heap or not (runtime / "heap_blocks.h").is_file():
@@ -211,17 +206,18 @@ def main():
             ref.mkdir()
             shutil.copytree(runtime, ref / "runtime-plain")
             candidate.instrument_runtime(runtime, ref / "runtime-profile")
-            reference = {"pin": PIN_COMMITS[pin], "compiler": str(compiler),
-                         "compiler_sha256": candidate.sha(compiler), "runtime": candidate.hashes(runtime),
-                         "stdlib": candidate.hashes(archive / "src/stdlib"),
-                         "compiler_source": {d: candidate.hashes(archive / "src" / d) for d in ("bin", "lib")},
+            def relative_hashes(files, directory):
+                return {str(Path(path).relative_to(directory)): digest
+                        for path, digest in files.items() if path.startswith(directory + "/")}
+
+            reference = {"pin": verified["commit"], "compiler": verified["compiler"],
+                         "compiler_sha256": verified["compiler_sha256"],
+                         "runtime": relative_hashes(verified["runtime"], "src/runtime"),
+                         "stdlib": relative_hashes(verified["stdlib"], "src/stdlib"),
+                         "compiler_source": {d: relative_hashes(verified["compiler_source"], "src/" + d)
+                                             for d in ("bin", "lib")},
                          "profile_runtime": candidate.hashes(ref / "runtime-profile")}
             result["references"][pin] = reference
-            if manifest.is_file():
-                pinned = json.loads(manifest.read_text())["references"][pin]
-                require(reference["compiler_sha256"] == pinned["compiler_sha256"],
-                        f"{pin}: compiler hash differs from archive manifest")
-                reference["pin"] = pinned["commit"]
         tools_by_target = {
             "native": shlex.split(os.getenv("CC", "cc")),
             "sanitize": shlex.split(os.getenv("CC", "cc")),

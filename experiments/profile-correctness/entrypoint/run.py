@@ -7,14 +7,15 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
+sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from reference import ORIGINAL_MANIFEST, PIN_COMMITS, sha, validate_reference
+
 WRAPPER = HERE.parent.parent / "research-candidate" / "profile-run.sh"
 HO_HEADER = HERE.parent.parent / "ho-auto-policy" / "ho-auto.h"
-PINS = {
-    "c299016": "c29901622b79af3fc0fc033aefde8a5b49fd8168",
-    "966f97f": "966f97f9eb490d6582877c2b299e084f88e9c874",
-}
 
 # profile, reuse, perceus, list, typed, additional runtime environment
 VARIANTS = {
@@ -28,10 +29,6 @@ VARIANTS = {
     "delta": ("delta", ("hybrid", "off", "both", "off"), {}),
     "all-on": ("ready", ("hybrid", "both-stores", "both", "int"), {}),
 }
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def oracle(input_bytes):
@@ -48,23 +45,6 @@ def oracle(input_bytes):
         rows.append("|".join((label, prefix, items, f"7:{label}:9:{label}",
                               decorate("init", "!"), decorate(label, "!"), mapped)))
     return ("\n".join(rows) + "\n").encode("ascii")
-
-
-def pin_reference(archive, manifest, pin):
-    ref = manifest["references"][pin]
-    compiler = archive / "_build/default/src/bin/main.exe"
-    if ref["commit"] != PINS[pin] or sha(compiler) != ref["compiler_sha256"]:
-        raise ValueError(f"{pin}: compiler identity differs from pinned manifest")
-    result = {"commit": ref["commit"], "compiler": str(compiler),
-              "compiler_sha256": sha(compiler)}
-    for component in ("runtime", "stdlib"):
-        files = {record["path"]: sha(archive / record["path"])
-                 for record in ref[f"{component}_digest"]["files"]}
-        for record in ref[f"{component}_digest"]["files"]:
-            if files[record["path"]] != record["sha256"]:
-                raise ValueError(f"{pin}: {record['path']} differs from pinned manifest")
-        result[component] = files
-    return result
 
 
 def main():
@@ -87,15 +67,16 @@ def main():
               "inputs": {}, "references": {}, "rows": [],
               "environment": "RIZZO_*, RZ_HEAP_*, RZ_CANDIDATE_* removed from inherited environment"}
     paths = (Path(__file__), source, stdin, expected, WRAPPER,
-             WRAPPER.with_name("profile-cc.sh"), HO_HEADER, manifest_path)
+             WRAPPER.with_name("profile-cc.sh"), HO_HEADER, manifest_path,
+             HERE.parent / "reference.py", ORIGINAL_MANIFEST)
     try:
         result["inputs"] = {str(path): sha(path) for path in paths}
         input_bytes, expected_bytes = stdin.read_bytes(), expected.read_bytes()
         if oracle(input_bytes) != expected_bytes:
             raise ValueError("stored expected stdout differs from independent oracle")
         manifest = json.loads(manifest_path.read_text())
-        for pin in PINS:
-            result["references"][pin] = pin_reference(archives / pin, manifest, pin)
+        for pin in PIN_COMMITS:
+            result["references"][pin] = validate_reference(archives, manifest, pin)
         gcc = shutil.which("gcc", path=env.get("PATH"))
         if not gcc:
             raise ValueError("gcc not found")

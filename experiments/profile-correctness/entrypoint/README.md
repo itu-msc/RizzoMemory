@@ -2,11 +2,11 @@
 
 This separate fixture extends the source patterns in `src/test/test_callable_regressions.ml` and `src/test/test_ownership_regressions.ml`. It uses initialized global strings and lists, captured and partially applied polymorphic and monomorphic callable aliases, a global initialized by a callable, and a locally captured callable passed to `list_map`. The polymorphic aliases are called at both integer and string types. The real `entry` registers console output and calls `start_event_loop ()`. The input contains four ordinary console events, including a repeated label, followed by EOF.
 
-The independent Python oracle in `run.py` calculates the five expected lines from `stdin.txt`. The runner checks the saved oracle output, verifies compiler, runtime and stdlib hashes against the archive manifest, and invokes each pinned compiler's native executable build. It runs the resulting executable with the finite input, compares stdout byte for byte, checks the exit status and requires empty stderr. It stops at the first unsuccessful comparison. No custom C driver, resource instrumentation, timing measurements or process-global teardown assertions are used.
+The independent Python oracle in `run.py` calculates the five expected lines from `stdin.txt`. The runner checks the saved oracle output, verifies the pinned commit, compiler executable hash, and complete compiler, runtime and stdlib source hashes using the [shared archive validator](../reference.py), and invokes each pinned compiler's native executable build. It runs the resulting executable with the finite input, compares stdout byte for byte, checks the exit status and requires empty stderr. It stops at the first unsuccessful comparison. No custom C driver, resource instrumentation, timing measurements or process-global teardown assertions are used.
 
 ## Reproduce
 
-Run at the repository root with the pinned archives available:
+Run at the repository root with the pinned archives available. The archive root must contain its original manifest or the new manifest produced by the [reference rebuild recipe](../../research-candidate/applications.md). The same source validation applies to both formats; rebuilt compiler executable hashes need not equal those of the original binaries.
 
 ```sh
 tmp=$(mktemp -d /tmp/rizzo-entrypoint.XXXXXX)
