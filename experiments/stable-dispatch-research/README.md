@@ -286,3 +286,22 @@ available-index singleton mismatch and unavailable-index fallback
 are supported by the preserved ordinary path and inspection, not by
 forced-failure execution. These valid-program checks are not a
 general refinement proof.
+
+## Independent Council
+
+Astra and Sol each scored 9.4/10 for
+`6a3e9ce81c32673a362ad3d1cbb8b071e2980cb3` against `74ca09f`.
+Both approved research retention and rejected product integration,
+with no material blockers. They independently verified 1,439
+experiment archive members and 217 prior B archive members,
+the measured work reduction and representative timing arithmetic.
+Astra computed that direct ready closes 7.0% and 6.0% of the
+excess Node core time relative to matched JS in the two orders.
+
+The remaining deductions concern incomplete optimized Wasm stack
+attribution, raw profiler ancestry and replay metadata, unexecuted
+index failure and mismatch branches, and unverified CPU exclusivity.
+The reviews support the limited research conclusion, not a general
+compiler refinement or sparse latency guarantee.
+This record changes documentation only; all measurements and
+experiment inputs remain unchanged.
