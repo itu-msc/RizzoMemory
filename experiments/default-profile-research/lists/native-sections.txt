@@ -1,0 +1,14 @@
+# Native linked ELF section hashes
+a433a5f00df4d143eeeb8778de65c5270e95fc1863f7b5063db4c7b65eb47e3f  scan-base.text
+e48f5c20145f8e7c4efcc99afefdb6a88abb39f2be85c8a0065c8457a12c23a5  scan-base.rodata
+76ebed30de91d923e14c8a8e6b3f85d7da216b0f4671e433df45cf6826f44c40  ready-base.text
+a1b1e1e29a3a28ab1c8c5281918920e68b5ecd5d22465ce59792f6b526fd19da  ready-base.rodata
+a433a5f00df4d143eeeb8778de65c5270e95fc1863f7b5063db4c7b65eb47e3f  scan-dense.text
+d8297777c490e225ea803c0142526ab86e7f255d316a3025db7b2df2a34ee736  scan-dense.rodata
+76ebed30de91d923e14c8a8e6b3f85d7da216b0f4671e433df45cf6826f44c40  ready-dense.text
+97204171905fa37b5727da2dd71ee4707ceff898354580ed363589eb996490ef  ready-dense.rodata
+# Embedded assertion source paths in native binaries
+SCRATCH/prepared/scan-base/model.c
+SCRATCH/prepared/ready-base/model.c
+SCRATCH/prepared/scan-dense/model.c
+SCRATCH/prepared/ready-dense/model.c

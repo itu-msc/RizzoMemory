@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "block_probe": {
+    "scan": "Ready-block trace over 4511 events: f94ffa36cb7b40c2\n",
+    "ready": "Ready-block trace over 4511 events: f94ffa36cb7b40c2\n"
+  },
+  "counted_runs": 40,
+  "sanitized_runs": 20,
+  "digest_order_checks": 10,
+  "production_timing_executed": false
+}

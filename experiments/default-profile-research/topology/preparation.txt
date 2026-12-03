@@ -1,0 +1,56 @@
+Build native-scan-timing
+Build native-scan-counted
+Build native-scan-layout
+Build native-scan-sanitized
+Build native-scan-block
+Verify native-scan fixed-0
+Verify native-scan fixed-100
+Verify native-scan fixed-1000
+Verify native-scan fixed-100000
+Verify native-scan clustered
+Verify native-scan scattered
+Verify native-scan dense
+Verify native-scan mixed
+Verify native-scan rewire
+Verify native-scan grow-shrink
+Build native-ready-timing
+Build native-ready-counted
+Build native-ready-layout
+Build native-ready-sanitized
+Build native-ready-block
+Verify native-ready fixed-0
+Verify native-ready fixed-100
+Verify native-ready fixed-1000
+Verify native-ready fixed-100000
+Verify native-ready clustered
+Verify native-ready scattered
+Verify native-ready dense
+Verify native-ready mixed
+Verify native-ready rewire
+Verify native-ready grow-shrink
+Build wasm-scan-timing
+Build wasm-scan-counted
+Build wasm-scan-layout
+Verify wasm-scan fixed-0
+Verify wasm-scan fixed-100
+Verify wasm-scan fixed-1000
+Verify wasm-scan fixed-100000
+Verify wasm-scan clustered
+Verify wasm-scan scattered
+Verify wasm-scan dense
+Verify wasm-scan mixed
+Verify wasm-scan rewire
+Verify wasm-scan grow-shrink
+Build wasm-ready-timing
+Build wasm-ready-counted
+Build wasm-ready-layout
+Verify wasm-ready fixed-0
+Verify wasm-ready fixed-100
+Verify wasm-ready fixed-1000
+Verify wasm-ready fixed-100000
+Verify wasm-ready clustered
+Verify wasm-ready scattered
+Verify wasm-ready dense
+Verify wasm-ready mixed
+Verify wasm-ready rewire
+Verify wasm-ready grow-shrink

@@ -1,0 +1,34 @@
+--- preparation-run.py
++++ timing-run.py
+@@ -47,6 +47,15 @@
+ FIELDS = ["destination_attempts", "destination_hits", "scan_visits", "candidate_visits",
+           "live_edges", "index_bytes", "index_peak_bytes", "index_peak_live_bytes",
+           "index_peak_reserved_bytes", "block_peak_bytes", "stable_tail_skips"]
++# Node -e keeps the original script path in argv[1]. A CommonJS module with
++# the original filename preserves Emscripten relative Wasm loading and main args.
++WASM_TIMING_LOADER = (
++    'const fs=require("fs"),M=require("module"),p=require("path"),f=process.argv[1];'
++    'let s=fs.readFileSync(f,"utf8");'
++    'if(s.split("var ENV={};").length!==2)throw Error("unexpected ENV");'
++    "s=s.replace(\"var ENV={};\",'var ENV={RZ_TIMING:\"1\"};');"
++    'const m=new M(f,module);m.filename=f;m.paths=M._nodeModulePaths(p.dirname(f));m._compile(s,f)'
++)
+ COMMANDS = []
+ ENV = {k: v for k, v in os.environ.items() if not k.startswith(("RIZZO_", "RZ_HEAP_"))
+        and k not in ("RZ_TIMING", "ASAN_OPTIONS", "UBSAN_OPTIONS")}
+@@ -225,8 +234,14 @@
+     files=[binary,*([binary.with_suffix(".wasm")] if platform=="wasm" else [])]
+     for f in files:
+         assert sha(f)==manifest["binaries"][str(f.relative_to(work))]["sha256"]
++    # Emscripten does not expose the Node process environment to C getenv.
++    # In timing only, seed the generated loader's ENV object in memory.
++    # The original loader and Wasm bytes remain pinned and unmodified.
++    node = [TOOLS["node"]] if platform=="wasm" else []
++    if platform=="wasm" and timing:
++        node += ["-e", WASM_TIMING_LOADER]
+     raw=call([*(["taskset","-c",cpu] if cpu is not None else []),
+-              *([TOOLS["node"]] if platform=="wasm" else []),binary,*args],timing=timing)
++              *node,binary,*args],timing=timing)
+     lines=raw.splitlines()
+     trace="\n".join(lines[:-1])+"\n" if group=="scheduler" else None
+     row=json.loads(lines[-1])

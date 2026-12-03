@@ -1,0 +1,2425 @@
+{
+  "manifest_sha256": "d9aa42c086d2b9be36d42fd27c067027ee5ae42617791544aaf4a558ab582234",
+  "verification_sha256": "0b0aae611676ff32e92ab5cdd6c0189d47e5e90d3c6a1822a33a2c8c042a19fe",
+  "prep_script_sha256": "4f2bc6fbe4b4051790485e86cfab7694e581fd87227e579fafe344ae4f5c8e90",
+  "timing_script_sha256": "7252a44466da9f3e359e54d3fa44b56b7aef624fe3fc5221507a7f7143dec46b",
+  "artifact_hashes_checked": 108,
+  "untimed_records_checked": 288,
+  "counted_records_checked": 96,
+  "reports": {
+    "forward": {
+      "raw_sha256": "dbe00d087b4f95accc09abfff1f97f60a98c93086c8d268c09df1726ac7fb6a9",
+      "raw_bytes": 680396,
+      "sample_count": 2016,
+      "cases": {
+        "native/append-unique-64": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 2275816,
+              "median_ns": 2373209,
+              "p95_ns": 2457465,
+              "max_ns": 2463128
+            },
+            "ready-base": {
+              "min_ns": 2269575,
+              "median_ns": 2363441,
+              "p95_ns": 2463165,
+              "max_ns": 2471833
+            },
+            "scan-dense": {
+              "min_ns": 2285548,
+              "median_ns": 2343444,
+              "p95_ns": 2480483,
+              "max_ns": 2775606
+            },
+            "ready-dense": {
+              "min_ns": 2264405,
+              "median_ns": 2371543,
+              "p95_ns": 2411516,
+              "max_ns": 2429841
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9958840540382242,
+              "p95_ratio": 1.0023194633494272,
+              "median_ordinal_ratio": 0.9876527257445114
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0119904721427095,
+              "p95_ratio": 0.9721961408322493,
+              "median_ordinal_ratio": 0.998778107108072
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9874579103652481,
+              "p95_ratio": 1.0093665626977393,
+              "median_ordinal_ratio": 0.9892192720840205
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0034280525724992,
+              "p95_ratio": 0.9790314493750926,
+              "median_ordinal_ratio": 0.9973008625672053
+            }
+          }
+        },
+        "native/append-shared-64": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 3496390,
+              "median_ns": 3563355,
+              "p95_ns": 3945514,
+              "max_ns": 4047245
+            },
+            "scan-dense": {
+              "min_ns": 3537933,
+              "median_ns": 3619184,
+              "p95_ns": 4070035,
+              "max_ns": 5312921
+            },
+            "ready-base": {
+              "min_ns": 3553904,
+              "median_ns": 3653814,
+              "p95_ns": 4097083,
+              "max_ns": 4097827
+            },
+            "scan-base": {
+              "min_ns": 3545281,
+              "median_ns": 3658174,
+              "p95_ns": 3984406,
+              "max_ns": 4073209
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9988081485462419,
+              "p95_ratio": 1.0282794976214773,
+              "median_ordinal_ratio": 1.0140466768298522
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9845741471005619,
+              "p95_ratio": 0.9694054228034894,
+              "median_ordinal_ratio": 0.9842516127638236
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9893416770224708,
+              "p95_ratio": 1.0214910327913371,
+              "median_ordinal_ratio": 0.9879689459298436
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9752425821347228,
+              "p95_ratio": 0.9630056310794778,
+              "median_ordinal_ratio": 0.982534419995605
+            }
+          }
+        },
+        "native/reverse-unique-64": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 4434527,
+              "median_ns": 4480352,
+              "p95_ns": 4564131,
+              "max_ns": 4571561
+            },
+            "ready-dense": {
+              "min_ns": 4460244,
+              "median_ns": 4493639,
+              "p95_ns": 4553749,
+              "max_ns": 4571174
+            },
+            "scan-base": {
+              "min_ns": 4441966,
+              "median_ns": 4476521,
+              "p95_ns": 4523305,
+              "max_ns": 4750128
+            },
+            "ready-base": {
+              "min_ns": 4438850,
+              "median_ns": 4502623,
+              "p95_ns": 4560898,
+              "max_ns": 4562792
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0058308673186165,
+              "p95_ratio": 1.0083109584695262,
+              "median_ordinal_ratio": 1.0058308673186165
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0029656152016628,
+              "p95_ratio": 0.9977253063069399,
+              "median_ordinal_ratio": 1.0048282821975512
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0008557985096016,
+              "p95_ratio": 1.00902570134006,
+              "median_ordinal_ratio": 1.0022137308720378
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9980047185829237,
+              "p95_ratio": 0.9984325455206409,
+              "median_ordinal_ratio": 0.9988169042535607
+            }
+          }
+        },
+        "native/reverse-shared-64": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 4450243,
+              "median_ns": 4512130,
+              "p95_ns": 4568303,
+              "max_ns": 4592990
+            },
+            "scan-base": {
+              "min_ns": 4697042,
+              "median_ns": 4776957,
+              "p95_ns": 4863587,
+              "max_ns": 4874451
+            },
+            "ready-dense": {
+              "min_ns": 4716685,
+              "median_ns": 4797560,
+              "p95_ns": 4897301,
+              "max_ns": 5037602
+            },
+            "scan-dense": {
+              "min_ns": 4758264,
+              "median_ns": 4810597,
+              "p95_ns": 4927226,
+              "max_ns": 4933619
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9445615692165535,
+              "p95_ratio": 0.939286785658404,
+              "median_ordinal_ratio": 0.9440501404512087
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9972899413523935,
+              "p95_ratio": 0.9939266029201826,
+              "median_ordinal_ratio": 0.9974705716745228
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0070421400067031,
+              "p95_ratio": 1.0130847870100812,
+              "median_ordinal_ratio": 1.0088447520042572
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0632583724316453,
+              "p95_ratio": 1.072017552250803,
+              "median_ordinal_ratio": 1.0662388874183606
+            }
+          }
+        },
+        "native/map-int-unique-64": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 2295900,
+              "median_ns": 2316958,
+              "p95_ns": 2326439,
+              "max_ns": 2348058
+            },
+            "ready-base": {
+              "min_ns": 2304240,
+              "median_ns": 2320916,
+              "p95_ns": 2329706,
+              "max_ns": 2336110
+            },
+            "scan-dense": {
+              "min_ns": 2297061,
+              "median_ns": 2313988,
+              "p95_ns": 2336212,
+              "max_ns": 2344417
+            },
+            "ready-dense": {
+              "min_ns": 2294300,
+              "median_ns": 2310695,
+              "p95_ns": 2331636,
+              "max_ns": 2339187
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.001708274383912,
+              "p95_ratio": 1.001404292139188,
+              "median_ordinal_ratio": 1.0035736513134894
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9985769156970563,
+              "p95_ratio": 0.998041273651535,
+              "median_ordinal_ratio": 1.0002466290062584
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9987181468114658,
+              "p95_ratio": 1.0042008408559175,
+              "median_ordinal_ratio": 1.0011063961930602
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9955961353189862,
+              "p95_ratio": 1.000828430711858,
+              "median_ordinal_ratio": 0.9987127407198564
+            }
+          }
+        },
+        "native/map-int-shared-64": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 3605616,
+              "median_ns": 3647025,
+              "p95_ns": 3844139,
+              "max_ns": 3880884
+            },
+            "scan-dense": {
+              "min_ns": 3027014,
+              "median_ns": 3091127,
+              "p95_ns": 3128412,
+              "max_ns": 3133777
+            },
+            "ready-base": {
+              "min_ns": 3499233,
+              "median_ns": 3660171,
+              "p95_ns": 3742278,
+              "max_ns": 3750271
+            },
+            "scan-base": {
+              "min_ns": 3055958,
+              "median_ns": 3104144,
+              "p95_ns": 3141257,
+              "max_ns": 3151783
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.1791240999128907,
+              "p95_ratio": 1.1913313683025617,
+              "median_ordinal_ratio": 1.1740950908437693
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.1798366744556275,
+              "p95_ratio": 1.2287828457377097,
+              "median_ordinal_ratio": 1.1911461261824359
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9958065734063883,
+              "p95_ratio": 0.9959108726220108,
+              "median_ordinal_ratio": 0.9933570849604105
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9964083645272311,
+              "p95_ratio": 1.0272189826624318,
+              "median_ordinal_ratio": 1.0209364858599907
+            }
+          }
+        },
+        "native/map-unique-64": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 4625935,
+              "median_ns": 4748686,
+              "p95_ns": 4814027,
+              "max_ns": 4820155
+            },
+            "ready-dense": {
+              "min_ns": 4681128,
+              "median_ns": 4784358,
+              "p95_ns": 4850390,
+              "max_ns": 4865427
+            },
+            "scan-base": {
+              "min_ns": 4636894,
+              "median_ns": 4723046,
+              "p95_ns": 4783516,
+              "max_ns": 4789103
+            },
+            "ready-base": {
+              "min_ns": 4658879,
+              "median_ns": 4764340,
+              "p95_ns": 4826821,
+              "max_ns": 4836310
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0087430865589706,
+              "p95_ratio": 1.0090529643885375,
+              "median_ordinal_ratio": 1.0066239641917418
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.007511972785735,
+              "p95_ratio": 1.007553551319924,
+              "median_ordinal_ratio": 1.0065998798926554
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0054287000380686,
+              "p95_ratio": 1.0063783626938845,
+              "median_ordinal_ratio": 1.0029569567146719
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0042016312857605,
+              "p95_ratio": 1.0048829239783286,
+              "median_ordinal_ratio": 1.0048829239783286
+            }
+          }
+        },
+        "native/map-shared-64": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 8290468,
+              "median_ns": 8612970,
+              "p95_ns": 8690229,
+              "max_ns": 12102629
+            },
+            "scan-base": {
+              "min_ns": 7812753,
+              "median_ns": 8137096,
+              "p95_ns": 8193370,
+              "max_ns": 8227536
+            },
+            "ready-dense": {
+              "min_ns": 8391435,
+              "median_ns": 8602952,
+              "p95_ns": 8644257,
+              "max_ns": 8673878
+            },
+            "scan-dense": {
+              "min_ns": 7732743,
+              "median_ns": 8106726,
+              "p95_ns": 9925518,
+              "max_ns": 11972323
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0584820432252489,
+              "p95_ratio": 1.0606415919212728,
+              "median_ordinal_ratio": 1.0601510841489123
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.061211640802958,
+              "p95_ratio": 0.8709124299608343,
+              "median_ordinal_ratio": 1.062026585844414
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.996267710249455,
+              "p95_ratio": 1.2114084924762338,
+              "median_ordinal_ratio": 0.9966499361694093
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9988368704407423,
+              "p95_ratio": 0.9947099207627325,
+              "median_ordinal_ratio": 0.9992420734188581
+            }
+          }
+        },
+        "native/append-shared-1024": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 3081843,
+              "median_ns": 3125039,
+              "p95_ns": 3256629,
+              "max_ns": 3315915
+            },
+            "ready-base": {
+              "min_ns": 3103187,
+              "median_ns": 3153652,
+              "p95_ns": 3243256,
+              "max_ns": 4656054
+            },
+            "scan-dense": {
+              "min_ns": 3039344,
+              "median_ns": 3088532,
+              "p95_ns": 3126857,
+              "max_ns": 3144465
+            },
+            "ready-dense": {
+              "min_ns": 3045180,
+              "median_ns": 3105265,
+              "p95_ns": 3382938,
+              "max_ns": 3711969
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0091560457325492,
+              "p95_ratio": 0.9958936065483665,
+              "median_ordinal_ratio": 1.0075984304817973
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.005417784241834,
+              "p95_ratio": 1.0818972533761537,
+              "median_ordinal_ratio": 1.0121968272863673
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9883179057925358,
+              "p95_ratio": 0.9601514326624249,
+              "median_ordinal_ratio": 0.984630903867565
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9846568359476568,
+              "p95_ratio": 1.0430684472641074,
+              "median_ordinal_ratio": 0.9836760466608255
+            }
+          }
+        },
+        "native/reverse-unique-1024": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 4846149,
+              "median_ns": 4891584,
+              "p95_ns": 4948179,
+              "max_ns": 4956369
+            },
+            "scan-dense": {
+              "min_ns": 4802427,
+              "median_ns": 4875221,
+              "p95_ns": 4913276,
+              "max_ns": 4917935
+            },
+            "ready-base": {
+              "min_ns": 4821820,
+              "median_ns": 4879648,
+              "p95_ns": 4930459,
+              "max_ns": 4944101
+            },
+            "scan-base": {
+              "min_ns": 4825875,
+              "median_ns": 4870152,
+              "p95_ns": 4893587,
+              "max_ns": 4907653
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0019498364732764,
+              "p95_ratio": 1.0075347592675883,
+              "median_ordinal_ratio": 1.001243401466575
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.003356360665496,
+              "p95_ratio": 1.007103814237181,
+              "median_ordinal_ratio": 1.004335315878416
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0010408299371354,
+              "p95_ratio": 1.0040234290306886,
+              "median_ordinal_ratio": 1.001395766509637
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.002446078077763,
+              "p95_ratio": 1.0035939858743375,
+              "median_ordinal_ratio": 1.0058216983928447
+            }
+          }
+        },
+        "native/map-int-unique-1024": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 2361011,
+              "median_ns": 2376279,
+              "p95_ns": 2403477,
+              "max_ns": 2416239
+            },
+            "ready-dense": {
+              "min_ns": 2344970,
+              "median_ns": 2366190,
+              "p95_ns": 2382139,
+              "max_ns": 2384145
+            },
+            "scan-base": {
+              "min_ns": 2361907,
+              "median_ns": 2387369,
+              "p95_ns": 2396452,
+              "max_ns": 2397327
+            },
+            "ready-base": {
+              "min_ns": 2365954,
+              "median_ns": 2385448,
+              "p95_ns": 2406489,
+              "max_ns": 2434082
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9991953485196465,
+              "p95_ratio": 1.0041882749998747,
+              "median_ordinal_ratio": 1.0008111690451202
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9957542864284875,
+              "p95_ratio": 0.9911220286276923,
+              "median_ordinal_ratio": 0.9972988062930078
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9953547189395523,
+              "p95_ratio": 1.0029314169447165,
+              "median_ordinal_ratio": 0.9954687179213271
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9919268833359604,
+              "p95_ratio": 0.9898815244948138,
+              "median_ordinal_ratio": 0.993751960780608
+            }
+          }
+        },
+        "native/map-shared-1024": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 6310851,
+              "median_ns": 6718961,
+              "p95_ns": 6962446,
+              "max_ns": 6965548
+            },
+            "scan-base": {
+              "min_ns": 5651386,
+              "median_ns": 6152479,
+              "p95_ns": 6311871,
+              "max_ns": 6364338
+            },
+            "ready-dense": {
+              "min_ns": 6233862,
+              "median_ns": 6673913,
+              "p95_ns": 6993485,
+              "max_ns": 7061569
+            },
+            "scan-dense": {
+              "min_ns": 5685522,
+              "median_ns": 6174408,
+              "p95_ns": 6426319,
+              "max_ns": 6502410
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.092073780341225,
+              "p95_ratio": 1.1030716565658583,
+              "median_ordinal_ratio": 1.1001265955876687
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0808992538232005,
+              "p95_ratio": 1.088256745424558,
+              "median_ordinal_ratio": 1.0906240470605773
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0035642543436556,
+              "p95_ratio": 1.0181321829929668,
+              "median_ordinal_ratio": 1.0114097674446587
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9932953919512257,
+              "p95_ratio": 1.0044580597106247,
+              "median_ordinal_ratio": 0.9991418069086005
+            }
+          }
+        },
+        "wasm/append-unique-64": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 2808595,
+              "median_ns": 2946492,
+              "p95_ns": 3192754,
+              "max_ns": 3280281
+            },
+            "ready-base": {
+              "min_ns": 2798348,
+              "median_ns": 2857310,
+              "p95_ns": 3145412,
+              "max_ns": 3179271
+            },
+            "scan-dense": {
+              "min_ns": 2795522,
+              "median_ns": 2840539,
+              "p95_ns": 2989852,
+              "max_ns": 3048271
+            },
+            "ready-dense": {
+              "min_ns": 2795324,
+              "median_ns": 2856662,
+              "p95_ns": 2932742,
+              "max_ns": 3083976
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.969732821266781,
+              "p95_ratio": 0.9851720489583601,
+              "median_ordinal_ratio": 0.9924432670786134
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0056760354284873,
+              "p95_ratio": 0.9808987200704249,
+              "median_ordinal_ratio": 1.00394934391711
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.964040968039282,
+              "p95_ratio": 0.9364492222075362,
+              "median_ordinal_ratio": 0.981089627794234
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9997732132670238,
+              "p95_ratio": 0.9323872357579865,
+              "median_ordinal_ratio": 0.9947852131225463
+            }
+          }
+        },
+        "wasm/append-shared-64": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 3741643,
+              "median_ns": 3768494,
+              "p95_ns": 3936567,
+              "max_ns": 3949843
+            },
+            "scan-dense": {
+              "min_ns": 3749307,
+              "median_ns": 3816198,
+              "p95_ns": 4033005,
+              "max_ns": 4096443
+            },
+            "ready-base": {
+              "min_ns": 3639798,
+              "median_ns": 3717529,
+              "p95_ns": 3893483,
+              "max_ns": 3937675
+            },
+            "scan-base": {
+              "min_ns": 3701104,
+              "median_ns": 3861317,
+              "p95_ns": 4303800,
+              "max_ns": 4347291
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9627619281193437,
+              "p95_ratio": 0.9046616943166504,
+              "median_ordinal_ratio": 0.9714279654759217
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9874996003876109,
+              "p95_ratio": 0.9760878054949101,
+              "median_ordinal_ratio": 0.9862692769287515
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.988315126678281,
+              "p95_ratio": 0.9370800223058693,
+              "median_ordinal_ratio": 0.9906985103787127
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0137093752328497,
+              "p95_ratio": 1.0110656705063308,
+              "median_ordinal_ratio": 1.01753212277945
+            }
+          }
+        },
+        "wasm/reverse-unique-64": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 3678950,
+              "median_ns": 3768720,
+              "p95_ns": 3953634,
+              "max_ns": 3983309
+            },
+            "ready-dense": {
+              "min_ns": 3689836,
+              "median_ns": 3755795,
+              "p95_ns": 3993548,
+              "max_ns": 4022658
+            },
+            "scan-base": {
+              "min_ns": 3742741,
+              "median_ns": 3806561,
+              "p95_ns": 3991239,
+              "max_ns": 4049031
+            },
+            "ready-base": {
+              "min_ns": 3629790,
+              "median_ns": 3714759,
+              "p95_ns": 3930389,
+              "max_ns": 4029810
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9758832184746284,
+              "p95_ratio": 0.9847541076843557,
+              "median_ordinal_ratio": 0.9772617202507023
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9965704536288182,
+              "p95_ratio": 1.0100955222461159,
+              "median_ordinal_ratio": 0.9963285188730423
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9900590060161916,
+              "p95_ratio": 0.9905781137135611,
+              "median_ordinal_ratio": 0.9868207201090532
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0110467462357584,
+              "p95_ratio": 1.0160694017818592,
+              "median_ordinal_ratio": 1.0090827123784378
+            }
+          }
+        },
+        "wasm/reverse-shared-64": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 4668018,
+              "median_ns": 4714757,
+              "p95_ns": 4923986,
+              "max_ns": 4954727
+            },
+            "scan-base": {
+              "min_ns": 4455089,
+              "median_ns": 4564387,
+              "p95_ns": 4765647,
+              "max_ns": 4780207
+            },
+            "ready-dense": {
+              "min_ns": 4471046,
+              "median_ns": 4786459,
+              "p95_ns": 5030677,
+              "max_ns": 5657942
+            },
+            "scan-dense": {
+              "min_ns": 4505008,
+              "median_ns": 4591951,
+              "p95_ns": 4712105,
+              "max_ns": 4819806
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0329441828661767,
+              "p95_ratio": 1.0332250794068465,
+              "median_ordinal_ratio": 1.0298978092913722
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0423584659331078,
+              "p95_ratio": 1.0676071522175334,
+              "median_ordinal_ratio": 1.0256628948752065
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0060389270234973,
+              "p95_ratio": 0.9887650092421868,
+              "median_ordinal_ratio": 1.0070823981433605
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0152079948128823,
+              "p95_ratio": 1.021667608315702,
+              "median_ordinal_ratio": 1.014067995807262
+            }
+          }
+        },
+        "wasm/map-int-unique-64": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 4220844,
+              "median_ns": 4287482,
+              "p95_ns": 4483508,
+              "max_ns": 4712486
+            },
+            "ready-base": {
+              "min_ns": 4311491,
+              "median_ns": 4351040,
+              "p95_ns": 4590852,
+              "max_ns": 7074889
+            },
+            "scan-dense": {
+              "min_ns": 4246303,
+              "median_ns": 4292415,
+              "p95_ns": 4441961,
+              "max_ns": 4803848
+            },
+            "ready-dense": {
+              "min_ns": 4650056,
+              "median_ns": 4762016,
+              "p95_ns": 4813346,
+              "max_ns": 4989477
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.014824085558843,
+              "p95_ratio": 1.0239419668705845,
+              "median_ordinal_ratio": 1.0155257416146262
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.1094025158331615,
+              "p95_ratio": 1.0836083432520007,
+              "median_ordinal_ratio": 1.107173688700756
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0011505587661942,
+              "p95_ratio": 0.9907333721719689,
+              "median_ordinal_ratio": 1.0021134395478197
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0944546591159814,
+              "p95_ratio": 1.0484646422929775,
+              "median_ordinal_ratio": 1.0930578249609888
+            }
+          }
+        },
+        "wasm/map-int-shared-64": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 5090921,
+              "median_ns": 5138366,
+              "p95_ns": 5240327,
+              "max_ns": 5298262
+            },
+            "scan-dense": {
+              "min_ns": 4953710,
+              "median_ns": 4988390,
+              "p95_ns": 5325135,
+              "max_ns": 5443782
+            },
+            "ready-base": {
+              "min_ns": 5045907,
+              "median_ns": 5066596,
+              "p95_ns": 5151332,
+              "max_ns": 5329010
+            },
+            "scan-base": {
+              "min_ns": 5531407,
+              "median_ns": 5765736,
+              "p95_ns": 5984097,
+              "max_ns": 6049602
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.8787422802570218,
+              "p95_ratio": 0.8608369817534709,
+              "median_ordinal_ratio": 0.8797594420317564
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0300650109554386,
+              "p95_ratio": 0.9840740187807445,
+              "median_ordinal_ratio": 1.03110367145085
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.8651783571082686,
+              "p95_ratio": 0.8898811299348924,
+              "median_ordinal_ratio": 0.8623053672794133
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0141653291480117,
+              "p95_ratio": 1.0172761142166724,
+              "median_ordinal_ratio": 1.0137509251376349
+            }
+          }
+        },
+        "wasm/map-unique-64": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 9237729,
+              "median_ns": 9299213,
+              "p95_ns": 9482754,
+              "max_ns": 9745272
+            },
+            "ready-dense": {
+              "min_ns": 9627843,
+              "median_ns": 9756736,
+              "p95_ns": 10035958,
+              "max_ns": 11804356
+            },
+            "scan-base": {
+              "min_ns": 9218488,
+              "median_ns": 9291529,
+              "p95_ns": 9448194,
+              "max_ns": 9724619
+            },
+            "ready-base": {
+              "min_ns": 9436394,
+              "median_ns": 9497030,
+              "p95_ns": 9556622,
+              "max_ns": 9681216
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0221170272406188,
+              "p95_ratio": 1.0114760556356062,
+              "median_ordinal_ratio": 1.0217195352868544
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.049200185004903,
+              "p95_ratio": 1.0583379047901063,
+              "median_ordinal_ratio": 1.0511801104320957
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0008269898312754,
+              "p95_ratio": 1.0036578419113749,
+              "median_ordinal_ratio": 1.002922841262807
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0273460229145321,
+              "p95_ratio": 1.0501574719602804,
+              "median_ordinal_ratio": 1.0268211134706837
+            }
+          }
+        },
+        "wasm/map-shared-64": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 9337266,
+              "median_ns": 9389284,
+              "p95_ns": 9673046,
+              "max_ns": 10383101
+            },
+            "scan-base": {
+              "min_ns": 9403529,
+              "median_ns": 9515670,
+              "p95_ns": 10140432,
+              "max_ns": 10190589
+            },
+            "ready-dense": {
+              "min_ns": 9371731,
+              "median_ns": 9438054,
+              "p95_ns": 9814748,
+              "max_ns": 10892518
+            },
+            "scan-dense": {
+              "min_ns": 9154638,
+              "median_ns": 9219779,
+              "p95_ns": 9675870,
+              "max_ns": 9867206
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9867181186400957,
+              "p95_ratio": 0.9539086697687041,
+              "median_ordinal_ratio": 0.9849295441656798
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.02367464556363,
+              "p95_ratio": 1.014353024585903,
+              "median_ordinal_ratio": 1.0250208311532447
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9689048695467581,
+              "p95_ratio": 0.9541871588902722,
+              "median_ordinal_ratio": 0.9706021642507396
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0051942192823222,
+              "p95_ratio": 1.0146491601507943,
+              "median_ordinal_ratio": 1.0085286800054016
+            }
+          }
+        },
+        "wasm/append-shared-1024": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 3401815,
+              "median_ns": 3450894,
+              "p95_ns": 3707722,
+              "max_ns": 3750145
+            },
+            "ready-base": {
+              "min_ns": 3416698,
+              "median_ns": 3465298,
+              "p95_ns": 3584087,
+              "max_ns": 3594048
+            },
+            "scan-dense": {
+              "min_ns": 3486925,
+              "median_ns": 3528675,
+              "p95_ns": 3833303,
+              "max_ns": 3871011
+            },
+            "ready-dense": {
+              "min_ns": 3383573,
+              "median_ns": 3424502,
+              "p95_ns": 3516501,
+              "max_ns": 3647927
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0041739908557028,
+              "p95_ratio": 0.9666547276198162,
+              "median_ordinal_ratio": 1.0043411838493805
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9704781539813102,
+              "p95_ratio": 0.9173553460292598,
+              "median_ordinal_ratio": 0.9748406841751364
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0225393767528066,
+              "p95_ratio": 1.0338701229488079,
+              "median_ordinal_ratio": 1.021716718398795
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9882272751145789,
+              "p95_ratio": 0.9811427568583017,
+              "median_ordinal_ratio": 0.9932920722274382
+            }
+          }
+        },
+        "wasm/reverse-unique-1024": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 3868852,
+              "median_ns": 3914919,
+              "p95_ns": 3984142,
+              "max_ns": 4034372
+            },
+            "scan-dense": {
+              "min_ns": 3919750,
+              "median_ns": 3957456,
+              "p95_ns": 4000728,
+              "max_ns": 4035162
+            },
+            "ready-base": {
+              "min_ns": 3937339,
+              "median_ns": 3988112,
+              "p95_ns": 4078584,
+              "max_ns": 4127915
+            },
+            "scan-base": {
+              "min_ns": 3915171,
+              "median_ns": 4007471,
+              "p95_ns": 4196147,
+              "max_ns": 4205481
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.995169272591118,
+              "p95_ratio": 0.9719831073601568,
+              "median_ordinal_ratio": 0.9923930938978095
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9892514281902313,
+              "p95_ratio": 0.9958542545256763,
+              "median_ordinal_ratio": 0.9887185532233134
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9875195603411727,
+              "p95_ratio": 0.9534289432662869,
+              "median_ordinal_ratio": 0.9867902649952596
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9816472054947304,
+              "p95_ratio": 0.9768444146301756,
+              "median_ordinal_ratio": 0.9804344545282534
+            }
+          }
+        },
+        "wasm/map-int-unique-1024": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 4591096,
+              "median_ns": 4684418,
+              "p95_ns": 4834549,
+              "max_ns": 4846219
+            },
+            "ready-dense": {
+              "min_ns": 4591837,
+              "median_ns": 4612716,
+              "p95_ns": 4653426,
+              "max_ns": 7348995
+            },
+            "scan-base": {
+              "min_ns": 4617780,
+              "median_ns": 4672647,
+              "p95_ns": 4760565,
+              "max_ns": 4787697
+            },
+            "ready-base": {
+              "min_ns": 4597655,
+              "median_ns": 4640979,
+              "p95_ns": 4681023,
+              "max_ns": 4807356
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9932226851290071,
+              "p95_ratio": 0.9832914790576328,
+              "median_ordinal_ratio": 0.9951043635458368
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9846935094178189,
+              "p95_ratio": 0.9625356987797621,
+              "median_ordinal_ratio": 0.9853006925567327
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0025191288791984,
+              "p95_ratio": 1.0155410124638566,
+              "median_ordinal_ratio": 1.0051499638700836
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9939101211188415,
+              "p95_ratio": 0.9941044938253881,
+              "median_ordinal_ratio": 0.9930005220920282
+            }
+          }
+        },
+        "wasm/map-shared-1024": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 9669060,
+              "median_ns": 9724316,
+              "p95_ns": 9832436,
+              "max_ns": 9859936
+            },
+            "scan-base": {
+              "min_ns": 9408643,
+              "median_ns": 9440664,
+              "p95_ns": 9526186,
+              "max_ns": 9550814
+            },
+            "ready-dense": {
+              "min_ns": 9514220,
+              "median_ns": 9566859,
+              "p95_ns": 9615053,
+              "max_ns": 9697063
+            },
+            "scan-dense": {
+              "min_ns": 9387622,
+              "median_ns": 9439615,
+              "p95_ns": 9490500,
+              "max_ns": 9637536
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0300457679671684,
+              "p95_ratio": 1.032148228052654,
+              "median_ordinal_ratio": 1.0306445874194188
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0134797870463996,
+              "p95_ratio": 1.0131239660713345,
+              "median_ordinal_ratio": 1.0138510869237336
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9998888849343648,
+              "p95_ratio": 0.9962539047631445,
+              "median_ordinal_ratio": 1.0005494445719534
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9838079099856484,
+              "p95_ratio": 0.9778912367189575,
+              "median_ordinal_ratio": 0.9831696104295664
+            }
+          }
+        }
+      }
+    },
+    "reverse": {
+      "raw_sha256": "2fa951032c2b0abad552ec3887797d651bffc3197a0d45aa5e75812653d9e547",
+      "raw_bytes": 680353,
+      "sample_count": 2016,
+      "cases": {
+        "wasm/map-shared-1024": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 9614867,
+              "median_ns": 9679165,
+              "p95_ns": 9820941,
+              "max_ns": 9853375
+            },
+            "ready-dense": {
+              "min_ns": 9414350,
+              "median_ns": 9474022,
+              "p95_ns": 9663173,
+              "max_ns": 9712204
+            },
+            "scan-base": {
+              "min_ns": 9497870,
+              "median_ns": 9573221,
+              "p95_ns": 9635446,
+              "max_ns": 9784005
+            },
+            "ready-base": {
+              "min_ns": 9554990,
+              "median_ns": 9609996,
+              "p95_ns": 9851024,
+              "max_ns": 9889144
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0038414447968975,
+              "p95_ratio": 1.022373432428556,
+              "median_ordinal_ratio": 1.0037422630738604
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9788057130961193,
+              "p95_ratio": 0.9839355515932741,
+              "median_ordinal_ratio": 0.9828832899886127
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.011066703672672,
+              "p95_ratio": 1.0192513143657285,
+              "median_ordinal_ratio": 1.0146227449375296
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9858507745476689,
+              "p95_ratio": 0.980930814908176,
+              "median_ordinal_ratio": 0.9872002683379277
+            }
+          }
+        },
+        "wasm/map-int-unique-1024": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 4585428,
+              "median_ns": 4602939,
+              "p95_ns": 4621630,
+              "max_ns": 4647696
+            },
+            "scan-base": {
+              "min_ns": 4515519,
+              "median_ns": 4554783,
+              "p95_ns": 7896168,
+              "max_ns": 8967464
+            },
+            "ready-dense": {
+              "min_ns": 4641274,
+              "median_ns": 4693706,
+              "p95_ns": 4706582,
+              "max_ns": 4722293
+            },
+            "scan-dense": {
+              "min_ns": 4553957,
+              "median_ns": 4587875,
+              "p95_ns": 4709816,
+              "max_ns": 4712610
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0105726222303015,
+              "p95_ratio": 0.5853003634167865,
+              "median_ordinal_ratio": 1.009787961787636
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.023067542162766,
+              "p95_ratio": 0.9993133489715946,
+              "median_ordinal_ratio": 1.0245651331436512
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.007265329654563,
+              "p95_ratio": 0.5964685655117774,
+              "median_ordinal_ratio": 1.006191447789744
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0197193575669805,
+              "p95_ratio": 1.0183813935775905,
+              "median_ordinal_ratio": 1.0197219494907324
+            }
+          }
+        },
+        "wasm/reverse-unique-1024": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 3933268,
+              "median_ns": 3982497,
+              "p95_ns": 4122852,
+              "max_ns": 4175600
+            },
+            "ready-base": {
+              "min_ns": 3850532,
+              "median_ns": 3893938,
+              "p95_ns": 3970171,
+              "max_ns": 3987069
+            },
+            "scan-dense": {
+              "min_ns": 3868428,
+              "median_ns": 3896305,
+              "p95_ns": 4009018,
+              "max_ns": 4074597
+            },
+            "ready-dense": {
+              "min_ns": 3810146,
+              "median_ns": 3909958,
+              "p95_ns": 3963008,
+              "max_ns": 4016561
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9777629462118866,
+              "p95_ratio": 0.962967140222351,
+              "median_ordinal_ratio": 0.9823633263251673
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0035040891305993,
+              "p95_ratio": 0.988523374053197,
+              "median_ordinal_ratio": 0.9902946417993592
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9783572969420944,
+              "p95_ratio": 0.9723895012481651,
+              "median_ordinal_ratio": 0.9810965559799717
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.00411408707586,
+              "p95_ratio": 0.9981957955967136,
+              "median_ordinal_ratio": 0.9974074828476177
+            }
+          }
+        },
+        "wasm/append-shared-1024": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 3509989,
+              "median_ns": 3558955,
+              "p95_ns": 3702338,
+              "max_ns": 3740590
+            },
+            "scan-dense": {
+              "min_ns": 3554938,
+              "median_ns": 3597676,
+              "p95_ns": 3724827,
+              "max_ns": 3738775
+            },
+            "ready-base": {
+              "min_ns": 3449097,
+              "median_ns": 3500018,
+              "p95_ns": 3552660,
+              "max_ns": 3604137
+            },
+            "scan-base": {
+              "min_ns": 3463878,
+              "median_ns": 3507530,
+              "p95_ns": 3552749,
+              "max_ns": 3633569
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9978583219530552,
+              "p95_ratio": 0.9999749489761309,
+              "median_ordinal_ratio": 0.9953010971588657
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.989237218693401,
+              "p95_ratio": 0.9939624041599784,
+              "median_ordinal_ratio": 0.9914250497538465
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0257007067651596,
+              "p95_ratio": 1.0484351694983236,
+              "median_ordinal_ratio": 1.0329084854549349
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0168390562562821,
+              "p95_ratio": 1.0421312481352,
+              "median_ordinal_ratio": 1.021655391310608
+            }
+          }
+        },
+        "wasm/map-shared-64": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 9321363,
+              "median_ns": 9390512,
+              "p95_ns": 9948450,
+              "max_ns": 10036119
+            },
+            "ready-dense": {
+              "min_ns": 9246280,
+              "median_ns": 9330184,
+              "p95_ns": 9624622,
+              "max_ns": 9665258
+            },
+            "scan-base": {
+              "min_ns": 9284869,
+              "median_ns": 9433882,
+              "p95_ns": 10031910,
+              "max_ns": 10129135
+            },
+            "ready-base": {
+              "min_ns": 9479559,
+              "median_ns": 9809836,
+              "p95_ns": 10031275,
+              "max_ns": 10092974
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0398514630562476,
+              "p95_ratio": 0.9999367019839691,
+              "median_ordinal_ratio": 1.0457031531098204
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9935756431598192,
+              "p95_ratio": 0.9674494016655861,
+              "median_ordinal_ratio": 0.991603452992391
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9954027408865195,
+              "p95_ratio": 0.9916805473733317,
+              "median_ordinal_ratio": 1.0010414893577035
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9511049929886697,
+              "p95_ratio": 0.959461484208139,
+              "median_ordinal_ratio": 0.9636003898197357
+            }
+          }
+        },
+        "wasm/map-unique-64": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 9512037,
+              "median_ns": 9617374,
+              "p95_ns": 9860885,
+              "max_ns": 10348319
+            },
+            "scan-base": {
+              "min_ns": 9425823,
+              "median_ns": 9567364,
+              "p95_ns": 9684837,
+              "max_ns": 9929313
+            },
+            "ready-dense": {
+              "min_ns": 9588685,
+              "median_ns": 9623421,
+              "p95_ns": 9706365,
+              "max_ns": 9867161
+            },
+            "scan-dense": {
+              "min_ns": 9732324,
+              "median_ns": 9794818,
+              "p95_ns": 10019074,
+              "max_ns": 10155548
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0052271451154153,
+              "p95_ratio": 1.0181776936462636,
+              "median_ordinal_ratio": 1.0096703800010416
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9825012572974812,
+              "p95_ratio": 0.9687886325622508,
+              "median_ordinal_ratio": 0.9837741134135495
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0237739465123308,
+              "p95_ratio": 1.0345113707127958,
+              "median_ordinal_ratio": 1.0249790037572224
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0006287579125028,
+              "p95_ratio": 0.9843300068908623,
+              "median_ordinal_ratio": 1.0042693455044294
+            }
+          }
+        },
+        "wasm/map-int-shared-64": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 4949130,
+              "median_ns": 4973800,
+              "p95_ns": 5215319,
+              "max_ns": 5247099
+            },
+            "ready-base": {
+              "min_ns": 5114957,
+              "median_ns": 5170630,
+              "p95_ns": 5339307,
+              "max_ns": 5383076
+            },
+            "scan-dense": {
+              "min_ns": 4958398,
+              "median_ns": 5024853,
+              "p95_ns": 5460514,
+              "max_ns": 5555661
+            },
+            "ready-dense": {
+              "min_ns": 5181387,
+              "median_ns": 5250676,
+              "p95_ns": 5316493,
+              "max_ns": 5413015
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0395733644296112,
+              "p95_ratio": 1.0237738094256554,
+              "median_ordinal_ratio": 1.037223453654475
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.044941215195748,
+              "p95_ratio": 0.9736250103927945,
+              "median_ordinal_ratio": 1.042091090454563
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.010264385379388,
+              "p95_ratio": 1.0470143820540987,
+              "median_ordinal_ratio": 1.0091210955865608
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.015480898845982,
+              "p95_ratio": 0.9957271608469039,
+              "median_ordinal_ratio": 1.0123899351649968
+            }
+          }
+        },
+        "wasm/map-int-unique-64": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 4359363,
+              "median_ns": 4400210,
+              "p95_ns": 4443586,
+              "max_ns": 4586955
+            },
+            "scan-dense": {
+              "min_ns": 4255094,
+              "median_ns": 4306322,
+              "p95_ns": 4538844,
+              "max_ns": 4877303
+            },
+            "ready-base": {
+              "min_ns": 4715125,
+              "median_ns": 4775064,
+              "p95_ns": 4905458,
+              "max_ns": 4939990
+            },
+            "scan-base": {
+              "min_ns": 4254251,
+              "median_ns": 4312932,
+              "p95_ns": 4389783,
+              "max_ns": 4475041
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.1071503098124431,
+              "p95_ratio": 1.1174716381196974,
+              "median_ordinal_ratio": 1.1038315987542235
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.021802364059167,
+              "p95_ratio": 0.9790127177757155,
+              "median_ordinal_ratio": 1.0221652454655443
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9984673999033604,
+              "p95_ratio": 1.0339563481839535,
+              "median_ordinal_ratio": 0.9992852500727858
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9214975966814267,
+              "p95_ratio": 0.9058452849866414,
+              "median_ordinal_ratio": 0.9219744881687275
+            }
+          }
+        },
+        "wasm/reverse-shared-64": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 4537018,
+              "median_ns": 4659486,
+              "p95_ns": 4831586,
+              "max_ns": 4859189
+            },
+            "ready-dense": {
+              "min_ns": 4660723,
+              "median_ns": 4727477,
+              "p95_ns": 4954226,
+              "max_ns": 4957027
+            },
+            "scan-base": {
+              "min_ns": 4527343,
+              "median_ns": 4695873,
+              "p95_ns": 4856597,
+              "max_ns": 4876037
+            },
+            "ready-base": {
+              "min_ns": 4557415,
+              "median_ns": 4740095,
+              "p95_ns": 4985471,
+              "max_ns": 5010587
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0094172052779111,
+              "p95_ratio": 1.026535864515833,
+              "median_ordinal_ratio": 1.0066423065360852
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.014591952846301,
+              "p95_ratio": 1.0253829694845544,
+              "median_ordinal_ratio": 1.0129634382419817
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9922512810716985,
+              "p95_ratio": 0.9948500977124517,
+              "median_ordinal_ratio": 0.9934415490699859
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9973380280353031,
+              "p95_ratio": 0.9937327887375135,
+              "median_ordinal_ratio": 0.9985917115906378
+            }
+          }
+        },
+        "wasm/reverse-unique-64": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 3676339,
+              "median_ns": 3768865,
+              "p95_ns": 4035681,
+              "max_ns": 4060317
+            },
+            "scan-base": {
+              "min_ns": 3639279,
+              "median_ns": 3726687,
+              "p95_ns": 3970790,
+              "max_ns": 4033619
+            },
+            "ready-dense": {
+              "min_ns": 3722858,
+              "median_ns": 3855489,
+              "p95_ns": 4001423,
+              "max_ns": 4028221
+            },
+            "scan-dense": {
+              "min_ns": 3705848,
+              "median_ns": 3745183,
+              "p95_ns": 3940408,
+              "max_ns": 4018403
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.011317827335647,
+              "p95_ratio": 1.016342088098338,
+              "median_ordinal_ratio": 1.0127343992161946
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0294527663935247,
+              "p95_ratio": 1.01548443714458,
+              "median_ordinal_ratio": 1.0256486799176436
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.004963121399785,
+              "p95_ratio": 0.992348625840198,
+              "median_ordinal_ratio": 1.0112062316474673
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0229841079476183,
+              "p95_ratio": 0.9915112220217603,
+              "median_ordinal_ratio": 1.021014909099655
+            }
+          }
+        },
+        "wasm/append-shared-64": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 3715366,
+              "median_ns": 3818670,
+              "p95_ns": 4266901,
+              "max_ns": 4402833
+            },
+            "ready-base": {
+              "min_ns": 3540285,
+              "median_ns": 3697535,
+              "p95_ns": 3888254,
+              "max_ns": 3978673
+            },
+            "scan-dense": {
+              "min_ns": 3750082,
+              "median_ns": 3789133,
+              "p95_ns": 3942977,
+              "max_ns": 4091360
+            },
+            "ready-dense": {
+              "min_ns": 3682830,
+              "median_ns": 3763799,
+              "p95_ns": 4073080,
+              "max_ns": 4388031
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9682782225225013,
+              "p95_ratio": 0.9112594831705727,
+              "median_ordinal_ratio": 0.9616553992595729
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9933140378023152,
+              "p95_ratio": 1.0329961346464867,
+              "median_ordinal_ratio": 0.9919188240585037
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9922651080088094,
+              "p95_ratio": 0.9240844819225944,
+              "median_ordinal_ratio": 0.9857032287491211
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0179211285356324,
+              "p95_ratio": 1.0475344460521354,
+              "median_ordinal_ratio": 1.0231014085603156
+            }
+          }
+        },
+        "wasm/append-unique-64": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 2778273,
+              "median_ns": 2822450,
+              "p95_ns": 3004292,
+              "max_ns": 3212664
+            },
+            "scan-dense": {
+              "min_ns": 2770989,
+              "median_ns": 2853454,
+              "p95_ns": 3603127,
+              "max_ns": 6830185
+            },
+            "ready-base": {
+              "min_ns": 2815744,
+              "median_ns": 2844247,
+              "p95_ns": 3024164,
+              "max_ns": 3041164
+            },
+            "scan-base": {
+              "min_ns": 2791768,
+              "median_ns": 2957054,
+              "p95_ns": 3650233,
+              "max_ns": 3696397
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9618515590178603,
+              "p95_ratio": 0.828485195328627,
+              "median_ordinal_ratio": 0.9718739011224609
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9891345716454515,
+              "p95_ratio": 0.8338013064762912,
+              "median_ordinal_ratio": 0.9848695650954948
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9649651308362985,
+              "p95_ratio": 0.9870950703694805,
+              "median_ordinal_ratio": 0.9712606722985717
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9923364602300715,
+              "p95_ratio": 0.9934289277962438,
+              "median_ordinal_ratio": 0.9941812583311872
+            }
+          }
+        },
+        "native/map-shared-1024": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 5783213,
+              "median_ns": 6226756,
+              "p95_ns": 6641941,
+              "max_ns": 6853602
+            },
+            "ready-dense": {
+              "min_ns": 6420309,
+              "median_ns": 6790187,
+              "p95_ns": 7099755,
+              "max_ns": 7105733
+            },
+            "scan-base": {
+              "min_ns": 5652435,
+              "median_ns": 6148280,
+              "p95_ns": 6586840,
+              "max_ns": 6599830
+            },
+            "ready-base": {
+              "min_ns": 6278899,
+              "median_ns": 6787008,
+              "p95_ns": 6947630,
+              "max_ns": 6969472
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.1038872660321262,
+              "p95_ratio": 1.0547743682858548,
+              "median_ordinal_ratio": 1.098634815897581
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0904854791162526,
+              "p95_ratio": 1.0689277426583585,
+              "median_ordinal_ratio": 1.0872527467478919
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.012763894942976,
+              "p95_ratio": 1.0083653162973445,
+              "median_ordinal_ratio": 1.0176768068932696
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.000468394909804,
+              "p95_ratio": 1.0218959558871155,
+              "median_ordinal_ratio": 1.016595731206181
+            }
+          }
+        },
+        "native/map-int-unique-1024": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 2342717,
+              "median_ns": 2363530,
+              "p95_ns": 2424468,
+              "max_ns": 2443487
+            },
+            "scan-base": {
+              "min_ns": 2354893,
+              "median_ns": 2373935,
+              "p95_ns": 2392746,
+              "max_ns": 2464821
+            },
+            "ready-dense": {
+              "min_ns": 2351708,
+              "median_ns": 2376930,
+              "p95_ns": 2385120,
+              "max_ns": 2393583
+            },
+            "scan-dense": {
+              "min_ns": 2358081,
+              "median_ns": 2375374,
+              "p95_ns": 2413816,
+              "max_ns": 2432256
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9956169819308448,
+              "p95_ratio": 1.0132575710083729,
+              "median_ordinal_ratio": 0.9962635841130961
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0006550547408535,
+              "p95_ratio": 0.9881117699112111,
+              "median_ordinal_ratio": 0.9993829436565895
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0006061665546866,
+              "p95_ratio": 1.0088057821431944,
+              "median_ordinal_ratio": 0.9982962291777687
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0056694858960962,
+              "p95_ratio": 0.9837704601586822,
+              "median_ordinal_ratio": 1.0032038673862
+            }
+          }
+        },
+        "native/reverse-unique-1024": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 4529248,
+              "median_ns": 4645145,
+              "p95_ns": 5033241,
+              "max_ns": 5176027
+            },
+            "ready-base": {
+              "min_ns": 4569063,
+              "median_ns": 4644447,
+              "p95_ns": 4711017,
+              "max_ns": 4724794
+            },
+            "scan-dense": {
+              "min_ns": 4560226,
+              "median_ns": 4632783,
+              "p95_ns": 4666986,
+              "max_ns": 4708333
+            },
+            "ready-dense": {
+              "min_ns": 4804914,
+              "median_ns": 4844100,
+              "p95_ns": 4888618,
+              "max_ns": 4889864
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9998497355841421,
+              "p95_ratio": 0.9359808123632467,
+              "median_ordinal_ratio": 0.9944495289543188
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0456134034337459,
+              "p95_ratio": 1.0474893218021224,
+              "median_ordinal_ratio": 1.0465048813997997
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9973387267781738,
+              "p95_ratio": 0.9272327710912313,
+              "median_ordinal_ratio": 0.998831206256128
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.042987464384888,
+              "p95_ratio": 1.0376990785641402,
+              "median_ordinal_ratio": 1.0458599854643538
+            }
+          }
+        },
+        "native/append-shared-1024": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 3045763,
+              "median_ns": 3122831,
+              "p95_ns": 3190769,
+              "max_ns": 3204425
+            },
+            "scan-dense": {
+              "min_ns": 3028074,
+              "median_ns": 3080882,
+              "p95_ns": 3125221,
+              "max_ns": 3191352
+            },
+            "ready-base": {
+              "min_ns": 3022666,
+              "median_ns": 3131924,
+              "p95_ns": 3213944,
+              "max_ns": 3247361
+            },
+            "scan-base": {
+              "min_ns": 2995842,
+              "median_ns": 3089074,
+              "p95_ns": 3190544,
+              "max_ns": 3253685
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0138714708679688,
+              "p95_ratio": 1.0073341724796774,
+              "median_ordinal_ratio": 1.023290971038067
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0136159060944236,
+              "p95_ratio": 1.020973876727438,
+              "median_ordinal_ratio": 1.016733215342921
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.997348072593923,
+              "p95_ratio": 0.9795260620132491,
+              "median_ordinal_ratio": 1.004493043441263
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9970966728439132,
+              "p95_ratio": 0.9927892334153924,
+              "median_ordinal_ratio": 1.0014204220912641
+            }
+          }
+        },
+        "native/map-shared-64": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 7937812,
+              "median_ns": 8167200,
+              "p95_ns": 8295546,
+              "max_ns": 8315256
+            },
+            "ready-dense": {
+              "min_ns": 8147763,
+              "median_ns": 8595881,
+              "p95_ns": 8680856,
+              "max_ns": 8720998
+            },
+            "scan-base": {
+              "min_ns": 7919167,
+              "median_ns": 8048910,
+              "p95_ns": 8111552,
+              "max_ns": 8114642
+            },
+            "ready-base": {
+              "min_ns": 8333972,
+              "median_ns": 8573994,
+              "p95_ns": 8747945,
+              "max_ns": 8757532
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0652366593737537,
+              "p95_ratio": 1.0784551464380676,
+              "median_ordinal_ratio": 1.0616742900933631
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0524881232246057,
+              "p95_ratio": 1.046447816695851,
+              "median_ordinal_ratio": 1.0537900384728018
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0146963998852019,
+              "p95_ratio": 1.0226829588221835,
+              "median_ordinal_ratio": 1.0123822203026707
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0025527193044454,
+              "p95_ratio": 0.9923308845677471,
+              "median_ordinal_ratio": 1.0042062341799896
+            }
+          }
+        },
+        "native/map-unique-64": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 4619860,
+              "median_ns": 4710946,
+              "p95_ns": 4764967,
+              "max_ns": 4767315
+            },
+            "scan-base": {
+              "min_ns": 4623572,
+              "median_ns": 4719974,
+              "p95_ns": 4771056,
+              "max_ns": 4773537
+            },
+            "ready-dense": {
+              "min_ns": 4659457,
+              "median_ns": 4766415,
+              "p95_ns": 4799226,
+              "max_ns": 4833988
+            },
+            "scan-dense": {
+              "min_ns": 4639367,
+              "median_ns": 4755057,
+              "p95_ns": 4897425,
+              "max_ns": 5016958
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9980872775994105,
+              "p95_ratio": 0.9987237626219436,
+              "median_ordinal_ratio": 0.9995858174736648
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0023886148998844,
+              "p95_ratio": 0.9799488506715264,
+              "median_ordinal_ratio": 1.0032762643072723
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.007432879926881,
+              "p95_ratio": 1.0264865891324688,
+              "median_ordinal_ratio": 1.0069402986997704
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0117744928513297,
+              "p95_ratio": 1.0071897664768716,
+              "median_ordinal_ratio": 1.012589424260203
+            }
+          }
+        },
+        "native/map-int-shared-64": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 3073228,
+              "median_ns": 3127193,
+              "p95_ns": 3321404,
+              "max_ns": 3846080
+            },
+            "ready-base": {
+              "min_ns": 3594366,
+              "median_ns": 3665833,
+              "p95_ns": 3702115,
+              "max_ns": 3702777
+            },
+            "scan-dense": {
+              "min_ns": 3060144,
+              "median_ns": 3091630,
+              "p95_ns": 3127673,
+              "max_ns": 3128072
+            },
+            "ready-dense": {
+              "min_ns": 3561155,
+              "median_ns": 3613045,
+              "p95_ns": 3670925,
+              "max_ns": 3692385
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.1722439261024185,
+              "p95_ratio": 1.1146235146341728,
+              "median_ordinal_ratio": 1.16652784936458
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.1686537522277893,
+              "p95_ratio": 1.1736920707503629,
+              "median_ordinal_ratio": 1.170584129374304
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9886278205406573,
+              "p95_ratio": 0.9416719555946822,
+              "median_ordinal_ratio": 0.9895793573990611
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9855999986906114,
+              "p95_ratio": 0.9915750861331968,
+              "median_ordinal_ratio": 0.9878172804575578
+            }
+          }
+        },
+        "native/map-int-unique-64": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 2296448,
+              "median_ns": 2316469,
+              "p95_ns": 2358458,
+              "max_ns": 2362318
+            },
+            "scan-dense": {
+              "min_ns": 2324286,
+              "median_ns": 2360768,
+              "p95_ns": 2402898,
+              "max_ns": 2421585
+            },
+            "ready-base": {
+              "min_ns": 2295936,
+              "median_ns": 2306639,
+              "p95_ns": 2338561,
+              "max_ns": 2538101
+            },
+            "scan-base": {
+              "min_ns": 2298277,
+              "median_ns": 2313155,
+              "p95_ns": 2322658,
+              "max_ns": 2323055
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9971830681471843,
+              "p95_ratio": 1.0068468969602928,
+              "median_ordinal_ratio": 0.9997621294551081
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9812353437525415,
+              "p95_ratio": 0.981505665242553,
+              "median_ordinal_ratio": 0.9805941065521591
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0205835752467949,
+              "p95_ratio": 1.034546627183167,
+              "median_ordinal_ratio": 1.0209269509253898
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0042616118083498,
+              "p95_ratio": 1.008508223646935,
+              "median_ordinal_ratio": 1.0051302721122304
+            }
+          }
+        },
+        "native/reverse-shared-64": {
+          "distributions": {
+            "scan-dense": {
+              "min_ns": 4402332,
+              "median_ns": 4464001,
+              "p95_ns": 4588355,
+              "max_ns": 4632350
+            },
+            "ready-dense": {
+              "min_ns": 4436174,
+              "median_ns": 4483176,
+              "p95_ns": 4710835,
+              "max_ns": 4731373
+            },
+            "scan-base": {
+              "min_ns": 4339877,
+              "median_ns": 4413887,
+              "p95_ns": 4496689,
+              "max_ns": 4547580
+            },
+            "ready-base": {
+              "min_ns": 4705318,
+              "median_ns": 4776178,
+              "p95_ns": 4840825,
+              "max_ns": 4906693
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0820798085678225,
+              "p95_ratio": 1.0765309764584565,
+              "median_ordinal_ratio": 1.0816428138941252
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0042954739481464,
+              "p95_ratio": 1.0266936625435477,
+              "median_ordinal_ratio": 1.0032625183421895
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.011353711592526,
+              "p95_ratio": 1.0203852212149873,
+              "median_ordinal_ratio": 1.010275240097795
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9386534588953762,
+              "p95_ratio": 0.9731471391756571,
+              "median_ordinal_ratio": 0.9430007280756796
+            }
+          }
+        },
+        "native/reverse-unique-64": {
+          "distributions": {
+            "ready-base": {
+              "min_ns": 4614652,
+              "median_ns": 4653403,
+              "p95_ns": 4686414,
+              "max_ns": 4692655
+            },
+            "scan-base": {
+              "min_ns": 4620270,
+              "median_ns": 4647029,
+              "p95_ns": 4681242,
+              "max_ns": 4685183
+            },
+            "ready-dense": {
+              "min_ns": 4614327,
+              "median_ns": 4662172,
+              "p95_ns": 4714170,
+              "max_ns": 4722875
+            },
+            "scan-dense": {
+              "min_ns": 4614844,
+              "median_ns": 4651373,
+              "p95_ns": 4695901,
+              "max_ns": 4705588
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0013716290558978,
+              "p95_ratio": 1.001104834998917,
+              "median_ordinal_ratio": 1.0011288892233108
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 1.0023216800716692,
+              "p95_ratio": 1.0038904142144394,
+              "median_ordinal_ratio": 1.0010898190564308
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.0009347908093538,
+              "p95_ratio": 1.0031314339228776,
+              "median_ordinal_ratio": 0.9999866361655106
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.001884427374977,
+              "p95_ratio": 1.0059226521600524,
+              "median_ordinal_ratio": 1.001999562622529
+            }
+          }
+        },
+        "native/append-shared-64": {
+          "distributions": {
+            "scan-base": {
+              "min_ns": 3523443,
+              "median_ns": 3587674,
+              "p95_ns": 3695542,
+              "max_ns": 3724548
+            },
+            "ready-base": {
+              "min_ns": 3530577,
+              "median_ns": 3587615,
+              "p95_ns": 4031580,
+              "max_ns": 5157818
+            },
+            "scan-dense": {
+              "min_ns": 3572807,
+              "median_ns": 3667710,
+              "p95_ns": 4480360,
+              "max_ns": 4765406
+            },
+            "ready-dense": {
+              "min_ns": 3542213,
+              "median_ns": 3612376,
+              "p95_ns": 5706773,
+              "max_ns": 8044798
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 0.9999835548045892,
+              "p95_ratio": 1.0909306402146153,
+              "median_ordinal_ratio": 1.010323141313766
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.984913201970712,
+              "p95_ratio": 1.2737309055522323,
+              "median_ordinal_ratio": 0.9847552813431232
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 1.022308604404971,
+              "p95_ratio": 1.2123688487372082,
+              "median_ordinal_ratio": 1.0259126272536594
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 1.0069017996635647,
+              "p95_ratio": 1.4155177374627317,
+              "median_ordinal_ratio": 0.9965271250139595
+            }
+          }
+        },
+        "native/append-unique-64": {
+          "distributions": {
+            "ready-dense": {
+              "min_ns": 2254106,
+              "median_ns": 2357152,
+              "p95_ns": 2437150,
+              "max_ns": 2443512
+            },
+            "scan-dense": {
+              "min_ns": 2287999,
+              "median_ns": 2358509,
+              "p95_ns": 2422366,
+              "max_ns": 2434829
+            },
+            "ready-base": {
+              "min_ns": 2281652,
+              "median_ns": 2406727,
+              "p95_ns": 2594641,
+              "max_ns": 2912560
+            },
+            "scan-base": {
+              "min_ns": 2277933,
+              "median_ns": 2366215,
+              "p95_ns": 2426785,
+              "max_ns": 2429047
+            }
+          },
+          "comparisons": {
+            "ready-base_over_scan-base": {
+              "median_ratio": 1.0171210139399842,
+              "p95_ratio": 1.0691680556786036,
+              "median_ordinal_ratio": 1.0142485724132269
+            },
+            "ready-dense_over_scan-dense": {
+              "median_ratio": 0.9994246364970412,
+              "p95_ratio": 1.0061031239705314,
+              "median_ordinal_ratio": 0.9958223229946166
+            },
+            "scan-dense_over_scan-base": {
+              "median_ratio": 0.9967433221410565,
+              "p95_ratio": 0.9981790723117211,
+              "median_ordinal_ratio": 0.995152924661594
+            },
+            "ready-dense_over_ready-base": {
+              "median_ratio": 0.9794014859184278,
+              "p95_ratio": 0.9393014293692268,
+              "median_ordinal_ratio": 0.9879143621041551
+            }
+          }
+        }
+      }
+    }
+  }
+}
